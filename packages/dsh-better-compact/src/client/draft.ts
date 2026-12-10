@@ -66,6 +66,10 @@ export interface ConfigDraft {
   retainTokens: string
   cachePriority: boolean
   summaryImage: boolean
+  summaryImageFontSize: string
+  summaryImageLineHeight: string
+  summaryImagePadding: string
+  summaryImagePageIndex: boolean
   auto: boolean
   policies: PolicyDraft[]
   maxTokens: string
@@ -108,6 +112,14 @@ export const POLICY_NUMBERS: readonly (readonly [PolicyNumberKey, MessageKey, tr
  * contract does not carry host defaults.
  */
 export const DEFAULT_RETAIN_RATIO = 0.16
+
+/** Checkpoint image layout defaults, mirroring `src/config.ts` DEFAULTS. */
+export const DEFAULT_SUMMARY_IMAGE_LAYOUT = Object.freeze({
+  fontSize: 12,
+  lineHeight: 17,
+  padding: 22,
+  pageIndex: false,
+})
 
 /** Convert one saved model policy into its editable draft. */
 export function policyDraft(value: unknown = {}): PolicyDraft {
@@ -161,6 +173,13 @@ export function draftFromValue(value: unknown): ConfigDraft {
     retainTokens: hasRetainTokens ? String(source.retainTokens) : '',
     cachePriority: source.cachePriority === true,
     summaryImage: source.summaryImage === true,
+    summaryImageFontSize: typeof source.summaryImageFontSize === 'number'
+      ? String(source.summaryImageFontSize) : String(DEFAULT_SUMMARY_IMAGE_LAYOUT.fontSize),
+    summaryImageLineHeight: typeof source.summaryImageLineHeight === 'number'
+      ? String(source.summaryImageLineHeight) : String(DEFAULT_SUMMARY_IMAGE_LAYOUT.lineHeight),
+    summaryImagePadding: typeof source.summaryImagePadding === 'number'
+      ? String(source.summaryImagePadding) : String(DEFAULT_SUMMARY_IMAGE_LAYOUT.padding),
+    summaryImagePageIndex: source.summaryImagePageIndex === true,
     auto: source.auto === true,
     policies: (Array.isArray(source.modelPolicies) ? source.modelPolicies : []).map(policyDraft),
     maxTokens: typeof source.maxTokens === 'number' ? String(source.maxTokens) : '',
@@ -204,6 +223,14 @@ export function validateDraft(draft: ConfigDraft): DraftError[] {
   const validInt = (value: string, min = 0) => value !== '' && Number.isSafeInteger(Number(value)) && Number(value) >= min
   if (!validRatio(draft.thresholdRatio)) add('thresholdRatio', t('validationThreshold'))
   if (!validInt(draft.headroomTokens)) add('headroomTokens', t('validationHeadroom'))
+  const imageFontSize = Number(draft.summaryImageFontSize)
+  if (!validInt(draft.summaryImageFontSize, 9) || imageFontSize > 16) add('summaryImageFontSize', t('validationImageFontSize'))
+  const imageLineHeight = Number(draft.summaryImageLineHeight)
+  if (!validInt(draft.summaryImageLineHeight, 12) || imageLineHeight > 30 || imageLineHeight < imageFontSize + 3) {
+    add('summaryImageLineHeight', t('validationImageLineHeight'))
+  }
+  const imagePadding = Number(draft.summaryImagePadding)
+  if (!validInt(draft.summaryImagePadding, 8) || imagePadding > 44) add('summaryImagePadding', t('validationImagePadding'))
   const retainRatio = draft.retainRatio === '' ? DEFAULT_RETAIN_RATIO : Number(draft.retainRatio)
   if (draft.retainMode === 'tokens') {
     if (!validInt(draft.retainTokens)) add('retainTokens', t('validationRetainTokens'))
@@ -331,6 +358,20 @@ export function buildOps(draft: ConfigDraft, value: unknown): PathOp[] {
 
   setIfChanged(['cachePriority'], draft.cachePriority, current.cachePriority)
   setIfChanged(['summaryImage'], draft.summaryImage, current.summaryImage)
+  if (draft.summaryImageFontSize !== '') {
+    setIfChanged(['summaryImageFontSize'], Number(draft.summaryImageFontSize),
+      typeof current.summaryImageFontSize === 'number' ? current.summaryImageFontSize : DEFAULT_SUMMARY_IMAGE_LAYOUT.fontSize)
+  }
+  if (draft.summaryImageLineHeight !== '') {
+    setIfChanged(['summaryImageLineHeight'], Number(draft.summaryImageLineHeight),
+      typeof current.summaryImageLineHeight === 'number' ? current.summaryImageLineHeight : DEFAULT_SUMMARY_IMAGE_LAYOUT.lineHeight)
+  }
+  if (draft.summaryImagePadding !== '') {
+    setIfChanged(['summaryImagePadding'], Number(draft.summaryImagePadding),
+      typeof current.summaryImagePadding === 'number' ? current.summaryImagePadding : DEFAULT_SUMMARY_IMAGE_LAYOUT.padding)
+  }
+  setIfChanged(['summaryImagePageIndex'], draft.summaryImagePageIndex,
+    typeof current.summaryImagePageIndex === 'boolean' ? current.summaryImagePageIndex : DEFAULT_SUMMARY_IMAGE_LAYOUT.pageIndex)
   setIfChanged(['auto'], draft.auto, current.auto)
   if (draft.maxTokens === '') {
     if (current.maxTokens !== undefined && current.maxTokens !== null) ops.push({ op: 'unset', path: ['maxTokens'] })

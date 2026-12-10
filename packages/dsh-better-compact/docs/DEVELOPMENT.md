@@ -53,6 +53,7 @@ commits, docs, or the npm package.
 | [src/models.ts](../src/models.ts) | Read-only projection of the host's allowed summary-model candidates and their advertised efforts. |
 | [src/shared/](../src/shared) | Host/client shared contract: stable paths, mode ids, row keys, inspect payload types, optional host service faces. Must not import `node:*`. |
 | [src/summary-image.ts](../src/summary-image.ts) | Checkpoint-as-image renderer: 860px white pages, two font ladders, page cap, hand-written 8-bit greyscale PNG encoder (`deflateSync` + CRC32). `@napi-rs/canvas` is imported lazily. |
+| [src/exact-strings.ts](../src/exact-strings.ts) | Lexical exact-string extraction repeated as text beside the rendered pages: paths, versions, hashes, call ids, identifiers; first-appearance order, 32 items / 1000 chars. |
 | [src/client/](../src/client) | Visual settings page: three strategy diagrams, model/effort, budget/retention, cache, advanced options, native status, session picker, Host-form save. Registers the stable row-config keys. `font.ts` is the font status/install hook. |
 | [docs/SUMMARY-IMAGE.md](../docs/SUMMARY-IMAGE.md) | The `summaryImage` option: scope, page layout, fail-closed semantics, cost, local visual check. |
 | [scripts/link-dsh-types.mjs](../scripts/link-dsh-types.mjs) | Junctions `@deepseek-ai/*` from an installed DSH runtime into `node_modules` so `tsc` resolves the peer types. |
@@ -250,6 +251,8 @@ cannot. No bundle or build step is involved:
   continuation, deduped diagnostics, foreign-engine suppression, session
   selection/stale abort/empty state, inspect failure still editable, host theme
   tokens/reduced motion/labelled controls, and no client-side token counting.
+- `exact-strings.test.ts` — first-appearance order, containment dedupe, generic
+  file names skipped, item/character caps, and the model-facing block format.
 - `summary-image.test.ts` — one page for a short summary, byte-for-byte
   determinism, fixed 860px width with variable height, empty text still yielding
   one page, a 40-line break on the default layout, consecutive page names capped

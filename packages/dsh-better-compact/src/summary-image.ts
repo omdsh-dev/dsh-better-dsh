@@ -4,7 +4,7 @@
  * The compaction engine can attach a summary as image(s) instead of text blocks
  * (`config.summaryImage`); this module is the only place that touches pixels.
  * It rasterizes a checkpoint text into one or more white PNG pages with a
- * monospace body, a muted header line, and an `n/total` page index.
+ * monospace body and a small `n/total` page index.
  *
  * Two upstream budgets shape the layout, and neither is negotiable:
  *
@@ -45,36 +45,24 @@ const FONT_ALIAS = 'Better Compact Checkpoint'
 
 /** Fixed page width in pixels; shared by every page so a page break never reflows. */
 const PAGE_WIDTH = 860
-/** Horizontal inset applied to the header, the body, and the page index. */
-const PADDING_X = 44
-/** Usable text width between the insets. */
-const CONTENT_WIDTH = PAGE_WIDTH - PADDING_X * 2
-/** Header font size in pixels. */
-const HEADER_FONT_SIZE = 13
+/** Default body size in pixels; options may override it. */
+const DEFAULT_FONT_SIZE = 12
+/** Default body leading in pixels. */
+const DEFAULT_LINE_HEIGHT = 17
+/** Default page inset in pixels. */
+const DEFAULT_PADDING = 22
 /** Page index font size in pixels. */
-const FOOTER_FONT_SIZE = 13
-/** Distance from the page top to the header's top edge. */
-const HEADER_TOP = 32
-/** Pixel height reserved for the header line box. */
-const HEADER_LINE_HEIGHT = 18
-/** Gap between the header and the separator rule. */
-const RULE_GAP = 12
-/** Gap between the separator rule and the first body line. */
-const BODY_GAP = 16
-/** Space below the last body line, holding the page index. */
+const FOOTER_FONT_SIZE = 11
+/** Space below the last body line when the page index is drawn. */
 const FOOTER_HEIGHT = 36
-/** Body top edge; derived from the header geometry above. */
-const BODY_TOP = HEADER_TOP + HEADER_LINE_HEIGHT + RULE_GAP + BODY_GAP
-/** Vertical top of the separator rule. */
-const RULE_Y = HEADER_TOP + HEADER_LINE_HEIGHT + RULE_GAP
+/** Bottom inset when no page index is drawn (matches the body inset). */
+const BOTTOM_PADDING = 22
+/** Tallest page a layout may fill before it wraps to the next page or layout. */
+const PAGE_MAX_HEIGHT = 1048
 /** Page background. */
 const BACKGROUND_COLOR = '#ffffff'
-/** Body glyph color. */
-const BODY_COLOR = '#111111'
-/** Header and page-index color. */
-const MUTED_COLOR = '#555555'
-/** Separator rule color. */
-const RULE_COLOR = '#d0d0d0'
+/** Every glyph on the page, body and page index alike. */
+const BODY_COLOR = '#000000'
 
 /** One body layout: the type size, its leading, and how many lines a page holds. */
 interface BodyLayout {
@@ -86,19 +74,6 @@ interface BodyLayout {
   readonly maxLines: number
 }
 
-/**
- * Default body layout: 16px on a 25px leading, 40 lines per page.
- *
- * A full page stays near 1100px tall, so the page cap and the request pixel
- * budget both hold without touching the type size.
- */
-const DEFAULT_LAYOUT: BodyLayout = Object.freeze({ fontSize: 16, lineHeight: 25, maxLines: 40 })
-
-/**
- * Compact body layout, used only when `DEFAULT_LAYOUT` overflows the page cap:
- * 14px on a 22px leading, 48 lines per page — about 30% more text per page.
- */
-const COMPACT_LAYOUT: BodyLayout = Object.freeze({ fontSize: 14, lineHeight: 22, maxLines: 48 })
 
 /** Font paths already registered in this process, by absolute path. */
 const registeredFonts = new Map<string, string>()
@@ -331,23 +306,6 @@ function omissionMarker(omitted: number): string {
   return `… (${omitted} more line(s) omitted; the full checkpoint text stays in the session record)`
 }
 
-/**
- * Shorten one line so it fits the content width, ending it with an ellipsis.
- * @param ctx - context whose font is already the target font.
- * @param text - the single line to fit.
- * @param maxWidth - usable pixel width.
- * @returns the text unchanged when it fits, else a truncated form.
- */
-function fitText(ctx: SKRSContext2D, text: string, maxWidth: number): string {
-  if (ctx.measureText(text).width <= maxWidth) return text
-  let fitted = ''
-  for (const char of text) {
-    if (ctx.measureText(`${fitted}${char}…`).width > maxWidth) break
-    fitted += char
-  }
-  return `${fitted}…`
-}
-
 /** PNG signature: the 8 bytes every decoder checks first. */
 const PNG_SIGNATURE = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
@@ -435,7 +393,6 @@ function encodeGrayscalePng(pixels: Uint8Array, width: number, height: number): 
  * Render one page to PNG.
  * @param api - the loaded canvas module.
  * @param family - resolved CJK family.
- * @param header - header text (session and mode).
  * @param bodyLines - body lines of this page, already wrapped and capped.
  * @param pageIndex - 1-based index of this page.
  * @param pageCount - total page count.
@@ -445,13 +402,15 @@ function encodeGrayscalePng(pixels: Uint8Array, width: number, height: number): 
 function renderPage(
   api: CanvasApi,
   family: string,
-  header: string,
   bodyLines: readonly string[],
   pageIndex: number,
   pageCount: number,
   layout: BodyLayout,
+  padding: number,
+  showPageIndex: boolean,
+  bottom: number,
 ): SummaryImagePage {
-  const height = BODY_TOP + bodyLines.length * layout.lineHeight + FOOTER_HEIGHT
+  const height = padding + bodyLines.length * layout.lineHeight + bottom
   const canvas = api.createCanvas(PAGE_WIDTH, height)
   const ctx = canvas.getContext('2d')
   ctx.textBaseline = 'top'
@@ -459,28 +418,18 @@ function renderPage(
   ctx.fillStyle = BACKGROUND_COLOR
   ctx.fillRect(0, 0, PAGE_WIDTH, height)
 
-  ctx.fillStyle = MUTED_COLOR
-  ctx.font = fontStack(family, HEADER_FONT_SIZE)
-  const headerText = header.trim()
-  if (headerText !== '') ctx.fillText(fitText(ctx, headerText, CONTENT_WIDTH), PADDING_X, HEADER_TOP)
-
-  ctx.strokeStyle = RULE_COLOR
-  ctx.lineWidth = 1
-  ctx.beginPath()
-  ctx.moveTo(PADDING_X, RULE_Y + 0.5)
-  ctx.lineTo(PAGE_WIDTH - PADDING_X, RULE_Y + 0.5)
-  ctx.stroke()
-
   ctx.fillStyle = BODY_COLOR
   ctx.font = fontStack(family, layout.fontSize)
   bodyLines.forEach((line, index) => {
-    if (line !== '') ctx.fillText(line, PADDING_X, BODY_TOP + index * layout.lineHeight)
+    if (line !== '') ctx.fillText(line, padding, padding + index * layout.lineHeight)
   })
 
-  ctx.fillStyle = MUTED_COLOR
-  ctx.font = fontStack(family, FOOTER_FONT_SIZE)
-  ctx.textAlign = 'right'
-  ctx.fillText(`${pageIndex}/${pageCount}`, PAGE_WIDTH - PADDING_X, height - FOOTER_HEIGHT + 11)
+  if (showPageIndex) {
+    ctx.fillStyle = BODY_COLOR
+    ctx.font = fontStack(family, FOOTER_FONT_SIZE)
+    ctx.textAlign = 'right'
+    ctx.fillText(`${pageIndex}/${pageCount}`, PAGE_WIDTH - padding, height - bottom + 11)
+  }
 
   return {
     data: encodeGrayscalePng(canvas.data(), PAGE_WIDTH, height),
@@ -506,33 +455,58 @@ function planRequest(
   text: string,
   maxPages: number,
   layout: BodyLayout,
+  contentWidth: number,
 ): PagePlan {
-  const measureCtx = api.createCanvas(CONTENT_WIDTH, layout.lineHeight).getContext('2d')
+  const measureCtx = api.createCanvas(contentWidth, layout.lineHeight).getContext('2d')
   measureCtx.font = fontStack(family, layout.fontSize)
-  const lines = wrapText(measureCtx, text, CONTENT_WIDTH)
+  const lines = wrapText(measureCtx, text, contentWidth)
   return planPages(lines, maxPages, layout.maxLines)
 }
 
-/** Required render options: the fixed face plus an optional page cap. */
+/** Required render options: the fixed face plus the page layout and cap. */
 export interface SummaryImageRenderOptions {
   /** Absolute path of the installed fixed font file. */
   readonly fontPath: string
   /** Hard page cap; defaults to `SUMMARY_IMAGE_MAX_PAGES`. */
   readonly maxPages?: number
+  /** Body size in pixels, 9–16; defaults to the measured optimum (12). */
+  readonly fontSize?: number
+  /** Body leading in pixels, 12–30 and at least fontSize + 3; defaults to 17. */
+  readonly lineHeight?: number
+  /** Page inset in pixels, 8–44; defaults to 22. */
+  readonly padding?: number
+  /** Draw the `n/total` page index; defaults to false. */
+  readonly pageIndex?: boolean
+}
+
+/** Reject an out-of-range integer render option. */
+function integerOption(value: number | undefined, fallback: number, label: string, min: number, max: number): number {
+  const resolved = value ?? fallback
+  if (!Number.isSafeInteger(resolved) || resolved < min || resolved > max) {
+    throw new Error(`${label} must be an integer between ${min} and ${max}, got ${String(value)}`)
+  }
+  return resolved
+}
+
+/** Derive one layout from the page budget and the requested type size. */
+function layoutFor(fontSize: number, lineHeight: number, padding: number, bottom: number): BodyLayout {
+  const maxLines = Math.max(1, Math.floor((PAGE_MAX_HEIGHT - padding * 2 - bottom) / lineHeight))
+  return { fontSize, lineHeight, maxLines }
 }
 
 /**
  * Render a checkpoint summary as PNG page image(s).
  *
- * The text is wrapped to a fixed 860px-wide white page with the default layout;
- * when that needs more pages than `maxPages`, the text is re-wrapped once on the
- * compact layout so the summary still fits. Content beyond `maxPages` after the
- * retry is dropped with an explicit omission marker on the last page, so the
- * caller never receives an unbounded image list and nothing disappears silently.
- * @param request - the checkpoint text and its header line.
- * @param options - the fixed font path and the hard page cap.
+ * The text is wrapped to a fixed 860px-wide white page with the requested
+ * layout; when that needs more pages than `maxPages`, the text is re-wrapped
+ * once with 2px smaller type so the summary still fits. Content beyond
+ * `maxPages` after the retry is dropped with an explicit omission marker on the
+ * last page, so the caller never receives an unbounded image list and nothing
+ * disappears silently.
+ * @param request - the checkpoint text and its caller-owned label.
+ * @param options - the fixed font path, page cap, and body layout.
  * @returns one page per chunk of body text, in order; always at least one page.
- * @throws Error when `@napi-rs/canvas` cannot load or the fixed font is unusable.
+ * @throws Error when an option is out of range, `@napi-rs/canvas` cannot load, or the fixed font is unusable.
  */
 export async function renderSummaryImages(
   request: SummaryImageRequest,
@@ -540,17 +514,32 @@ export async function renderSummaryImages(
 ): Promise<readonly SummaryImagePage[]> {
   const maxPages = options.maxPages ?? SUMMARY_IMAGE_MAX_PAGES
   const limit = Number.isFinite(maxPages) ? Math.max(1, Math.trunc(maxPages)) : SUMMARY_IMAGE_MAX_PAGES
+  const fontSize = integerOption(options.fontSize, DEFAULT_FONT_SIZE, 'fontSize', 9, 16)
+  const lineHeight = integerOption(options.lineHeight, DEFAULT_LINE_HEIGHT, 'lineHeight', 12, 30)
+  if (lineHeight < fontSize + 3) {
+    throw new Error(`lineHeight (${lineHeight}) must be at least fontSize + 3 (${fontSize + 3})`)
+  }
+  const padding = integerOption(options.padding, DEFAULT_PADDING, 'padding', 8, 44)
+  const pageIndex = options.pageIndex ?? false
+  if (typeof pageIndex !== 'boolean') throw new Error(`pageIndex must be a boolean, got ${String(pageIndex)}`)
+  const bottom = pageIndex ? FOOTER_HEIGHT : BOTTOM_PADDING
+  const contentWidth = PAGE_WIDTH - padding * 2
+  const defaultLayout = layoutFor(fontSize, lineHeight, padding, bottom)
+  const compactLayout = layoutFor(Math.max(9, fontSize - 2), Math.max(12, lineHeight - 3), padding, bottom)
   const api = await loadCanvas()
   const family = await resolveFixedFont(api, options.fontPath)
 
-  const defaultPlan = planRequest(api, family, request.text, limit, DEFAULT_LAYOUT)
-  const plan = defaultPlan.totalPages > limit ? planRequest(api, family, request.text, limit, COMPACT_LAYOUT) : defaultPlan
-  const layout = defaultPlan.totalPages > limit ? COMPACT_LAYOUT : DEFAULT_LAYOUT
+  const defaultPlan = planRequest(api, family, request.text, limit, defaultLayout, contentWidth)
+  const useCompact = defaultPlan.totalPages > limit
+  const plan = useCompact
+    ? planRequest(api, family, request.text, limit, compactLayout, contentWidth)
+    : defaultPlan
+  const layout = useCompact ? compactLayout : defaultLayout
   const pageCount = plan.pages.length
 
   return plan.pages.map((bodyLines, index) => {
     const isLast = index === pageCount - 1
     const finalLines = isLast && plan.omitted > 0 ? [...bodyLines, omissionMarker(plan.omitted)] : bodyLines
-    return renderPage(api, family, request.title, finalLines, index + 1, pageCount, layout)
+    return renderPage(api, family, finalLines, index + 1, pageCount, layout, padding, pageIndex, bottom)
   })
 }

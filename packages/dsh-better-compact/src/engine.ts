@@ -62,6 +62,7 @@ import type {
 } from './shared/contract.ts'
 import { renderSummaryImages } from './summary-image.ts'
 import { requireFontPath } from './font.ts'
+import { extractExactStrings, formatExactStrings } from './exact-strings.ts'
 import { BudgetConfigError, resolveTargetPolicy, routedTarget } from './budget.ts'
 import {
   assertSummaryStructure,
@@ -740,7 +741,8 @@ export class BetterCompactEngine extends BasicCompactionEngine {
    * @param text - final checkpoint text to rasterize.
    * @param agent - owner of the compacted session, named in the page title.
    * @param signal - cancellation forwarded to model-capability resolution.
-   * @returns the caption block followed by one image block per rendered page.
+   * @returns the caption block, the exact-string list when the checkpoint has
+   *   any, then one image block per rendered page.
    * @throws {LlmError} with code BETTER_COMPACT_IMAGE on any failure.
    */
   async summaryImageBlocks(
@@ -764,7 +766,13 @@ export class BetterCompactEngine extends BasicCompactionEngine {
       // The face is pinned, not discovered: rendering fails closed until the
       // operator installs the fixed font, so every device draws the same page.
       const fontPath = await requireFontPath()
-      return renderSummaryImages(request, { fontPath })
+      return renderSummaryImages(request, {
+        fontPath,
+        fontSize: this.snapshot.summaryImageFontSize,
+        lineHeight: this.snapshot.summaryImageLineHeight,
+        padding: this.snapshot.summaryImagePadding,
+        pageIndex: this.snapshot.summaryImagePageIndex,
+      })
     })
     const refs = await imageStep('could not store the rendered summary image checkpoint', () =>
       attachments.saveImages(pages.map((page) => ({
@@ -782,8 +790,14 @@ export class BetterCompactEngine extends BasicCompactionEngine {
         `better-compact: the attached summary image(s) total ${totalPixels} pixels, above the ${REQUEST_IMAGE_PIXEL_BUDGET}-pixel request budget; the adapter may offload them to placeholder text and drop the checkpoint content`,
       )
     }
+    const exact = extractExactStrings(text)
+    const exactStrings = formatExactStrings(exact)
+    if (exact.length > 0) {
+      this.ctx.logger.info(`better-compact: repeated ${exact.length} exact string(s) beside the checkpoint image(s)`)
+    }
     return [
       { type: 'text', text: SUMMARY_IMAGE_CAPTION },
+      ...(exactStrings === '' ? [] : [{ type: 'text' as const, text: exactStrings }]),
       ...refs.map((attachment): ContentBlock => ({ type: 'image', attachment })),
     ]
   }

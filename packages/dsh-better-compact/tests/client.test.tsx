@@ -743,6 +743,25 @@ test('summary image switch patches the draft and saves through one atomic mutati
   ui.dispose()
 })
 
+test('checkpoint image layout controls show the measured defaults and disable with the image off', async () => {
+  const ui = await mount({ value: { ...plan, summaryImage: true } })
+  assert.equal(ui.inputValue('summaryImageFontSize'), '12')
+  assert.equal(ui.inputValue('summaryImageLineHeight'), '17')
+  assert.equal(ui.inputValue('summaryImagePadding'), '22')
+  assert.equal(ui.control('summaryImagePageIndex').checked, false)
+  await ui.change('summaryImageFontSize', '10')
+  await ui.click('save-button')
+  assert.equal(ui.calls.length, 1)
+  assert.ok(ui.calls[0]?.ops.some((op) => op.path[0] === 'summaryImageFontSize' && op.value === 10))
+  ui.dispose()
+  const off = await mount({ value: plan })
+  assert.equal(off.control('summaryImageFontSize').disabled, true)
+  assert.equal(off.control('summaryImageLineHeight').disabled, true)
+  assert.equal(off.control('summaryImagePadding').disabled, true)
+  assert.equal(off.control('summaryImagePageIndex').disabled, true)
+  off.dispose()
+})
+
 test('summary image switch is disabled whenever the mode cannot attach an image', async () => {
   for (const mode of ['handoff', 'native']) {
     const ui = await mount({ value: { ...plan, mode, summaryImage: true } })
