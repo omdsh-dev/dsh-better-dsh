@@ -79,6 +79,10 @@ export const ENHANCED_CONFIG_KEYS: readonly string[] = Object.freeze([
   'cachePriority',
   'customPrompt',
   'summaryImage',
+  'summaryImageFontSize',
+  'summaryImageLineHeight',
+  'summaryImagePadding',
+  'summaryImagePageIndex',
 ])
 
 /** Complete accepted top-level key set. */
@@ -105,6 +109,10 @@ export interface ConfigDefaults {
   readonly customPrompt: string
   readonly cachePriority: boolean
   readonly summaryImage: boolean
+  readonly summaryImageFontSize: number
+  readonly summaryImageLineHeight: number
+  readonly summaryImagePadding: number
+  readonly summaryImagePageIndex: boolean
   /** `null` means "follow headroomTokens". */
   readonly maxTokens: number | null
   readonly compactionRetries: number
@@ -126,6 +134,10 @@ export const DEFAULTS: ConfigDefaults = Object.freeze({
   customPrompt: '',
   cachePriority: true,
   summaryImage: false,
+  summaryImageFontSize: 12,
+  summaryImageLineHeight: 17,
+  summaryImagePadding: 22,
+  summaryImagePageIndex: false,
   maxTokens: null,
   compactionRetries: 1,
   maxOverflowRetries: 1,
@@ -201,6 +213,10 @@ export const Config = z.object({
   customPrompt: z.string().max(MAX_CUSTOM_PROMPT_CHARS).default(DEFAULTS.customPrompt).volatile(),
   cachePriority: z.boolean().default(DEFAULTS.cachePriority).volatile(),
   summaryImage: z.boolean().default(DEFAULTS.summaryImage).volatile(),
+  summaryImageFontSize: z.natural().min(9).max(16).default(DEFAULTS.summaryImageFontSize).volatile(),
+  summaryImageLineHeight: z.natural().min(12).max(30).default(DEFAULTS.summaryImageLineHeight).volatile(),
+  summaryImagePadding: z.natural().min(8).max(44).default(DEFAULTS.summaryImagePadding).volatile(),
+  summaryImagePageIndex: z.boolean().default(DEFAULTS.summaryImagePageIndex).volatile(),
   maxTokens: z.natural().min(1).volatile(),
   compactionRetries: z.natural().default(DEFAULTS.compactionRetries).volatile(),
   maxOverflowRetries: z.natural().default(DEFAULTS.maxOverflowRetries).volatile(),
@@ -497,6 +513,32 @@ export function readConfig(config?: unknown): ConfigSnapshot {
   const summaryImage = fieldOf(source, 'summaryImage') ?? DEFAULTS.summaryImage
   if (typeof summaryImage !== 'boolean') throw new TypeError(`summaryImage must be a boolean, got ${String(summaryImage)}`)
 
+  const summaryImageFontSize = requireInteger(
+    fieldOf(source, 'summaryImageFontSize') ?? DEFAULTS.summaryImageFontSize,
+    'summaryImageFontSize',
+    { min: 9 },
+  )
+  if (summaryImageFontSize > 16) throw new TypeError(`summaryImageFontSize must be at most 16, got ${summaryImageFontSize}`)
+  const summaryImageLineHeight = requireInteger(
+    fieldOf(source, 'summaryImageLineHeight') ?? DEFAULTS.summaryImageLineHeight,
+    'summaryImageLineHeight',
+    { min: 12 },
+  )
+  if (summaryImageLineHeight > 30) throw new TypeError(`summaryImageLineHeight must be at most 30, got ${summaryImageLineHeight}`)
+  if (summaryImageLineHeight < summaryImageFontSize + 3) {
+    throw new TypeError(`summaryImageLineHeight (${summaryImageLineHeight}) must be at least summaryImageFontSize + 3 (${summaryImageFontSize + 3})`)
+  }
+  const summaryImagePadding = requireInteger(
+    fieldOf(source, 'summaryImagePadding') ?? DEFAULTS.summaryImagePadding,
+    'summaryImagePadding',
+    { min: 8 },
+  )
+  if (summaryImagePadding > 44) throw new TypeError(`summaryImagePadding must be at most 44, got ${summaryImagePadding}`)
+  const summaryImagePageIndex = fieldOf(source, 'summaryImagePageIndex') ?? DEFAULTS.summaryImagePageIndex
+  if (typeof summaryImagePageIndex !== 'boolean') {
+    throw new TypeError(`summaryImagePageIndex must be a boolean, got ${String(summaryImagePageIndex)}`)
+  }
+
   const configuredMaxTokens = fieldOf(source, 'maxTokens')
   const globalMaxTokensExplicit = present(configuredMaxTokens)
   let maxTokens: number
@@ -538,6 +580,10 @@ export function readConfig(config?: unknown): ConfigSnapshot {
     customPrompt,
     cachePriority,
     summaryImage,
+    summaryImageFontSize,
+    summaryImageLineHeight,
+    summaryImagePadding,
+    summaryImagePageIndex,
     maxTokens,
     compactionRetries,
     maxOverflowRetries,

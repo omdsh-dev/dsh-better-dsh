@@ -92,7 +92,7 @@ export const SUMMARY_IMAGE_CAPTION =
  * images past the budget are offloaded to placeholder text — which would lose
  * the checkpoint itself, not just a detail. Two pages of the renderer's
  * compact layout stay inside both the pixel budget and the 1 MiB byte target,
- * while the renderer's two font ladders keep ~96 lines of checkpoint text.
+ * while the renderer's two font ladders keep up to ~132 lines of checkpoint text.
  */
 export const SUMMARY_IMAGE_MAX_PAGES = 2
 
@@ -110,7 +110,7 @@ export interface SummaryImagePage {
 export interface SummaryImageRequest {
   /** The checkpoint text to rasterize. */
   readonly text: string
-  /** Short header line rendered above the body, e.g. session and mode. */
+  /** Caller-owned label for diagnostics and attachment context; never drawn on the page. */
   readonly title: string
 }
 
@@ -170,6 +170,14 @@ export interface ConfigSnapshot {
   readonly cachePriority: boolean
   /** Render the checkpoint summary as image attachment(s) instead of text blocks. */
   readonly summaryImage: boolean
+  /** Checkpoint image body size in px; only meaningful when `summaryImage` is on. */
+  readonly summaryImageFontSize: number
+  /** Checkpoint image body leading in px. */
+  readonly summaryImageLineHeight: number
+  /** Checkpoint image horizontal and vertical page inset in px. */
+  readonly summaryImagePadding: number
+  /** Draw the `n/total` page index on every checkpoint image page. */
+  readonly summaryImagePageIndex: boolean
   readonly maxTokens: number
   readonly compactionRetries: number
   readonly maxOverflowRetries: number

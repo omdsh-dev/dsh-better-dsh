@@ -469,6 +469,34 @@ export function ProcessEditor(props: ProcessEditorProps): React.ReactElement {
           <SummaryFontControl />
         </div>
       </Section>
+      {summaryImageApplies ? (
+        <Section name="checkpointImage" dataBc="checkpoint-image" title={t('summaryImageLayoutTitle')}>
+          <SettingRow label={t('summaryImageFontSize')} desc={t('summaryImageFontSizeHelp')}>
+            {(labelId) => (
+              <NumberField name="summaryImageFontSize" label={t('summaryImageFontSize')} value={draft.summaryImageFontSize}
+                min={9} labelledBy={labelId} inline={true} disabled={disabled || !draft.summaryImage} error={fieldError('summaryImageFontSize')}
+                onChange={(summaryImageFontSize) => props.onDraft({ summaryImageFontSize })} />
+            )}
+          </SettingRow>
+          <SettingRow label={t('summaryImageLineHeight')} desc={t('summaryImageLineHeightHelp')}>
+            {(labelId) => (
+              <NumberField name="summaryImageLineHeight" label={t('summaryImageLineHeight')} value={draft.summaryImageLineHeight}
+                min={12} labelledBy={labelId} inline={true} disabled={disabled || !draft.summaryImage} error={fieldError('summaryImageLineHeight')}
+                onChange={(summaryImageLineHeight) => props.onDraft({ summaryImageLineHeight })} />
+            )}
+          </SettingRow>
+          <SettingRow label={t('summaryImagePadding')} desc={t('summaryImagePaddingHelp')}>
+            {(labelId) => (
+              <NumberField name="summaryImagePadding" label={t('summaryImagePadding')} value={draft.summaryImagePadding}
+                min={8} labelledBy={labelId} inline={true} disabled={disabled || !draft.summaryImage} error={fieldError('summaryImagePadding')}
+                onChange={(summaryImagePadding) => props.onDraft({ summaryImagePadding })} />
+            )}
+          </SettingRow>
+          <Toggle name="summaryImagePageIndex" label={t('summaryImagePageIndex')} help={t('summaryImagePageIndexHelp')}
+            checked={draft.summaryImagePageIndex} disabled={disabled || !draft.summaryImage}
+            onChange={(summaryImagePageIndex) => props.onDraft({ summaryImagePageIndex })} />
+        </Section>
+      ) : null}
       <Section name="generation" dataBc="generation" title={processText('generationTitle')}>
         <ModelSection draft={draft} routes={props.routes ?? []} route={props.route} target={props.target}
           disabled={disabled} fieldError={fieldError} onDraft={props.onDraft}

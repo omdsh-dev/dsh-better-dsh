@@ -18,7 +18,7 @@
 
 ## 产物与排版
 
-检查点消息由三部分组成：
+检查点消息由四部分组成：
 
 1. 一条 caption 文本块（固定文案，说明摘要正文在下面图片里）：
 
@@ -26,23 +26,25 @@
    The checkpoint summary above this line is rendered as the image(s) below: read the continuation state from the image text.
    ```
 
-2. 每页一个 image 块（`{ type: 'image', attachment }`），由 `ctx.attachments.saveImages()` 登记后引用。
+2. 一条「精确串清单」文本块（可选）：正文里能抽出路径、版本、哈希、调用 id 时，把这些串逐字重复在图片前面；抽不出时不发，规则见下。
+
+3. 每页一个 image 块（`{ type: 'image', attachment }`），由 `ctx.attachments.saveImages()` 登记后引用。
 
    渲染器交出的是灰阶 PNG，但落盘由宿主 `dsh-attachment-local` 归一化：无 alpha 通道的图一律转 **JPEG**（有 alpha 才 WebP），并按部署的 `normalizedImageMaxDimension` 缩放。所以附件对象里读到的是 860×h 的 JPEG，`attachment.name` 仍保留 `compaction-summary-1.png` 这种名字。实机核对过：等宽高对比的 JPEG 文本仍清晰可读，视觉模型 OCR 没有压力；要看渲染器原始 PNG 用 `scripts/summary-image-probe.mjs`。
-3. 摘要正文**不再**作为文本块进入上下文；provider 的原始输出仍完整保存在 `rawOutput`，Web 轨迹面板可读全文。
+4. 摘要正文**不再**作为文本块进入上下文；provider 的原始输出仍完整保存在 `rawOutput`，Web 轨迹面板可读全文。
 
 页面：
 
-- 白底（#fff）深字（#111）PNG，画布宽 **860px**，左右内边距 44px（可用宽 772px），高度随行数变化。
-- 页眉 13px：`better-compact <mode> checkpoint · <sessionId>`，页眉下一条分隔线；右下角 13px 页码 `n/total`（#555）。
+- 白底（#fff）纯黑正文（#000）PNG，画布宽 **860px**，左右内边距 22px（可用宽 816px），高度随行数变化。
+- 正文上方留 22px（与左右边距一致），没有页眉、标题行或分隔线；页码默认关闭，开启时在右下角画 11px `n/total`，与正文同为纯黑 `#000`。
 - 正文两档排版，同一请求只用其中一档：
 
   | 档 | 字号 / 行高 | 每页行数 | 满页高度 | 何时使用 |
   |---|---|---|---|---|
-  | 默认 | 16px / 25px | 40 | 1114px | 默认档排出的页数不超过页数上限 |
-  | 紧凑 | 14px / 22px | 48 | 1170px | 默认档超上限时整份正文重排一次，尽量让检查点不被截断 |
+  | 默认 | 12px / 17px | 57 | 1013px | 默认档排出的页数不超过页数上限 |
+  | 紧凑 | 10px / 14px | 70 | 1024px | 默认档超上限时整份正文重排一次，尽量让检查点不被截断 |
 
-- 最多 **2 页**（`SUMMARY_IMAGE_MAX_PAGES`）。两档都放不下时，末页最后一行放省略标注，正文因此让出一行（40/48 → 39/47）：
+- 最多 **2 页**（`SUMMARY_IMAGE_MAX_PAGES`）。两档都放不下时，末页最后一行放省略标注，正文因此让出一行（57/70 → 56/69）：
 
   ```
   … (N more line(s) omitted; the full checkpoint text stays in the session record)
@@ -53,6 +55,41 @@
 - 硬预算（测试守住）：单页 ≤ 450 KiB、合计 ≤ 900 KiB、合计像素 ≤ 3,932,160（上游请求预算 2048² = 4,194,304 与 1 MiB 字节目标之下留余量）。
 - 字体：**固定 Noto Sans SC Regular**（`@betteroffice/fonts-cjk@0.4.2` 的 `assets/NotoSansSC-Regular.otf`，8.0 MB，OFL-1.1），不再探测系统字体。设置页「下载字体」从 npm 源站（`registry.npmjs.org`）下载，失败自动回退 `registry.npmmirror.com`，缓存到 `$DSH_HOME/cache/better-compact/fonts`。同一份字形在所有平台按同一度量排版，页面宽高与换行因此可复现。
 - 渲染依赖 `@napi-rs/canvas`（dependencies，各平台预编译原生包）。它只在真正渲染时惰性 `import()`：从不开启 `summaryImage` 的宿主不加载原生模块，打包产物里也保持 external 说明符。
+
+### 精确串清单
+
+图片能保住结构与散文，最先丢掉的是不可推导的精确串。渲染时另外从检查点正文做一次**词法**抽取（不调模型、不改写），按首次出现顺序去重，最多 32 条 / 1000 字符，作为一条文本块放在 caption 与图片之间：
+
+- 覆盖：URL、`@scope/pkg@version`、含 `/` 的路径与绝对路径、带扩展名的文件名、semver、≥16 位十六进制串、≥40 位 base64 串、`call_00_…` / `call:ptc:N` 形式的调用 id、全大写标识符（如 `SUMMARY_IMAGE_MAX_PAGES`）、域名。
+- 长匹配优先：短串被更长路径包含时只留长的；`package.json` 这类通用名不进清单。
+- 抽不出任何串时不发这个块，检查点消息仍是 caption + 图片。
+- 实测（deepseek-flash，thinking 开，同一份约 5100 字符英文检查点，n=3）：不给清单时 16px 稳定命中 10/12、12px 稳定 11/12；给清单后 12px 三跑稳定 12/12（相似度 0.991–1.0）。清单里故意删掉 `call_00_…` 后输出稳定只缺这一条（11/12），证明命中来自「读图 + 清单」协同，不是照抄清单。
+
+### 参数选择（2026-12-05 sweep）
+
+同一份检查点 + 自动清单，仓库真实渲染器 + 固定字体，每档 n=3（英文）／n=1（中文抽检）：
+
+| 字号 / 行高 | 页数 | 输入 token | 英文 12 串 | 英文相似度 | 中文相似度 |
+|---|---|---|---|---|---|
+| 16 / 25 | 2 | 1623 | 12/12 | 0.992–1.000 | — |
+| 14 / 22 | 2 | 1403 | 12/12 | 0.992 | 0.981 |
+| 12 / 18 | 2 | 1213 | 12/12 | 0.991–1.000 | 0.989 |
+| 10 / 15 | 1 | 982 | 12/12 | 0.993–0.996 | 0.977 |
+| 9 / 14 | 1 | 938 | 12/12 | 0.992–0.995 | 0.979 |
+| 8 / 12 | 1 | 850 | 12/12 | 0.967–0.974 | — |
+
+选 12px 做默认、10px 做溢出档：英文与 16px 同分但省约 25% 图片 token；中文 12px 相似度最高（0.989），10px 只降 0.012 仍保留全部必守串。8px 相似度跌破 0.97，作为下限不再下探。
+
+### 布局设置（行配置）
+
+| 键 | 默认 | 范围 | 含义 |
+|---|---|---|---|
+| `summaryImageFontSize` | `12` | 9–16 | 正文像素字号；越小越省 token，也越难读 |
+| `summaryImageLineHeight` | `17` | 12–30，且 ≥ 字号 + 3 | 行间距像素；越小越省，过小会粘连 |
+| `summaryImagePadding` | `22` | 8–44 | 页面四周留白像素；越小每行字越多 |
+| `summaryImagePageIndex` | `false` | 布尔 | 是否在右下角画 `n/total` 页码 |
+
+默认值是 n=3 实测的平衡点：12px/17px、无页码、22px 边距，比 12px/18px + 页码再省约 7% 图片 token，且相似度更高。设置只影响下一次压缩，不改已落盘的检查点；修改后重载 profile 才生效（与 `summaryImage` 一样是 volatile 快照）。
 
 ## 失败语义（fail-closed）
 
@@ -88,6 +125,7 @@
 - **别指望它省 token**：上游的 shrink check 只按 JSON 结构价估算 image 块，不会真的按图片内容计费，因此图片检查点的**真实负载可能高于**文本检查点。开它换来的是可读性，不是更少 token。
 - **页数上限来自上游预算**：请求版本受 2048×2048 像素预算与 1 MiB 字节目标约束，超预算的图片会被 offload 成占位文本——正好是检查点最不能丢的东西，所以页数封在 2，并靠紧凑排版把内容尽量塞进上限。
 - **需要先下载固定字体**：一次性 ~29 MB 下载、缓存占 8 MB；入口在设置页，headless/CI 用 `npm run font:fetch`。容器里要保证 `$DSH_HOME` 可写且能访问 npm 源站或镜像。
+- **精确串清单的代价**：上限 1000 字符，典型 200–300 token；换来的是路径、哈希和调用 id 不再依赖图片的可读性。
 - **只改检查点的呈现形式**：阈值、保留、预算与 preview 的计算方式不变，开或关都不会让会话更早/更晚触发压缩。
 
 ## 本地可视化检查
@@ -114,7 +152,7 @@ page 1/2  image/png  860x1114  103.5 kB  %TEMP%\bc-summary-image-<id>\compaction
 page 2/2  image/png  860x1014  127.9 kB  %TEMP%\bc-summary-image-<id>\compaction-summary-2.png
 total: 2 page(s), 231.3 kB, 1830080 px (pi-ai request budget 4194304 px)
 
-$ node scripts/summary-image-probe.mjs --max-pages 1        # 紧凑档：1170px = 48 行满页
+$ node scripts/summary-image-probe.mjs --max-pages 1        # 紧凑档：1024px = 70 行满页
 page 1/1  image/png  860x1170  116.1 kB  %TEMP%\bc-summary-image-<id>\compaction-summary-1.png
 total: 1 page(s), 116.1 kB, 1006200 px (pi-ai request budget 4194304 px)
 
@@ -138,4 +176,4 @@ session-bda6e189  (2026-11-14T09:46:49Z)
 
 日志是 `session.v4.jsonl.zstd`（每次写入一个独立 zstd 帧，所以脚本按帧边界解码，单次解压只得到第一帧）。附件实体在 `<DSH_HOME>/attachments/v1/objects/<sha 前 2 位>/<sha256>`。
 
-打开产物 PNG（probe 输出，未经宿主归一化）即可核对：页眉文案、正文换行（Latin 不断词）、页脚 `n/total`、单页高度是否等于对应档的满页高度，以及末页是否带省略标注。
+打开产物 PNG（probe 输出，未经宿主归一化）即可核对：正文换行（Latin 不断词）、可选页码 `n/total`、单页高度是否等于对应档的满页高度，以及末页是否带省略标注。

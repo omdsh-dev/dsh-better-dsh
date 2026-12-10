@@ -23,16 +23,16 @@ const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const
 const EXPECTED_WIDTH = 860
 
 /** Header block plus footer band around the body, in pixels (see the renderer's geometry). */
-const PAGE_FURNITURE = 78 + 36
+const PAGE_FURNITURE = 22 + 22
 
-/** Default body layout: 16px on a 25px leading, 40 lines per page. */
-const DEFAULT_LINE_HEIGHT = 25
-const DEFAULT_MAX_LINES = 40
+/** Default body layout: 12px on a 17px leading, 57 lines per page. */
+const DEFAULT_LINE_HEIGHT = 17
+const DEFAULT_MAX_LINES = 57
 
 /** Compact body layout, used only when the default one overflows the page cap. */
-const COMPACT_FONT_SIZE = 14
-const COMPACT_LINE_HEIGHT = 22
-const COMPACT_MAX_LINES = 48
+const COMPACT_FONT_SIZE = 10
+const COMPACT_LINE_HEIGHT = 14
+const COMPACT_MAX_LINES = 70
 
 /** Upstream request budgets: one page, all pages, and all pixels together. */
 const PAGE_BYTE_LIMIT = 450 * 1024
@@ -97,13 +97,13 @@ test('still returns one page for empty text', async () => {
   assertPngPage(pages[0]!, 'compaction-summary-1.png')
 })
 
-test('breaks a summary at 40 body lines on the default layout', async () => {
+test('breaks a summary at 57 body lines on the default layout', async () => {
   const [single] = await render({ text: summaryText(DEFAULT_MAX_LINES), title: 'session abc · goal' })
   const split = await render({ text: summaryText(DEFAULT_MAX_LINES + 1), title: 'session abc · goal' })
   assert.equal(single!.height, DEFAULT_MAX_LINES * DEFAULT_LINE_HEIGHT + PAGE_FURNITURE)
   assert.equal(split.length, 2)
   assert.equal(split[0]!.height, single!.height)
-  assert.equal(split[1]!.height, DEFAULT_LINE_HEIGHT + PAGE_FURNITURE, 'the 41st line opens a short second page')
+  assert.equal(split[1]!.height, DEFAULT_LINE_HEIGHT + PAGE_FURNITURE, 'the 58th line opens a short second page')
 })
 
 test('numbers page names consecutively and stops at SUMMARY_IMAGE_MAX_PAGES', async () => {
@@ -114,8 +114,8 @@ test('numbers page names consecutively and stops at SUMMARY_IMAGE_MAX_PAGES', as
   assertRequestBudget(pages)
 })
 
-test('re-wraps 100 dense CJK lines onto the compact layout to fit the page cap', async () => {
-  const pages = await render({ text: denseCjkText(100), title: 'session abc · goal · deepseek/chat' })
+test('re-wraps 200 dense CJK lines onto the compact layout to fit the page cap', async () => {
+  const pages = await render({ text: denseCjkText(200), title: 'session abc · goal · deepseek/chat' })
   assert.equal(pages.length, 2)
   pages.forEach((page, index) => assertPngPage(page, `compaction-summary-${index + 1}.png`))
   assert.equal(
@@ -128,11 +128,11 @@ test('re-wraps 100 dense CJK lines onto the compact layout to fit the page cap',
 })
 
 test('keeps the default layout when the summary already fits the cap', async () => {
-  const pages = await render({ text: summaryText(80), title: 'session abc · goal' })
+  const pages = await render({ text: summaryText(DEFAULT_MAX_LINES * 2), title: 'session abc · goal' })
   assert.equal(pages.length, 2)
   assert.ok(
     pages.every((page) => page.height === DEFAULT_MAX_LINES * DEFAULT_LINE_HEIGHT + PAGE_FURNITURE),
-    '80 lines fill two default pages, so no compact re-wrap happens',
+    '110 lines fill two default pages, so no compact re-wrap happens',
   )
 })
 
@@ -170,4 +170,26 @@ test('encodes pages that a real PNG decoder accepts', async () => {
     assert.equal(decoded.width, page.width)
     assert.equal(decoded.height, page.height)
   }
+})
+
+test('custom layout options drive geometry and reject invalid combinations', async () => {
+  const withIndex = (await renderSummaryImages(
+    { text: 'one line', title: 'session' },
+    { fontPath: TEST_FONT_PATH, fontSize: 16, lineHeight: 25, padding: 12, pageIndex: true },
+  ))[0]!
+  assert.equal(withIndex.width, EXPECTED_WIDTH)
+  assert.equal(withIndex.height, 12 + 25 + 36)
+  const withoutIndex = (await renderSummaryImages(
+    { text: 'one line', title: 'session' },
+    { fontPath: TEST_FONT_PATH, fontSize: 16, lineHeight: 25, padding: 12, pageIndex: false },
+  ))[0]!
+  assert.equal(withoutIndex.height, 12 + 25 + 22)
+  await assert.rejects(
+    () => renderSummaryImages({ text: 'x', title: '' }, { fontPath: TEST_FONT_PATH, fontSize: 30 }),
+    /fontSize/,
+  )
+  await assert.rejects(
+    () => renderSummaryImages({ text: 'x', title: '' }, { fontPath: TEST_FONT_PATH, fontSize: 12, lineHeight: 12 }),
+    /lineHeight/,
+  )
 })

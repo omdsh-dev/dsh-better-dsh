@@ -90,6 +90,10 @@ test('readConfig normalizes defaults exactly per the S2 table', () => {
     customPrompt: '',
     cachePriority: true,
     summaryImage: false,
+    summaryImageFontSize: 12,
+    summaryImageLineHeight: 17,
+    summaryImagePadding: 22,
+    summaryImagePageIndex: false,
     maxTokens: 65536,
     compactionRetries: 1,
     maxOverflowRetries: 1,
@@ -332,4 +336,22 @@ test('stable row identities and keys match the published contract', () => {
     '@menghuan1918/dsh-apollo#dsh-better-compact',
     'dsh-apollo#dsh-better-compact',
   ])
+})
+
+test('checkpoint image layout defaults, ranges and the line-height coupling', () => {
+  const defaults = normalize()
+  assert.equal(defaults.summaryImageFontSize, 12)
+  assert.equal(defaults.summaryImageLineHeight, 17)
+  assert.equal(defaults.summaryImagePadding, 22)
+  assert.equal(defaults.summaryImagePageIndex, false)
+  const custom = normalize({ summaryImageFontSize: 10, summaryImageLineHeight: 15, summaryImagePadding: 12, summaryImagePageIndex: true })
+  assert.equal(custom.summaryImageFontSize, 10)
+  assert.equal(custom.summaryImageLineHeight, 15)
+  assert.equal(custom.summaryImagePadding, 12)
+  assert.equal(custom.summaryImagePageIndex, true)
+  assert.throws(() => normalize({ summaryImageFontSize: 8 }), /summaryImageFontSize/)
+  assert.throws(() => normalize({ summaryImageFontSize: 17 }), /summaryImageFontSize/)
+  assert.throws(() => normalize({ summaryImageFontSize: 12, summaryImageLineHeight: 12 }), /summaryImageLineHeight/)
+  assert.throws(() => normalize({ summaryImagePadding: 50 }), /summaryImagePadding/)
+  assert.throws(() => normalize({ summaryImagePageIndex: 'yes' as unknown as boolean }), /summaryImagePageIndex/)
 })

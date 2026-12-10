@@ -29,7 +29,7 @@
 - native / goal / file-handoff / custom 四种模式（custom 提示词默认填入 goal 指令模板）
 - 预算、阈值、headroom 与保留策略
 - 摘要模型 / 路由 / 输出预留
-- 检查点摘要可渲染成图片附加（[summaryImage](docs/SUMMARY-IMAGE.md)）：固定 Noto Sans SC 字体，设置页一键从 npm 下载（源站优先，镜像回退），跨设备排版一致
+- 检查点摘要可渲染成图片附加（[summaryImage](docs/SUMMARY-IMAGE.md)）：固定 Noto Sans SC 字体，设置页一键从 npm 下载（源站优先，镜像回退），跨设备排版一致；字号、行高、边距与页码可在设置页调整，默认 12px/17px/22px/无页码
 - 只读诊断与实时过程可视化
 
 <p align="center">

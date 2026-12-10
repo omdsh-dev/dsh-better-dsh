@@ -850,6 +850,35 @@ test('summaryImage replaces the text checkpoint with the caption plus one block 
   }
 })
 
+test('summaryImage repeats exact strings beside the caption before the pages', async () => {
+  resetLiveRegistry()
+  const attachments = fakeAttachments()
+  const hash = 'faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9'
+  const body = goalBody() + '\n- artifacts: packages/dsh-better-compact/src/summary-image.ts pinned at sha256 ' + hash
+  const llm = {
+    resolveModelInfo: async () => ({ provider: 'p', id: 'm', name: 'm', context: { contextWindow: 2000 } }),
+    stream: () => streamOf(body)(),
+  }
+  const { engine, dispose } = await makeEngine(normalized({ mode: 'goal', summaryImage: true }), {
+    llm,
+    extra: { agents: { list: () => [] }, attachments: attachments.service },
+  })
+  try {
+    const result = await engine.summarize(asInput({ messages: [] }), asAgent(fakeAgent()))
+    assert.deepEqual(result.summary[0], { type: 'text', text: SUMMARY_IMAGE_CAPTION })
+    assert.equal(result.summary[1]?.type, 'text')
+    const list = result.summary[1] as Extract<ContentBlock, { type: 'text' }>
+    assert.match(list.text, /^Exact strings repeated from the checkpoint/)
+    assert.ok(list.text.includes('packages/dsh-better-compact/src/summary-image.ts'))
+    assert.ok(list.text.includes(hash))
+    const images = imageBlocks(result.summary)
+    assert.equal(images.length, attachments.saved[0]?.length)
+    assert.equal(result.summary.length, 2 + images.length)
+  } finally {
+    await dispose()
+  }
+})
+
 test('summaryImage is not applied to handoff checkpoints', async () => {
   resetLiveRegistry()
   const attachments = fakeAttachments()
