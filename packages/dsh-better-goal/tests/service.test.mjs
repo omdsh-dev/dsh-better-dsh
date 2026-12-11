@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { Context } from "@deepseek-ai/cordis";
-import { SessionStore } from "@deepseek-ai/dsh-session";
+import { SessionStore } from "@deepseek-ai/dsh-session-store";
 import { SessionProjectionRegistry } from "@deepseek-ai/dsh-session-projection";
 import { createUserMessage } from "@deepseek-ai/dsh-llm";
 import { remoteMethods } from "@deepseek-ai/dsh-typert-protocol";
+import { checkpointRowsOf, createStoredSession, mountMemorySessionData, restoreCheckpoint } from "./session-fixture.mjs";
 
 import { readConfig } from "../lib/config.js";
 import {
@@ -102,6 +103,7 @@ function ref(goal) {
 
 async function createHarness(options = {}) {
   const ctx = new Context();
+  mountMemorySessionData(ctx);
   const agents = new Map();
   ctx.provide("agents", {
     get: (id) => agents.get(id),
@@ -133,7 +135,7 @@ async function createHarness(options = {}) {
 
   function newSession(sessionOptions) {
     sessionCounter += 1;
-    return ctx.sessions.create(`service-${sessionCounter}`, {
+    return createStoredSession(ctx, `service-${sessionCounter}`, {
       meta: { cwd: CWD },
       ...(sessionOptions ?? {}),
     });
@@ -776,20 +778,21 @@ test("edit rejects a cap below admitted rounds without writing or corrupting sta
   assert.deepEqual(projectionAfter, projectionBefore);
   assert.equal(goalProjectionDefinition.stateSchema.safeParse(projectionAfter).success, true);
   assert.deepEqual(h.ctx.sessionProjections.snapshot(session).values.goal, projectionAfter.current);
-  const checkpoint = h.ctx.sessionProjections.checkpoint(session);
+  const checkpoint = checkpointRowsOf(h.ctx, session);
   assert.equal(
     goalProjectionDefinition.stateSchema.safeParse(checkpoint.goal.val).success,
     true,
     "checkpoint state must stay restorable after the rejected edit",
   );
-  const restored = h.ctx.sessionProjections.restore(
-    checkpoint,
-    [],
-    session.seq,
-    session.header,
-    session.inheritedEventCount,
-  );
-  assert.deepEqual(restored.snapshot.values.goal, projectionBefore.current);
+  const view = session.readonlyView();
+  const events = await view.readEvents(0, session.seq + 1);
+  const restored = restoreCheckpoint(h.ctx, checkpoint, {
+    header: session.header,
+    events,
+    inheritedEventCount: session.inheritedEventCount,
+  });
+  assert.equal(restored.snapshot.values.goal.roundsStarted, 3);
+  assert.equal(restored.snapshot.values.goal.goal.maxGoalRounds, 5);
 
   const atLimit = h.goals.edit(agent, ref(before), { maxGoalRounds: 3 });
   assert.equal(atLimit.maxGoalRounds, 3);

@@ -16,13 +16,16 @@
  * this route cannot drift; every unknown field stays `null`.
  */
 
-import { Session } from '@deepseek-ai/dsh-session'
+import { checkSessionLog } from '@deepseek-ai/dsh-session'
 import type {
   EpochHeader,
+  Session,
   SessionEvent,
   SessionMessageProjection,
   SessionSeq,
 } from '@deepseek-ai/dsh-session'
+import { ArraySessionData, type SessionDataService } from '@deepseek-ai/dsh-session-data'
+import { Session as DetachedSession } from '@deepseek-ai/dsh-session-store'
 import type { SessionObservation } from '@deepseek-ai/dsh-session-query'
 import type { CompactionId } from '@deepseek-ai/dsh-compaction'
 import type { ContentBlock, Message } from '@deepseek-ai/dsh-llm'
@@ -586,13 +589,20 @@ async function resolveSession(ctx: ContextReader, sessionId: string): Promise<Re
     let session: Session | null = null
     try {
       const projections = sessions?.messageProjections ?? []
-      session = Session.create(
-        observation.header.id,
-        observation.events,
-        observation.header,
-        observation.inheritedEventCount,
-        projections,
-      )
+      const sessionData = service<SessionDataService>(ctx, 'sessionData')
+      if (sessionData !== undefined) {
+        const log = checkSessionLog(
+          observation.header.id,
+          observation.header,
+          events,
+          observation.inheritedEventCount,
+          'snapshot',
+        )
+        session = DetachedSession.fromData(new ArraySessionData(log, sessionData), {
+          mode: 'restore',
+          projections,
+        })
+      }
     } catch {
       session = null
     }

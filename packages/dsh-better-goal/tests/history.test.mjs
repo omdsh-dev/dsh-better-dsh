@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Context } from '@deepseek-ai/cordis'
-import { SessionStore } from '@deepseek-ai/dsh-session'
+import { SessionStore } from '@deepseek-ai/dsh-session-store'
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { GoalService, goalProjectionDefinition } from '../lib/service.js'
 import { createGoalHistoryDefinition } from '../lib/history.js'
+import { createStoredSession, mountMemorySessionData } from './session-fixture.mjs'
 
 const ref = (goal) => ({ id: goal.id, revision: goal.revision })
 
 test('real registry restores completed and cleared goals and admitted round counts from the session prefix', async (context) => {
   const ctx = new Context()
+  mountMemorySessionData(ctx)
   const agents = new Map()
   ctx.provide('agents', { get: (id) => agents.get(id), currentInitiator: () => undefined })
   const store = ctx.plugin(SessionStore)
@@ -23,7 +25,7 @@ test('real registry restores completed and cleared goals and admitted round coun
   context.after(async () => { await historyHandle.dispose(); await goals.dispose(); await projections.dispose(); await store.dispose() })
   const events = []
   ctx.on('session/event', (session, event) => { if (session.id === 'history-source') events.push(event) })
-  const session = ctx.sessions.create('history-source', { meta: { cwd: '/tmp' } })
+  const session = createStoredSession(ctx, 'history-source', { meta: { cwd: '/tmp' } })
   const agent = { id: session.id, session, status: 'idle' }
   agents.set(agent.id, agent)
   let first = ctx.goals.create(agent, { objective: 'First release', maxGoalRounds: 8 })
@@ -40,7 +42,7 @@ test('real registry restores completed and cleared goals and admitted round coun
   ])
   assert.equal(ctx.sessionProjections.snapshot(session).values.goal, null, 'history does not restore a cleared active goal')
   history.wire.viewSchema.parse(view)
-  const restored = ctx.sessions.create('history-restored', { seed: events, meta: { cwd: '/tmp' } })
+  const restored = createStoredSession(ctx, 'history-restored', { seed: events, meta: { cwd: '/tmp' } })
   assert.deepEqual(ctx.sessionProjections.snapshot(restored).values['better-goal-history'], view)
   const state = historyHandle.stateOf(restored)
   history.stateSchema.parse(state)

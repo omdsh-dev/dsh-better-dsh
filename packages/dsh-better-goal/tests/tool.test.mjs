@@ -4,13 +4,14 @@ import test from 'node:test'
 
 import { Context } from '@deepseek-ai/cordis'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { SessionStore } from '@deepseek-ai/dsh-session'
+import { SessionStore } from '@deepseek-ai/dsh-session-store'
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
 
 import { GoalService } from '../lib/service.js'
 import { createGoalTool, executeGoalAction, GOAL_ACTIONS } from '../lib/tool.js'
 import { executeGoalCommand, parseGoalCommand, registerGoalCommand } from '../lib/commands.js'
 import { DEFAULTS, UNLIMITED_ROUNDS, readConfig } from '../lib/config.js'
+import { createStoredSession, mountMemorySessionData } from './session-fixture.mjs'
 
 let sessionCounter = 0
 
@@ -20,6 +21,7 @@ function config(mode = DEFAULTS.roundLimitMode, roundLimit = DEFAULTS.roundLimit
 
 async function createHarness(initialConfig = config(), { hostPolicy = true } = {}) {
   const ctx = new Context()
+  mountMemorySessionData(ctx)
   const agents = new Map()
   let initiator
   ctx.provide('agents', {
@@ -38,7 +40,7 @@ async function createHarness(initialConfig = config(), { hostPolicy = true } = {
   await goalFork
 
   sessionCounter += 1
-  const session = ctx.sessions.create(`tool-session-${sessionCounter}`, { meta: { cwd: '/tmp' } })
+  const session = createStoredSession(ctx, `tool-session-${sessionCounter}`, { meta: { cwd: '/tmp' } })
   const followups = []
   const agent = {
     id: session.id,

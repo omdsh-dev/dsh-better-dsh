@@ -4,7 +4,7 @@
 
 当前实现版本：`0.12.2-alpha.2`；npm 包名是 `dsh-better-dsh`。TypeScript 源码经 `tsc` 编译为 ESM（`lib/`，含 `.d.ts`）；浏览器半边由 esbuild/tsdown 打成单个 closure factory。旧 `Apollo` 名称只保留在迁移、历史兼容和旧包 deprecate 说明里。
 
-**仓库布局**：`packages/*` 是六个子包的源码真相（pnpm workspaces；根目录 `pnpm install`、`pnpm test:packages`）。迁移前的 `plugins/` 目录和各自 `.git` 原样保留作归档，不再修改。本地子包已同步到各独立仓库并完成 DSH 0.2.3-alpha.3 适配与 alpha 发布；根依赖指向 registry 上已发布的精确版本（compact `0.5.3-alpha.1`、ask-user `0.3.9-alpha.2`、goal `0.4.8-alpha.1`、subagent `0.5.7-alpha.1`、ptc `0.2.4-alpha.1`）。`workspace:*` 与各包发布流合并尚未完成。
+**仓库布局**：`packages/*` 是六个子包的源码真相（pnpm workspaces；根目录 `pnpm install`、`pnpm test:packages`）。迁移前的 `plugins/` 目录和各自 `.git` 原样保留作归档，不再修改。本地子包已同步到各独立仓库；当前源码已适配并发布 DSH 0.3.0-alpha.1（compact `0.5.4-alpha.1`、ask-user `0.3.10-alpha.1`、goal `0.4.9-alpha.1`、subagent `0.5.8-alpha.1`、ptc `0.2.5-alpha.1`）。`workspace:*` 与各包发布流合并尚未完成。
 
 `pnpm test:packages` 暂时排除 `dsh-lazy-session-list`：它已完成 TypeScript 构建迁移，但 `session-list.test.mjs` 需要完整的 DSH host 依赖闭包（本仓安装缺少 `dsh-session-title` 等 peer）。本仓至少跑 `node --test packages/dsh-lazy-session-list/tests/live-smoke.test.mjs`；需要完整回归时用匹配 host 单独运行 `pnpm test:lazy-session-list`。
 
@@ -380,7 +380,7 @@ dsh --profile <profile> --dump-config
 - 升级包后重启 profile；0.4.x → 0.5.x 的迁移见 [旧配置迁移](#旧配置迁移)；
 - 迁移写入的 compact 设置需要再重载一次才会被运行中引擎采用；
 - 升级 DSH 后先跑 `pnpm test`，漂移测试会按目标 DSH 安装比较预设；
-- 版本契约：Node `^24.22.3 || >=26.13.1`，DSH `>=0.2.3-alpha.3 <0.3.0`（验收基线 `0.2.3-alpha.3`）；不实现更早 RC 的兼容层。
+- 版本契约：Node `^24.22.3 || >=26.13.1`，DSH `>=0.3.0-alpha.1 <0.4.0`（验收基线 `0.3.0-alpha.1`）；上一版 `0.12.2-alpha.2` 声明 `>=0.2.3-alpha.3 <0.3.0`；`0.12.3-alpha.1` 起改为新范围。不实现更早 RC 的兼容层。
 
 ### 卸载
 
@@ -419,6 +419,17 @@ dsh plugin --profile <profile> remove @menghuan1918/dsh-apollo   # 旧包；新�
 - 解析锚点必须是临时 profile 的 manifest，并通过 `runProfile.resolvedProfile` 传入；不得从宿主安装目录的祖先误加载旧插件。helper 对自有 bundle 的实际 `packageDir` 作断言。共享 host 的依赖保持只读。
 - `tests/plan-review.runtime.test.mjs` 覆盖真实 plan-mode → userQuestions → PTC Node runtime，等待超过 elapsed budget 和普通提问超时后仍需明确决策，且验证取消与剩余预算恢复。
 - 当前 GUI 不作为 next 运行环境；模块/DOM 验证与真实浏览器、WebSocket、桌面实机验收分开记录。
+
+
+### 0.3.0-alpha.1 验证契约
+
+- 宿主 `@deepseek-ai/dsh@0.3.0-alpha.1`；Node 同上，Cordis 升到 `4.2.0-alpha.4`、Schemastery `3.20.0-alpha.4`，`pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 整批同步到 `0.3.0-alpha.1`。npmmirror 可能尚未同步该 alpha，安装用 `--registry=https://registry.npmjs.org/`。
+- `Session` / `SessionStore` 在 `@deepseek-ai/dsh-session` 只剩接口：具体类在 `@deepseek-ai/dsh-session-store`，且每个 Session 绑定创建它的 `sessionData` 服务（`@deepseek-ai/dsh-session-data`）。脱离 Store 的冷会话用 `checkSessionLog` + `ArraySessionData(log, ctx.sessionData)` + `Session.fromData(data, { mode: 'restore', projections })`；测试里挂一个内存 provider（`createData` 返回 `ArraySessionData`），建存储会话再 `ctx.sessions.prepare/enter/announce`。
+- `@deepseek-ai/dsh-session/surface` 子路径移除；浏览器安全的 surface 谓词改从 `@deepseek-ai/dsh-session/types` 取。
+- `configEditor.configuration().override` 只投影 `name` 守卫匹配的行；被旧 `name: dsh-apollo` 跳过的历史值改从宿主 `dsh-app-boot` 的 `loadProfileDirectory(...).patches` 读取（根 bundle 把它声明为可选 peer）。
+- `dsh-session-projection` 的 `checkpoint` / `restore` / `cachedSnapshot` 等已移除；测试改用 `readonlyView().getStates()` 编码行，再用内存 provider 重放。
+- 版本闸门按 `includePrerelease` 语义会把 `0.3.0-alpha.1` 算进旧的 `<0.3.0` 声明，所以旧 `engines.dsh` 会放行后在运行期踩缺失 API；本轮根包与五个子包统一改为 `>=0.3.0-alpha.1 <0.4.0`，lazy-session-list 同步为 `>=0.3.0-alpha.1 <0.4.0`。
+- 真实宿主验证：`DSH_PACKAGE_ROOT=/path/to/0.3.0-alpha.1/node_modules/@deepseek-ai/dsh APOLLO_PLUGIN_SOURCE_ROOT=$PWD/packages pnpm test`；`pnpm test:packages` 用工作区 0.3.0 devDeps 跑全部子包。
 
 ### 单元、组件与契约测试
 
@@ -519,7 +530,7 @@ APOLLO_PLUGIN_SOURCE_ROOT=/path/to/Code node scripts/ptc-smoke.mjs
 
 ### 版本范围
 
-根包与五个子包的 `engines.dsh` 统一为 `>=0.2.3-alpha.3 <0.3.0`，验收基线 `0.2.3-alpha.3`；Node `^24.22.3 || >=26.13.1`，Cordis `~4.2.0-alpha.2`、Schemastery `~3.20.0-alpha.2`。升级 DSH 后仍须重新运行漂移与真实运行时测试，不能仅放宽版本声明。历史配置键、包名、row ID、预设 ID 和兼容 URL 别名保留，不等于维护旧宿主 API 分支。当前根 bundle 为 `0.12.2-alpha.2`（PTC 提问超时修复），五个依赖已指向 registry 上的已发布精确版本；发布顺序仍是先子包、后根包。
+根包与五个子包的 `engines.dsh` 统一为 `>=0.3.0-alpha.1 <0.4.0`，验收基线 `0.3.0-alpha.1`；Node `^24.22.3 || >=26.13.1`，Cordis `~4.2.0-alpha.4`、Schemastery `~3.20.0-alpha.4`。升级 DSH 后仍须重新运行漂移与真实运行时测试，不能仅放宽版本声明。历史配置键、包名、row ID、预设 ID 和兼容 URL 别名保留，不等于维护旧宿主 API 分支。当前根 bundle 为 `0.12.3-alpha.1`，五个依赖已指向 registry 上的新 alpha；发布顺序仍是先子包、后根包。
 
 ## 实现入口、打包与发布
 

@@ -24,11 +24,13 @@
  *     unaddressable）报告 pending，要求重载 profile；
  *   - 迁移本身不删旧配置、不复制 CLI KV、不复制 goal 状态；重复执行无副作用。
  *
- * 零第三方依赖。
+ * 零第三方依赖：被旧 `name` 守卫跳过的行从宿主 `dsh-app-boot` 的
+ * `loadProfileDirectory` 读取写出的 profile patch（DSH 0.3.0 起
+ * `configEditor.configuration().override` 只投影匹配守卫的行）。
  */
 
-import { isDeepStrictEqual } from 'node:util'
 import { setTimeout as delay } from 'node:timers/promises'
+import { isDeepStrictEqual } from 'node:util'
 import { ENTRY_ID, normalizeConfig } from './config.js'
 
 /** Dynamic JSON-shaped object used at migration boundaries. */
@@ -70,6 +72,8 @@ interface MigrationContext {
   settings?: MigrationSettings
   root?: { loader?: { await(): Promise<unknown> } }
   logger?: MigrationLog
+  /** DSH profile launcher context; absent outside a real profile. */
+  profileContext?: { dir?: string; installAnchor?: string; patchPath?: string; home?: string }
   inject(deps: string[], callback: (ctx: any) => void): unknown
   [key: string]: any
 }
@@ -468,16 +472,58 @@ function defaultPresetOf(agentPresets: any): string | undefined {
   }
 }
 
-/** Read one row's raw profile override from configEditor.configuration(). */
-function configurationOverrideOf(configEditor: ConfigEditorLike | undefined, id: string): JsonRecord | undefined {
+/** Read explicit values from the written patch layers the Loader skipped. */
+type WrittenOverride = (id: string) => JsonRecord | undefined
+
+/** Last config written for an id, ignoring the Loader name guard. */
+function writtenConfigOf(rows: readonly any[], id: string): JsonRecord | undefined {
+  for (let index = rows.length - 1; index >= 0; index -= 1) {
+    const row = rows[index]
+    if (!isRecord(row) || row.id !== id || row.insert !== undefined || !isRecord(row.config)) continue
+    return row.config
+  }
+  return undefined
+}
+
+/**
+ * Explicit values from the written profile patch.
+ *
+ * DSH 0.3.0 stopped projecting a skipped row's config through
+ * `configuration().override` (its `name` guard no longer matches). The host's
+ * own profile reader still returns the written rows, so read that layer
+ * directly; without a profile launcher the fallback stays empty.
+ */
+async function writtenOverridesOf(ctx: MigrationContext): Promise<WrittenOverride> {
+  const profile = isRecord(ctx.profileContext) ? ctx.profileContext : undefined
+  if (typeof profile?.dir !== 'string' || typeof profile.installAnchor !== 'string') return () => undefined
+  let rows: any[] = []
+  try {
+    const { loadProfileDirectory } = await import('@deepseek-ai/dsh-app-boot')
+    const loaded = loadProfileDirectory('dsh', profile.dir, profile.installAnchor)
+    rows = Array.isArray(loaded.patches) ? loaded.patches : []
+  } catch {
+    rows = []
+  }
+  return (id) => writtenConfigOf(rows, id)
+}
+
+/** Read one row's explicit override, falling back to the written profile patch. */
+function configurationOverrideOf(configEditor: ConfigEditorLike | undefined, id: string, written?: WrittenOverride): JsonRecord | undefined {
+  let override: JsonRecord | undefined
   try {
     const rows = configEditor?.configuration?.()
-    if (!Array.isArray(rows)) return undefined
-    const row = rows.find((candidate) => candidate?.entry?.options?.id === id)
-    return isRecord(row?.override) ? row.override : undefined
+    if (Array.isArray(rows)) {
+      const row = rows.find((candidate) => candidate?.entry?.options?.id === id)
+      if (isRecord(row?.override)) override = row.override
+    }
   } catch {
-    return undefined
+    override = undefined
   }
+  const writtenConfig = written?.(id)
+  if (writtenConfig === undefined) return override
+  // The matching override is the current layer; the written patch also holds
+  // older skipped rows, so keep their keys the current layer does not repeat.
+  return override === undefined ? writtenConfig : mergeConfigOverride(writtenConfig, override)
 }
 
 /**
@@ -488,7 +534,7 @@ function configurationOverrideOf(configEditor: ConfigEditorLike | undefined, id:
  * `compaction-basic` config. Array values (the child `plugins` list) replace
  * wholesale, matching DSH's preset-override semantics.
  */
-function presetRowsOf(configEditor: ConfigEditorLike | undefined): Array<{ rowId: string; presetId: any; config: JsonRecord }> {
+function presetRowsOf(configEditor: ConfigEditorLike | undefined, written?: WrittenOverride): Array<{ rowId: string; presetId: any; config: JsonRecord }> {
   let entries
   try {
     entries = configEditor?.entries?.()
@@ -500,7 +546,7 @@ function presetRowsOf(configEditor: ConfigEditorLike | undefined): Array<{ rowId
     .filter((entry) => entry?.options?.name === '@deepseek-ai/dsh-agent-preset')
     .map((entry) => {
       const base = isRecord(entry.options.config) ? entry.options.config : {}
-      const override = configurationOverrideOf(configEditor, entry.options.id)
+      const override = configurationOverrideOf(configEditor, entry.options.id, written)
       const config = override === undefined ? base : mergeConfigOverride(base, override)
       return {
         rowId: entry.options.id,
@@ -619,10 +665,10 @@ async function migrateJobExitGuard({ settings, descriptors, source, rawSource }:
  *
  * @returns `{ status, fields?, sourcePreset?, reason?, error? }`.
  */
-export async function migrateCompact({ settings, configEditor, descriptors, agentPresets, log }: { settings: MigrationSettings; configEditor?: ConfigEditorLike; descriptors: MigrationDescriptor[]; agentPresets?: any; log?: MigrationLog }): Promise<any> {
+export async function migrateCompact({ settings, configEditor, descriptors, agentPresets, log, written }: { settings: MigrationSettings; configEditor?: ConfigEditorLike; descriptors: MigrationDescriptor[]; agentPresets?: any; log?: MigrationLog; written?: WrittenOverride }): Promise<any> {
   const target = descriptors.find((row) => row?.ns === COMPACT_NS)
   if (target === undefined) return { status: 'pending', error: 'target namespace is not readable' }
-  const selected = selectCompactionSource(presetRowsOf(configEditor), defaultPresetOf(agentPresets))
+  const selected = selectCompactionSource(presetRowsOf(configEditor, written), defaultPresetOf(agentPresets))
   if (selected.status !== 'determined') {
     if (selected.status === 'ambiguous') {
       log?.warn?.(`apollo-migration: native compaction config is ambiguous (${selected.rowIds.join(', ')} differ); ` +
@@ -680,6 +726,7 @@ export async function runMigration(ctx: MigrationContext, options: MigrationOpti
   if (loader !== undefined) await bounded(Promise.resolve(loader.await()).catch(() => undefined), timeoutMs)
   if (options.legacyImport !== undefined) await bounded(options.legacyImport, timeoutMs)
   const configEditor = options.configEditor ?? serviceOf(ctx, 'configEditor')
+  const written = await writtenOverridesOf(ctx)
   // A deliberately disabled row is not an unloaded/failed active plugin. Keep
   // its legacy source intact for a later re-enable instead of blocking native work.
   const disabled = new Set([SUBAGENT_NS, COMPACT_NS].filter((ns) => targetEntryOf(configEditor, ns)?.options?.disabled === true))
@@ -700,8 +747,9 @@ export async function runMigration(ctx: MigrationContext, options: MigrationOpti
   // row's raw config for non-volatile fields (trustedHosts) and overlay the
   // live volatile values on top. Finally merge the raw profile override:
   // DSH skips a row whose old `name` guard no longer matches (historical
-  // `name: dsh-apollo`), and only configuration().override still carries the
-  // user's explicit values.
+  // `name: dsh-apollo`). Up to 0.2.x configuration().override still carried
+  // those values; 0.3.0 exposes only matching overrides, so the written
+  // profile/home patch files are the fallback.
   const rawSource = targetEntryOf(configEditor, APOLLO_NS)?.options?.config
   const sourceBase = {
     ...(isRecord(options.config) ? options.config : {}),
@@ -710,7 +758,7 @@ export async function runMigration(ctx: MigrationContext, options: MigrationOpti
   const effectiveSource = { ...sourceBase, ...(sourceDescriptor?.value ?? {}) }
   const source = normalizeConfig(mergeConfigOverride(
     effectiveSource,
-    configurationOverrideOf(configEditor, APOLLO_NS),
+    configurationOverrideOf(configEditor, APOLLO_NS, written),
   ))
   const subagent = disabled.has(SUBAGENT_NS)
     ? { status: 'disabled', fields: [] }
@@ -724,7 +772,7 @@ export async function runMigration(ctx: MigrationContext, options: MigrationOpti
       : { status: 'pending', error: 'waiting for the subagent migration before restoring the job switch' }
   const compact = disabled.has(COMPACT_NS)
     ? { status: 'disabled', fields: [] }
-    : await migrateCompact({ settings, configEditor, descriptors, agentPresets, log })
+    : await migrateCompact({ settings, configEditor, descriptors, agentPresets, log, written })
   const status = [job.status, subagent.status, compact.status].some((value) => value === 'error')
     ? 'error'
     : [job.status, subagent.status, compact.status].some((value) => value === 'pending')

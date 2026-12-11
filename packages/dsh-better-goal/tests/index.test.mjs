@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { Context } from '@deepseek-ai/cordis'
 import { AgentRegistry } from '@deepseek-ai/dsh-agent'
-import { SessionStore } from '@deepseek-ai/dsh-session'
+import { SessionStore } from '@deepseek-ai/dsh-session-store'
 import { SessionProjectionRegistry } from '@deepseek-ai/dsh-session-projection'
 import { SystemPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { ToolRuntime } from '@deepseek-ai/dsh-tools'
@@ -14,6 +14,7 @@ import { apply, inject } from '../lib/index.js'
 import { GoalService } from '../lib/service.js'
 import { DEFAULTS, UNLIMITED_ROUNDS } from '../lib/config.js'
 import { handleConfig, CONFIG_PATH } from '../lib/settings.js'
+import { createStoredSession, mountMemorySessionData } from './session-fixture.mjs'
 
 const drain = async () => { for (let i = 0; i < 8; i++) await new Promise(setImmediate) }
 const hostRoot = process.env.DSH_PACKAGE_ROOT
@@ -22,6 +23,7 @@ const nativeTest = hostRoot ? test : test.skip
 async function harness(t, config = {}, loader) {
   const ctx = new Context()
   t.after(() => ctx.fiber.dispose())
+  mountMemorySessionData(ctx)
   const agents = new Map()
   const queue = []
   const routes = new Map()
@@ -49,7 +51,7 @@ async function harness(t, config = {}, loader) {
   await drain()
   assert.ok(ctx.get('goals'), 'goal service must actually mount')
   function addAgent() {
-    const session = ctx.sessions.create('index-' + Math.random(), { meta: { cwd: '/tmp' } })
+    const session = createStoredSession(ctx, 'index-' + Math.random(), { meta: { cwd: '/tmp' } })
     const agent = {
       id: session.id, ctx, session, status: 'running',
       inbox: { nextStep: [], nextTurn: [], remove(id) { this.nextTurn = this.nextTurn.filter((message) => message.id !== id) } },
@@ -222,6 +224,7 @@ nativeTest('native parameters retain their load snapshot and enforce the configu
   }, host.loader)
   const boundaries = new Context()
   t.after(() => boundaries.fiber.dispose())
+  mountMemorySessionData(boundaries)
   await boundaries.plugin(SessionStore)
   await boundaries.plugin(SessionProjectionRegistry)
   await boundaries.plugin(AgentRegistry)
@@ -301,7 +304,7 @@ nativeTest('isolated real profile switches both backends and preserves the same 
   await writeFile(manifestPath, JSON.stringify(manifest))
   const patchPath = join(profile, 'cordis.patch.yml')
   const overlay = A.loadOverlayPatches('native-test', join(hostPeerRoot, 'dsh-web-app/presets/standard.patch.yml'))
-  // 0.2.3-alpha.3's standard preset adds tool-cordis, which needs cordisInspect; the headless harness has no such service.
+  // 0.3.0-alpha.1's standard preset adds tool-cordis, which needs cordisInspect; the headless harness has no such service.
   for (const entry of overlay) for (const row of entry.insert ?? []) {
     if (row.id === 'preset-standard') row.config.plugins = row.config.plugins.filter((plugin) => plugin.id !== 'tool-cordis')
   }

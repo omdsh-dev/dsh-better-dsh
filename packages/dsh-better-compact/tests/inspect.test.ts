@@ -530,6 +530,12 @@ test('inspectPlugin reads a cold session through observeSession and reports unkn
           },
         }
       }
+      if (name === 'sessionData') {
+        return {
+          getStates: () => ({ asOfSeq: -1, states: {}, meta: {} }),
+          getStatesFromCache: () => undefined,
+        }
+      }
       if (name === 'tokenMeter') {
         return {
           measure: () => ({
