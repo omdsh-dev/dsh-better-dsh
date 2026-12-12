@@ -89,3 +89,10 @@ minimumReleaseAgeExclude:
   - '@deepseek-ai/schemastery@3.20.0-alpha.4'
   - dsh-better-compact
   - dsh-better-ptc
+  - '@deepseek-ai/dsh-compaction-tool-result-pruner@0.3.0-alpha.1'
+  - '@deepseek-ai/dsh-llm-retry@0.3.0-alpha.1'
+  - '@deepseek-ai/dsh-session-persistence@0.3.0-alpha.1'
+  - '@deepseek-ai/dsh-session-projection-cache@0.3.0-alpha.1'
+  - '@deepseek-ai/dsh-session-title@0.3.0-alpha.1'
+  - '@deepseek-ai/dsh-tool-todo@0.3.0-alpha.1'
+  - '@deepseek-ai/dsh-workspace@0.3.0-alpha.1'

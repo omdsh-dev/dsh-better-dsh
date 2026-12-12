@@ -2,9 +2,9 @@
 
 面向维护者、集成者和需要排查装配问题的用户。用户安装与配置请看 [README](../README.md)；本文保留 DSH 插件的实现细节、旧配置迁移、组合安装边界与验证方法。
 
-当前实现版本：`0.12.2-alpha.2`；npm 包名是 `dsh-better-dsh`。TypeScript 源码经 `tsc` 编译为 ESM（`lib/`，含 `.d.ts`）；浏览器半边由 esbuild/tsdown 打成单个 closure factory。旧 `Apollo` 名称只保留在迁移、历史兼容和旧包 deprecate 说明里。
+当前版本与依赖清单以 [package.json](../package.json) 为唯一事实源；npm 包名是 `dsh-better-dsh`。TypeScript 源码经 `tsc` 编译为 ESM（`lib/`，含 `.d.ts`）；浏览器半边由 esbuild/tsdown 打成单个 closure factory。旧 `Apollo` 名称只保留在迁移、历史兼容和旧包 deprecate 说明里。
 
-**仓库布局**：`packages/*` 是六个子包的源码真相（pnpm workspaces；根目录 `pnpm install`、`pnpm test:packages`）。迁移前的 `plugins/` 目录和各自 `.git` 原样保留作归档，不再修改。本地子包已同步到各独立仓库；当前源码已适配并发布 DSH 0.3.0-alpha.1（compact `0.5.4-alpha.1`、ask-user `0.3.10-alpha.1`、goal `0.4.9-alpha.1`、subagent `0.5.8-alpha.1`、ptc `0.2.5-alpha.1`）。`workspace:*` 与各包发布流合并尚未完成。
+**仓库布局**：纯多仓架构——主仓只保留 bundle 本体，6 个独立子仓通过 `git submodule` 挂载在 `packages/*`（纳入根 `pnpm-workspace.yaml` 做本地联调）。submodule 指针规则、多仓发版顺序与依赖规范见 [RELEASE.md](RELEASE.md)。
 
 `pnpm test:packages` 暂时排除 `dsh-lazy-session-list`：它已完成 TypeScript 构建迁移，但 `session-list.test.mjs` 需要完整的 DSH host 依赖闭包（本仓安装缺少 `dsh-session-title` 等 peer）。本仓至少跑 `node --test packages/dsh-lazy-session-list/tests/live-smoke.test.mjs`；需要完整回归时用匹配 host 单独运行 `pnpm test:lazy-session-list`。
 
@@ -12,9 +12,9 @@
 
 - 源码：根包与迁移包的 host 逻辑是 `src/**/*.ts`；浏览器半边是 `src/client/**/*.ts(x)`；预设本地插件是 `presets/eng/plugins/*/src/index.ts`。
 - 产物：`tsc` 输出 `lib/**/*.js`、`.d.ts` 与 source map；esbuild 输出根包/ask-user/goal/subagent 的 `lib/client.js`（单个 `window.__ModuleLoader__.load` closure）和 preset 的 `presets/eng/plugins/*/lib/index.js`；compact 用 tsdown 打包 `lib/index.js`、`lib/engine.js` 与 `lib/client.js`。
-- `lib/` 是生成物，不提交；`pretest` 和 `prepare` 会构建，测试与打包都针对构建后的产物。
+- `lib/` 是生成物，主仓与全部 6 个子仓（含 `dsh-better-compact`）均不提交 `lib/`；`pretest` 和 `prepare` 会构建，测试与打包都针对构建后的产物。
 - `pnpm typecheck` 跑根包 server/client/preset 三份 tsconfig，并递归跑各子包的 `typecheck`。
-- `dsh-better-compact` 已跟随独立仓库迁移到 TypeScript（源码 `src/*.ts`，客户端 `src/client/**`）。本仓副本按本仓约定不提交 `lib/`，由 `pretest` / `pnpm build` 生成；独立仓库仍提交预构建 `lib/`。pnpm 的隔离 `node_modules` 会让 `z.object()` 的声明发射不可命名（TS2742），因此本仓副本的 `tsconfig.build.json` 打开 `preserveSymlinks` 并把 `@deepseek-ai/cosmokit` 列为 devDependency——这两点只属于 monorepo 副本，不回写独立仓库。
+- 根包与除 compact 外的子包，客户端测试使用 esbuild + `react-test-renderer`（不用 jsdom 替代真实渲染边界）；`dsh-better-compact` 的客户端测试沿用 `@testing-library/react` + jsdom。
 
 ## 目录
 
@@ -564,7 +564,7 @@ APOLLO_PLUGIN_SOURCE_ROOT=/path/to/Code node scripts/ptc-smoke.mjs
 
 ### 发布
 
-release workflow 使用 npm trusted publishing：tag 必须等于 `package.json` 版本，先 `pnpm install --frozen-lockfile` / `pnpm typecheck` / `pnpm build:all` / `pnpm test:all` 再 `npm publish --provenance`；`prepare` 会在打包前重建 `lib/`。子包版本必须先在官方 registry 可取得；不要硬编码 token、假发布或用开发 link 代替正式依赖。
+完整的多仓发版顺序、submodule 指针约束、OIDC trusted publishing 与验证清单见 [RELEASE.md](RELEASE.md)。
 
 ## 许可与致谢
 

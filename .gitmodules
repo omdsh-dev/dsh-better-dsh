@@ -1,0 +1,24 @@
+[submodule "packages/dsh-better-ask-user"]
+	path = packages/dsh-better-ask-user
+	url = https://github.com/omdsh-dev/dsh-better-ask-user.git
+	branch = main
+[submodule "packages/dsh-better-compact"]
+	path = packages/dsh-better-compact
+	url = https://github.com/omdsh-dev/dsh-better-compact.git
+	branch = main
+[submodule "packages/dsh-better-goal"]
+	path = packages/dsh-better-goal
+	url = https://github.com/omdsh-dev/dsh-better-goal.git
+	branch = main
+[submodule "packages/dsh-better-ptc"]
+	path = packages/dsh-better-ptc
+	url = https://github.com/omdsh-dev/dsh-better-ptc.git
+	branch = main
+[submodule "packages/dsh-better-subagent"]
+	path = packages/dsh-better-subagent
+	url = https://github.com/omdsh-dev/dsh-better-subagent.git
+	branch = main
+[submodule "packages/dsh-lazy-session-list"]
+	path = packages/dsh-lazy-session-list
+	url = https://github.com/omdsh-dev/dsh-lazy-session-list.git
+	branch = main

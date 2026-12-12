@@ -210,9 +210,9 @@ Visible copy is only: label, current value, unit, state, action, error or
 dependency. Move mechanism explanations into `title`, `aria-describedby` or a
 collapsed details region.
 
-A label says what the setting does; a description says what the user gets or
-loses by changing it. Never name an internal mechanism (`checkpoint`, `checkpoint
-bracket`, `native event`) when a plain noun exists.
+A label says what the setting does (prefer verb phrases for options); a description says what the user gets or
+loses by changing it (e.g. 「压缩结果以图片传给模型」 rather than 「摘要以图片附加」). Never name an internal mechanism (`checkpoint`, `checkpoint
+bracket`, `native event`) when a plain noun exists. If the user flags a description as unclear, rewrite the full dictionary and keep both zh/en locales and this glossary in sync.
 
 Compaction glossary — use these words everywhere, in Chinese and English:
 
@@ -266,6 +266,8 @@ tests. Add classes instead. In particular:
   `data-settings-save`, `data-question-wait`, exact labels/aria.
 
 ## 6. Review checklist
+
+Workflow rule: follow `/uiux-design` and this document for every UI change. Finish one surface at a time — capture real DSH screenshots (light, dark, 390px, and dirty state) and confirm with the user before moving to the next surface. When the user repeatedly corrects the same detail (e.g. save-bar alignment or sticky positioning), treat the latest correction as authoritative and update this document in sync.
 
 - [ ] Light, dark and 390px screenshots inspected; no clipping or horizontal scroll.
 - [ ] Only 1px solid borders; no gradients, dot/grid backgrounds, glass or glow.
