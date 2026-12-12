@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import vm from 'node:vm'
 
-export const VERSION = '0.3.0-alpha.1'
+export const VERSION = '0.3.0-rc.1'
 export const root = fileURLToPath(new URL('../../', import.meta.url))
 export const hostRoot = process.env.DSH_PACKAGE_ROOT
 export const enabled = !!hostRoot

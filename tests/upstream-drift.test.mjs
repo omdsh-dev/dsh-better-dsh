@@ -237,8 +237,8 @@ test('engines.dsh 覆盖已验证的 0.3.x 候选范围', (t) => {
   const layout = dshLayout(t)
   if (!layout) return
   const range = manifest().engines.dsh
-  assert.equal(range, '>=0.3.0-alpha.1 <0.4.0')
+  assert.equal(range, '>=0.3.0-rc.1 <0.4.0')
   assert.equal(layout.semver.satisfies(layout.version, range, { includePrerelease: true }), true)
-  for (const version of ['0.3.0-alpha.1', '0.3.0-alpha.2', '0.3.0', '0.3.1']) assert.equal(layout.semver.satisfies(version, range, { includePrerelease: true }), true, version)
-  for (const version of ['0.2.2-rc.5', '0.2.2', '0.2.3-alpha.4', '0.2.3', '0.4.0']) assert.equal(layout.semver.satisfies(version, range, { includePrerelease: true }), false, version)
+  for (const version of ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0', '0.3.1']) assert.equal(layout.semver.satisfies(version, range, { includePrerelease: true }), true, version)
+  for (const version of ['0.2.2-rc.5', '0.2.2', '0.2.3-alpha.4', '0.2.3', '0.3.0-alpha.1', '0.4.0']) assert.equal(layout.semver.satisfies(version, range, { includePrerelease: true }), false, version)
 })

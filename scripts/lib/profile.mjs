@@ -58,11 +58,11 @@ export async function packageSources() {
     if (manifest.name !== name) throw new Error(`${dir} is not ${name}`)
   }
   const apolloManifest = apollo
-  if (apolloManifest.dependencies[SUBAGENT_NAME] !== '0.5.8-alpha.1'
-    || apolloManifest.dependencies[COMPACT_NAME] !== '0.5.4-alpha.1'
-    || apolloManifest.dependencies[GOAL_NAME] !== '0.4.9-alpha.1'
-    || apolloManifest.dependencies[ASK_NAME] !== '0.3.10-alpha.1'
-    || apolloManifest.dependencies[PTC_NAME] !== '0.2.5-alpha.1') {
+  if (apolloManifest.dependencies[SUBAGENT_NAME] !== '0.5.8'
+    || apolloManifest.dependencies[COMPACT_NAME] !== '0.5.4'
+    || apolloManifest.dependencies[GOAL_NAME] !== '0.4.9'
+    || apolloManifest.dependencies[ASK_NAME] !== '0.3.10'
+    || apolloManifest.dependencies[PTC_NAME] !== '0.2.5') {
     throw new Error('Better DSH dependencies must pin the verification versions')
   }
   return {

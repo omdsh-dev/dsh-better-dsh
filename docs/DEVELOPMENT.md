@@ -50,7 +50,7 @@
 | `dsh-better-compact` | `0.5.3-alpha.1` | 压缩 companion + engine + 设置页/诊断 |
 | `dsh-better-ask-user` | `0.3.9-alpha.2` | 官方 `ask_user_question` 入参/返回 + 插件超时等待 + 历史预览行；注册 PTC 豁免；PTC 根下用内置官方 schema 注册影子；旧 goal 等待迁移 |
 | `dsh-better-ptc` | `0.2.4-alpha.1` | 单例 PTC deadline 豁免服务 |
-| `@deepseek-ai/schemastery` | `~3.20.0-alpha.2` | Better DSH 行 Config |
+| `@deepseek-ai/schemastery` | `~3.20.0` | Better DSH 行 Config |
 | `react` | peer | 宿主提供 |
 
 发布前隔离验证使用本地 tarball；发布顺序中每个依赖在官方 registry 可取得后，再用 pnpm 重新生成真实 registry lock，并干净安装验证。manifest 始终保留精确 npm 版本，不伪造 registry URL。正式发布提交可直接运行：
@@ -380,7 +380,7 @@ dsh --profile <profile> --dump-config
 - 升级包后重启 profile；0.4.x → 0.5.x 的迁移见 [旧配置迁移](#旧配置迁移)；
 - 迁移写入的 compact 设置需要再重载一次才会被运行中引擎采用；
 - 升级 DSH 后先跑 `pnpm test`，漂移测试会按目标 DSH 安装比较预设；
-- 版本契约：Node `^24.22.3 || >=26.13.1`，DSH `>=0.3.0-alpha.1 <0.4.0`（验收基线 `0.3.0-alpha.1`）；上一版 `0.12.2-alpha.2` 声明 `>=0.2.3-alpha.3 <0.3.0`；`0.12.3-alpha.1` 起改为新范围。不实现更早 RC 的兼容层。
+- 版本契约：Node `^24.22.3 || >=26.13.1`，DSH `>=0.3.0-rc.1 <0.4.0`（验收基线 `0.3.0-rc.1`）；上一版 `0.12.2-alpha.2` 声明 `>=0.2.3-alpha.3 <0.3.0`；`0.12.3-alpha.1` 起改为新范围。不实现更早 RC 的兼容层。
 
 ### 卸载
 
@@ -421,15 +421,15 @@ dsh plugin --profile <profile> remove @menghuan1918/dsh-apollo   # 旧包；新�
 - 当前 GUI 不作为 next 运行环境；模块/DOM 验证与真实浏览器、WebSocket、桌面实机验收分开记录。
 
 
-### 0.3.0-alpha.1 验证契约
+### 0.3.0-rc.1 验证契约
 
-- 宿主 `@deepseek-ai/dsh@0.3.0-alpha.1`；Node 同上，Cordis 升到 `4.2.0-alpha.4`、Schemastery `3.20.0-alpha.4`，`pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 整批同步到 `0.3.0-alpha.1`。npmmirror 可能尚未同步该 alpha，安装用 `--registry=https://registry.npmjs.org/`。
+- 宿主 `@deepseek-ai/dsh@0.3.0-rc.1`；Node 同上，Cordis 升到 `4.2.0`、Schemastery `3.20.0`，`pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 整批同步到 `0.3.0-rc.1`。npmmirror 可能尚未同步该 alpha，安装用 `--registry=https://registry.npmjs.org/`。
 - `Session` / `SessionStore` 在 `@deepseek-ai/dsh-session` 只剩接口：具体类在 `@deepseek-ai/dsh-session-store`，且每个 Session 绑定创建它的 `sessionData` 服务（`@deepseek-ai/dsh-session-data`）。脱离 Store 的冷会话用 `checkSessionLog` + `ArraySessionData(log, ctx.sessionData)` + `Session.fromData(data, { mode: 'restore', projections })`；测试里挂一个内存 provider（`createData` 返回 `ArraySessionData`），建存储会话再 `ctx.sessions.prepare/enter/announce`。
 - `@deepseek-ai/dsh-session/surface` 子路径移除；浏览器安全的 surface 谓词改从 `@deepseek-ai/dsh-session/types` 取。
 - `configEditor.configuration().override` 只投影 `name` 守卫匹配的行；被旧 `name: dsh-apollo` 跳过的历史值改从宿主 `dsh-app-boot` 的 `loadProfileDirectory(...).patches` 读取（根 bundle 把它声明为可选 peer）。
 - `dsh-session-projection` 的 `checkpoint` / `restore` / `cachedSnapshot` 等已移除；测试改用 `readonlyView().getStates()` 编码行，再用内存 provider 重放。
-- 版本闸门按 `includePrerelease` 语义会把 `0.3.0-alpha.1` 算进旧的 `<0.3.0` 声明，所以旧 `engines.dsh` 会放行后在运行期踩缺失 API；本轮根包与五个子包统一改为 `>=0.3.0-alpha.1 <0.4.0`，lazy-session-list 同步为 `>=0.3.0-alpha.1 <0.4.0`。
-- 真实宿主验证：`DSH_PACKAGE_ROOT=/path/to/0.3.0-alpha.1/node_modules/@deepseek-ai/dsh APOLLO_PLUGIN_SOURCE_ROOT=$PWD/packages pnpm test`；`pnpm test:packages` 用工作区 0.3.0 devDeps 跑全部子包。
+- 版本闸门按 `includePrerelease` 语义会把 `0.3.0-rc.1` 算进旧的 `<0.3.0` 声明，所以旧 `engines.dsh` 会放行后在运行期踩缺失 API；本轮根包与五个子包统一改为 `>=0.3.0-rc.1 <0.4.0`，lazy-session-list 同步为 `>=0.3.0-rc.1 <0.4.0`。
+- 真实宿主验证：`DSH_PACKAGE_ROOT=/path/to/0.3.0-rc.1/node_modules/@deepseek-ai/dsh APOLLO_PLUGIN_SOURCE_ROOT=$PWD/packages pnpm test`；`pnpm test:packages` 用工作区 0.3.0 devDeps 跑全部子包。
 
 ### 单元、组件与契约测试
 
@@ -530,7 +530,7 @@ APOLLO_PLUGIN_SOURCE_ROOT=/path/to/Code node scripts/ptc-smoke.mjs
 
 ### 版本范围
 
-根包与五个子包的 `engines.dsh` 统一为 `>=0.3.0-alpha.1 <0.4.0`，验收基线 `0.3.0-alpha.1`；Node `^24.22.3 || >=26.13.1`，Cordis `~4.2.0-alpha.4`、Schemastery `~3.20.0-alpha.4`。升级 DSH 后仍须重新运行漂移与真实运行时测试，不能仅放宽版本声明。历史配置键、包名、row ID、预设 ID 和兼容 URL 别名保留，不等于维护旧宿主 API 分支。当前根 bundle 为 `0.12.3-alpha.2`，五个依赖已指向 registry 上的最新 alpha；发布顺序仍是先子包、后根包。
+根包与五个子包的 `engines.dsh` 统一为 `>=0.3.0-rc.1 <0.4.0`，验收基线 `0.3.0-rc.1`；Node `^24.22.3 || >=26.13.1`，Cordis `~4.2.0`、Schemastery `~3.20.0`。升级 DSH 后仍须重新运行漂移与真实运行时测试，不能仅放宽版本声明。历史配置键、包名、row ID、预设 ID 和兼容 URL 别名保留，不等于维护旧宿主 API 分支。当前根 bundle 为 `0.12.3`，五个依赖已指向 registry 上的正式版；发布顺序仍是先子包、后根包。
 
 ## 实现入口、打包与发布
 
