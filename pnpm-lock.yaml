@@ -18,8 +18,8 @@ importers:
         specifier: 0.3.10-alpha.1
         version: 0.3.10-alpha.1(189a6931278517d7fd276e62fcfdd5fa)
       dsh-better-compact:
-        specifier: 0.5.4-alpha.1
-        version: 0.5.4-alpha.1(cc66e2beb4a17a661b88dca1e43428af)
+        specifier: 0.5.4-alpha.2
+        version: 0.5.4-alpha.2(cc66e2beb4a17a661b88dca1e43428af)
       dsh-better-goal:
         specifier: 0.4.9-alpha.1
         version: 0.4.9-alpha.1(43fb136d047be9d532394521c039be35)
@@ -2394,8 +2394,8 @@ packages:
       '@deepseek-ai/dsh-user-questions': '>=0.3.0-alpha.1 <0.4.0'
       react: ^18.2.0
 
-  dsh-better-compact@0.5.4-alpha.1:
-    resolution: {integrity: sha512-94+beuk8j6voOSEFQ6fzr3ht8UFAP1hIXd2wqCMD0/ysJK4HmL7udkD1PmYi4gtE8naqyGAhWHz7jk6sn4OB8A==}
+  dsh-better-compact@0.5.4-alpha.2:
+    resolution: {integrity: sha512-k+TMRbc58YyIZTLFRQeyIIuc5RCvJXRw94a2I0IfwXTfuwadLryZ+ekro5jpzg1ZDAaTU7aWvKseA7HcRmfoWQ==}
     engines: {dsh: '>=0.3.0-alpha.1 <0.4.0', node: ^24.22.3 || >=26.13.1}
     peerDependencies:
       '@deepseek-ai/cordis': ~4.2.0-alpha.4
@@ -4448,7 +4448,7 @@ snapshots:
       dsh-better-ptc: 0.2.5-alpha.1(@deepseek-ai/cordis@4.2.0-alpha.4)
       react: 18.3.1
 
-  dsh-better-compact@0.5.4-alpha.1(cc66e2beb4a17a661b88dca1e43428af):
+  dsh-better-compact@0.5.4-alpha.2(cc66e2beb4a17a661b88dca1e43428af):
     dependencies:
       '@deepseek-ai/cordis': 4.2.0-alpha.4(@deepseek-ai/cordis-plugin-loader@1.2.0-alpha.4)
       '@deepseek-ai/dsh-agent': 0.3.0-alpha.1(a9e4571a7c6da8ef4cfda6b65dcf0dc4)

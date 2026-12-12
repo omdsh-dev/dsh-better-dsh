@@ -530,7 +530,7 @@ APOLLO_PLUGIN_SOURCE_ROOT=/path/to/Code node scripts/ptc-smoke.mjs
 
 ### 版本范围
 
-根包与五个子包的 `engines.dsh` 统一为 `>=0.3.0-alpha.1 <0.4.0`，验收基线 `0.3.0-alpha.1`；Node `^24.22.3 || >=26.13.1`，Cordis `~4.2.0-alpha.4`、Schemastery `~3.20.0-alpha.4`。升级 DSH 后仍须重新运行漂移与真实运行时测试，不能仅放宽版本声明。历史配置键、包名、row ID、预设 ID 和兼容 URL 别名保留，不等于维护旧宿主 API 分支。当前根 bundle 为 `0.12.3-alpha.1`，五个依赖已指向 registry 上的新 alpha；发布顺序仍是先子包、后根包。
+根包与五个子包的 `engines.dsh` 统一为 `>=0.3.0-alpha.1 <0.4.0`，验收基线 `0.3.0-alpha.1`；Node `^24.22.3 || >=26.13.1`，Cordis `~4.2.0-alpha.4`、Schemastery `~3.20.0-alpha.4`。升级 DSH 后仍须重新运行漂移与真实运行时测试，不能仅放宽版本声明。历史配置键、包名、row ID、预设 ID 和兼容 URL 别名保留，不等于维护旧宿主 API 分支。当前根 bundle 为 `0.12.3-alpha.2`，五个依赖已指向 registry 上的最新 alpha；发布顺序仍是先子包、后根包。
 
 ## 实现入口、打包与发布
 
