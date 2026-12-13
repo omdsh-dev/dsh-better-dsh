@@ -56,11 +56,11 @@ test('只保留通用纪律：不含委派、分档、CLI 目录或子代理守�
   assert.doesNotMatch(text, /Subagent model tiers/)
   assert.doesNotMatch(text, /wait_subagent/)
   assert.doesNotMatch(text, /run_code/)
-  // The wait discipline is generic, but it must still be there: ending the turn
-  // to wait is the failure this rule exists to prevent.
-  assert.match(text, /Wait inside the turn, not by ending it/)
-  assert.match(text, /Do not poll in place of waiting either/)
-  assert.match(text, /run the command in the foreground, wait on the background job, or wait on the delegated agent/)
+  // The wait discipline is generic, but it must still be there: polling or
+  // ending the turn without a wake path is the failure this rule prevents.
+  assert.match(text, /Wait for results instead of polling/)
+  assert.match(text, /Do not poll in place of waiting/)
+  assert.match(text, /wait for delegated agents with wait_agent/)
   assert.doesNotMatch(text, /workflow/)
   assert.doesNotMatch(text, /provider: `p`/)
 })
@@ -72,8 +72,9 @@ test('退出守卫段只说后台任务：与 job-only 插件归属一致', () =
   assert.match(on, /## Exit guard/)
   assert.match(on, /job_output/)
   assert.match(on, /job_kill/)
-  assert.doesNotMatch(on, /subagent/i)
-  assert.doesNotMatch(on, /childExitGuard/)
+  const guard = on.slice(on.indexOf('## Exit guard'))
+  assert.doesNotMatch(guard, /subagent/i)
+  assert.doesNotMatch(guard, /childExitGuard/)
 })
 
 test('renderInstructions 不依赖分档配置，也不接受 ptc 选项', () => {

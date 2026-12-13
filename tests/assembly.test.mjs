@@ -106,10 +106,10 @@ test('顶层 patch 禁用原生 goal 域与原生 compaction-basic，并插入�
   }
 })
 
-test('npm manifest：包名、0.12.3、repository、publishConfig 与 license', () => {
+test('npm manifest：包名、0.12.4、repository、publishConfig 与 license', () => {
   const m = manifest()
   assert.equal(m.name, PACKAGE_NAME)
-  assert.equal(m.version, '0.12.3')
+  assert.equal(m.version, '0.12.4')
   assert.equal(m.license, 'Apache-2.0')
   const license = readFileSync(join(ROOT, 'LICENSE'), 'utf8')
   assert.equal(createHash('sha256').update(license).digest('hex'), 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30')
@@ -126,10 +126,10 @@ test('npm manifest：包名、0.12.3、repository、publishConfig 与 license', 
 test('package.json 把五个独立插件声明为精确 npm 版本', () => {
   const dependencies = manifest().dependencies ?? {}
   assert.equal(dependencies['dsh-better-goal'], '0.4.9', 'goal 依赖必须是精确 npm 版本')
-  assert.equal(dependencies[SUBAGENT_NAME], '0.5.8', 'better-subagent 依赖必须是精确 npm 版本')
+  assert.equal(dependencies[SUBAGENT_NAME], '0.5.9', 'better-subagent 依赖必须是精确 npm 版本')
   assert.equal(dependencies[COMPACT_NAME], '0.5.4', 'better-compact 依赖必须是精确 npm 版本')
   assert.equal(dependencies['dsh-better-ask-user'], '0.3.10', 'ask-user 依赖必须是精确 npm 版本')
-  assert.equal(dependencies['dsh-better-ptc'], '0.2.5', 'ptc 依赖必须是精确 npm 版本')
+  assert.equal(dependencies['dsh-better-ptc'], '0.2.6', 'ptc 依赖必须是精确 npm 版本')
   for (const spec of [dependencies['dsh-better-goal'], dependencies[SUBAGENT_NAME], dependencies[COMPACT_NAME], dependencies['dsh-better-ask-user'], dependencies['dsh-better-ptc']]) {
     assert.doesNotMatch(spec, /^(?:github:|git\+|git:|file:|link:|workspace:|npm:|https?:)/)
   }
@@ -183,7 +183,7 @@ test('Apollo 预设与独立 compact 预设引用同一个 engine 稳定行', (t
 test('预设不携带第二份 subagent registry / wait 工具，也不引用迁移后的实现', () => {
   for (const file of [ENG, PTC]) {
     const rows = flatten(rowsOfPreset(file))
-    assert.equal(rows.some((row) => row.id === 'tool-wait-subagent'), false, 'wait_subagent 由 dsh-better-subagent 的宿主行提供')
+    assert.equal(rows.some((row) => row.id === 'tool-wait-subagent'), false, '等待工具由官方 tool-subagent-control 提供，预设不再添加等待行')
     assert.equal(rows.some((row) => row.id === 'dsh-better-subagent'), false, 'subagent 宿主行在顶层 patch，不应复制进预设')
     assert.equal(rows.some((row) => row.name === 'dsh-better-compact'), false, 'compact companion 行在顶层 patch，预设只带 engine')
     assert.equal(rows.some((row) => row.id === 'compaction-basic'), false, '预设内不能保留原生 compaction 引擎')

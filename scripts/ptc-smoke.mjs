@@ -20,6 +20,7 @@ const checks = []
 const results = { passed: false, budgetMs: BUDGET, waitMs: WAIT, checks }
 const state = { scenarios: new Map(), children: [], questions: [] }
 const { createUserMessage } = await import(hostPackage('dsh-llm/lib/index.js'))
+const { ToolStep } = await import(hostPackage('dsh-tools/lib/pipeline.js'))
 
 function lastUserText(messages) {
   const message = messages.findLast(message => message.role === 'user')
@@ -102,17 +103,16 @@ function track(promise) {
 }
 async function execute(code, signal = new AbortController().signal, timeoutMs = BUDGET) {
   return track((async () => {
-    const toolSet = await ctx.tools.resolve({ agent, modelSelection: { provider: PROVIDER, model: MODEL }, signal })
-    try {
-      const batch = await ctx.tools.execute({
-        calls: [{ type: 'tool-call', id: randomUUID(), name: 'run_code', arguments: JSON.stringify({ code, description: 'PTC smoke registry invocation', timeoutMs }) }],
-        agent, signal, toolSet,
-      })
-      assert.equal(batch.results.length, 1)
-      return batch.results[0].result
-    } finally { toolSet.dispose() }
+    const toolStep = ToolStep.capture(ctx.tools, agent)
+    const batch = await ctx.tools.execute({
+      calls: [{ type: 'tool-call', id: randomUUID(), name: 'run_code', arguments: JSON.stringify({ code, description: 'PTC smoke registry invocation', timeoutMs }) }],
+      agent, signal, toolStep,
+    })
+    assert.equal(batch.results.length, 1)
+    return batch.results[0].result
   })())
 }
+const contentOf = result => (result.content ?? []).filter(block => block.type === 'text').map(block => block.text).join('\n')
 async function modelRun(name, code, expectError = false) {
   const prompt = 'PTC_SMOKE_SCENARIO ' + randomUUID()
   state.scenarios.set(prompt, { name, code, issued: false })
@@ -133,9 +133,13 @@ async function modelRun(name, code, expectError = false) {
   const text = message.content.filter(block => block.type === 'text').map(block => block.text).join('\n')
   return { text, value: expectError ? undefined : JSON.parse(text), elapsedMs: Date.now() - startedAt }
 }
-const askCode = id => 'return await tools.ask_user_question({ questions: [{ id: ' + JSON.stringify(id) + ', question: "Local smoke question", options: [{ label: "smoke-answer" }] }] });'
+const askCall = id => 'await tools.ask_user_question({ questions: [{ id: ' + JSON.stringify(id) + ', question: "Local smoke question", options: [{ label: "smoke-answer" }] }] })'
+const askCode = id => 'inspect(JSON.stringify(' + askCall(id) + '));'
 try {
   ctx = await bootProfile(info)
+  // The eng-ptc preset mounts tool-cordis; its host service ships with the web
+  // app, which this headless smoke omits.
+  ctx.provide('cordisInspect', { list: () => [], query: async () => ({}) })
   await mkdir(join(info.home, 'workspace'), { recursive: true })
   ctx.llm.registerAdapter([PROVIDER], makeAdapter())
   agent = (await ctx.agents.create({ sessionId: randomUUID(), meta: { cwd: join(info.home, 'workspace') }, agentOptions: { provider: PROVIDER, model: MODEL }, setup: async actor => { await ctx.agentPresets.mount(actor, 'eng-ptc') } })).agent
@@ -145,9 +149,9 @@ try {
   assert.ok(ctx.betterPtc, 'singleton exemption service is mounted')
   assert.equal(rowCounts(ctx).get('dsh-better-ptc'), 1)
   // run_code is executor-owned transport, not a registered capability in next.
-  const probe = await execute('return "ptc-executor-ready";')
+  const probe = await execute('inspect("ptc-executor-ready");')
   assert.equal(probe.isError, false, JSON.stringify(probe))
-  assert.equal(probe.value.result, 'ptc-executor-ready')
+  assert.equal(contentOf(probe).trim(), 'ptc-executor-ready')
   pass('real-eng-ptc-node-runtime-and-singleton')
 
   offQuestion = agent.ctx.on('user-questions/request', (request, next) => {
@@ -175,9 +179,9 @@ try {
   })
 
   const child = await modelRun('subagent and delayed wait through PTC',
-    'const child = await tools.subagent({ description: "PTC smoke real child", prompt: "PTC_SMOKE_DELAYED_CHILD: reply once", provider: ' + JSON.stringify(PROVIDER) + ', model: ' + JSON.stringify(MODEL) + ' }); const started = Date.now(); const waited = await tools.wait_subagent({ subagent_id: [child.name] }); return { child, waited, waitMs: Date.now() - started };')
+    'const child = await tools.subagent({ description: "PTC smoke real child", prompt: "PTC_SMOKE_DELAYED_CHILD: reply once", provider: ' + JSON.stringify(PROVIDER) + ', model: ' + JSON.stringify(MODEL) + ' }); const started = Date.now(); const waited = await tools.wait_agent({ timeout_ms: 30000 }); inspect(JSON.stringify({ child, waited, waitMs: Date.now() - started }));')
   assert.equal(child.value.child.kind, 'activation')
-  assert.ok(child.value.waited.includes('subagent ' + child.value.child.name + ' done (completed)'), child.text)
+  assert.equal(child.value.waited.timedOut, false, child.text)
   assert.ok(child.value.waitMs >= WAIT - 100, child.text)
   assert.ok(state.children.some(item => item.finishedAt - item.startedAt >= WAIT - 100))
   pass('model-run_code-real-subagent-wait-exceeds-budget', { waitMs: child.value.waitMs, subagentName: child.value.child.name })
@@ -194,11 +198,11 @@ try {
   pass('ordinary-computation-still-times-out', { elapsedMs: cpu.elapsedMs })
 
   const nested = await modelRun('ordinary nested bash deadline', 'return await tools.bash({ description: "PTC ordinary nested wait", command: "sleep 4", timeoutMs: 5000 });', true)
-  assert.match(nested.text, /code run failed \(timeout\)/)
+  assert.match(nested.text, /code run failed \((timeout|abort)\)/)
   pass('ordinary-nested-tool-still-times-out', { elapsedMs: nested.elapsedMs })
 
-  const resumed = await modelRun('deadline resumes after question', askCode('resumed').replace('return await', 'await') + ' const until = Date.now() + 4000; while (Date.now() < until) {} return "unreachable";', true)
-  assert.match(resumed.text, /code run failed \(timeout\)/)
+  const resumed = await modelRun('deadline resumes after question', askCall('resumed') + '; const until = Date.now() + 4000; while (Date.now() < until) {} inspect("unreachable");', true)
+  assert.match(resumed.text, /code run failed \((timeout|abort)\)/)
   assert.ok(state.questions.find(item => item.id === 'resumed')?.finishedAt)
   pass('deadline-resumes-after-exempt-question', { elapsedMs: resumed.elapsedMs })
 
@@ -225,9 +229,9 @@ try {
   assert.equal(state.questions.find(item => item.id === 'cancelled')?.aborted, true)
   pass('explicit-cancellation-aborts-exempt-question', { elapsedMs: Date.now() - cancelStarted })
 
-  const collected = await execute('const job = await tools.bash({ description: "PTC tracked smoke job", command: "sleep 0.2; printf ptc-job-collected", run_in_background: true }); const output = await tools.job_output({ job_id: job.jobId, wait: true, timeout_ms: 5000 }); return { jobId: job.jobId, output };', new AbortController().signal, 5000)
+  const collected = await execute('const job = await tools.bash({ description: "PTC tracked smoke job", command: "sleep 0.2; printf ptc-job-collected", run_in_background: true }); const output = await tools.job_output({ job_id: job.jobId, wait: true, timeout_ms: 5000 }); inspect(JSON.stringify({ jobId: job.jobId, output }));', new AbortController().signal, 5000)
   assert.equal(collected.isError, false, JSON.stringify(collected))
-  const job = collected.value.result
+  const job = JSON.parse(contentOf(collected))
   assert.equal(job.output.job.status, 'completed')
   assert.match(job.output.text, /ptc-job-collected/)
   pass('real-background-job-collected-through-ptc', { jobId: job.jobId, status: job.output.job.status })

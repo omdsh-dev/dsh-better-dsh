@@ -50,6 +50,7 @@ if (mode === 'all') {
 
 const dsh = dshRoot()
 const llm = await import(hostPackage('dsh-llm/lib/index.js'))
+const { ToolStep } = await import(hostPackage('dsh-tools/lib/pipeline.js'))
 const createMessage = llm.createUserMessage
 assert.equal(typeof createMessage, 'function', 'dsh-llm must export createUserMessage')
 
@@ -196,16 +197,14 @@ async function runTurn(agent, recorder, text) {
 
 async function call(ctx, agent, name, args) {
   const signal = new AbortController().signal
-  const toolSet = await ctx.tools.resolve({ agent, modelSelection: { provider: 'it-noop', model: 'noop' }, signal })
-  try {
-    const batch = await ctx.tools.execute({
-      calls: [{ type: 'tool-call', id: randomUUID(), name, arguments: JSON.stringify(args) }],
-      agent, signal, toolSet,
-    })
-    const result = batch.results[0].result
-    assert.equal(result.isError, false, `${name}: ${JSON.stringify(result)}`)
-    return result.value
-  } finally { toolSet.dispose() }
+  const toolStep = ToolStep.capture(ctx.tools, agent)
+  const batch = await ctx.tools.execute({
+    calls: [{ type: 'tool-call', id: randomUUID(), name, arguments: JSON.stringify(args) }],
+    agent, signal, toolStep,
+  })
+  const result = batch.results[0].result
+  assert.equal(result.isError, false, `${name}: ${JSON.stringify(result)}`)
+  return result.value
 }
 
 async function inspectHttp(ctx, cookie, sessionId) {
@@ -327,12 +326,12 @@ async function scenarioApollo() {
     check('eng-turn-and-prompt')
 
     // ── native subagent create → wait ───────────────────────────────────────
-    assert.ok(ctx.tools.get('wait_subagent', agent), 'the independent wait tool is visible')
+    assert.ok(ctx.tools.get('wait_agent', agent), 'the official wait tool is visible')
     const activation = await call(ctx, agent, 'subagent', { description: 'smoke child', prompt: 'Reply once.' })
     assert.equal(activation.kind, 'activation')
     assert.equal(typeof activation.name, 'string', 'rc.2 native subagent returns the tree name')
-    const waited = await call(ctx, agent, 'wait_subagent', { subagent_id: [activation.name] })
-    assert.ok(waited.includes(`subagent ${activation.name} done (completed)`), waited)
+    const waited = await call(ctx, agent, 'wait_agent', { timeout_ms: 30000 })
+    assert.equal(waited.timedOut, false, 'the completion notice ends the wait')
     await agent.whenIdle()
     check('native-subagent-create-wait')
 
@@ -442,7 +441,7 @@ async function scenarioStandalone() {
     const names = assembly.sections.map((section) => section.name)
     assert.ok(names.includes('better-subagent:delegation'), 'global scope renders delegation without Apollo')
     assert.equal(names.includes('eng:mode-instructions'), false)
-    assert.ok(ctx.tools.get('wait_subagent', agent))
+    assert.ok(ctx.tools.get('wait_agent', agent))
     assert.ok(ctx.compaction, 'host-plane compact engine must be live')
     check('standalone-rows-and-prompt')
 
@@ -505,7 +504,7 @@ async function scenarioBoth() {
     const agent = await createAgent(ctx, { preset: 'eng' })
     const assembly = await ctx.systemPrompt.assemble({ agent, scope: agent })
     assert.equal(assembly.sections.filter((section) => section.name === 'better-subagent:delegation').length, 1)
-    assert.ok(ctx.tools.get('wait_subagent', agent))
+    assert.ok(ctx.tools.get('wait_agent', agent))
     assert.ok(ctx.compaction)
     check('both-single-effective-instance')
     results.passed = true

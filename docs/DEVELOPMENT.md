@@ -45,11 +45,11 @@
 
 | 依赖 | 版本 | 所有权 |
 |---|---|---|
-| `dsh-better-goal` | `0.4.8-alpha.1` | 目标域（`questionTimeoutSeconds` 已弃用、仅保留读取；`spinHintSeconds` 控制空转提示） |
-| `@oh-my-dsh/dsh-better-subagent` | `0.5.7-alpha.1` | 子代理 CLI/等待/child guard/分档/设置页；注册 `wait_subagent` PTC 豁免；委派提示词由 `delegation.prompt` 单独控制 |
-| `dsh-better-compact` | `0.5.3-alpha.1` | 压缩 companion + engine + 设置页/诊断 |
-| `dsh-better-ask-user` | `0.3.9-alpha.2` | 官方 `ask_user_question` 入参/返回 + 插件超时等待 + 历史预览行；注册 PTC 豁免；PTC 根下用内置官方 schema 注册影子；旧 goal 等待迁移 |
-| `dsh-better-ptc` | `0.2.4-alpha.1` | 单例 PTC deadline 豁免服务 |
+| `dsh-better-goal` | `0.4.9` | 目标域（`questionTimeoutSeconds` 已弃用、仅保留读取；`spinHintSeconds` 控制空转提示） |
+| `@oh-my-dsh/dsh-better-subagent` | `0.5.9` | 子代理 CLI/child guard/分档/设置页；注册官方 `wait_agent` 的 PTC 豁免；委派提示词由 `delegation.prompt` 单独控制 |
+| `dsh-better-compact` | `0.5.4` | 压缩 companion + engine + 设置页/诊断 |
+| `dsh-better-ask-user` | `0.3.10` | 官方 `ask_user_question` 入参/返回 + 插件超时等待 + 历史预览行；注册 PTC 豁免；PTC 根下用内置官方 schema 注册影子；旧 goal 等待迁移 |
+| `dsh-better-ptc` | `0.2.6` | 单例 PTC deadline 豁免服务 |
 | `@deepseek-ai/schemastery` | `~3.20.0` | Better DSH 行 Config |
 | `react` | peer | 宿主提供 |
 
@@ -94,16 +94,17 @@ pnpm install --frozen-lockfile
 
 ## Apollo 行：保留与弃用
 
-`apollo-skills` 是 Apollo 的主宿主插件行，0.5.0 后只承担：
+`apollo-skills` 是 Apollo 的主宿主插件行，只承担：
 
-1. 向技能注册表的全局层注册包内 `skills/*/SKILL.md`（rank 600，用户技能根可覆盖）；
-2. 挂载正式行 Config（[src/config.ts](../src/config.ts)）与最小浏览器行页；
-3. 一次性只读导入旧 `<dshHome>/eng.json`（或 `atlas.json`）里的 `exitGuard`，并驱动一次性旧配置迁移（[src/migrate.ts](../src/migrate.ts)）；
-4. 行配置 `declareOwnsHost: true` 时给 index HTML 注入 `__DSH_TRANSPORT__.ownsHost`（[src/owns-host.ts](../src/owns-host.ts)）。
+1. 挂载正式行 Config（[src/config.ts](../src/config.ts)）与最小浏览器行页；
+2. 一次性只读导入旧 `<dshHome>/eng.json`（或 `atlas.json`）里的 `exitGuard`，并驱动一次性旧配置迁移（[src/migrate.ts](../src/migrate.ts)）；
+3. 行配置 `declareOwnsHost: true` 时给 index HTML 注入 `__DSH_TRANSPORT__.ownsHost`（[src/owns-host.ts](../src/owns-host.ts)）。
 
-**不再负责**：CLI 协议/适配/身份 KV、`wait_subagent`、能力/模型/路由 HTTP 探针、子代理设置页、模型分档与委派提示词生成、运行中子代理退出判断。Apollo 不注册任何 HTTP 路由；`/apollo/api/*` 由 better-subagent 作为只读兼容别名拥有，重复注册同一 `(kind, path)` 会被 webServer 拒绝。
+不再捆绑工作流技能：本行不注册 skill provider，包内 `skills/` 目录与相关第三方署名已删除。
 
-PTC deadline 豁免由独立的 `dsh-better-ptc` 单例行提供（无浏览器半边、无设置页）：它包裹挂载的 PTC runtime 的 prototype `run`，在已注册工具（`wait_subagent` / `ask_user_question` / `exit_plan_mode`）在途时暂停 `run_code` 的 elapsed budget，返回后继续剩余预算；普通嵌套工具仍消耗预算。ask-user 与 subagent 都只插入同一个稳定行并调用 `ctx.betterPtc.register(...)`，Loader 去重保证只有一份服务和一层包装。服务自身默认注册 `exit_plan_mode`，其计划审批不设置超时、不自动批准，且不受普通问题的超时默认选择影响；取消和卸载仍能中止等待。保留宿主 `run(spec)` 与 numeric/null timeout 契约，不增加另一层包装。
+**不再负责**：CLI 协议/适配/身份 KV、官方 `wait_agent`、能力/模型/路由 HTTP 探针、子代理设置页、模型分档与委派提示词生成、运行中子代理退出判断。Apollo 不注册任何 HTTP 路由；`/apollo/api/*` 由 better-subagent 作为只读兼容别名拥有，重复注册同一 `(kind, path)` 会被 webServer 拒绝。
+
+PTC deadline 豁免由独立的 `dsh-better-ptc` 单例行提供（无浏览器半边、无设置页）：它包裹挂载的 PTC runtime 的 prototype `run`，在已注册工具（`wait_agent` / `ask_user_question` / `exit_plan_mode`）在途时暂停 `run_code` 的 elapsed budget，返回后继续剩余预算；普通嵌套工具仍消耗预算。ask-user 与 subagent 都只插入同一个稳定行并调用 `ctx.betterPtc.register(...)`，Loader 去重保证只有一份服务和一层包装。服务自身默认注册 `exit_plan_mode`，其计划审批不设置超时、不自动批准，且不受普通问题的超时默认选择影响；取消和卸载仍能中止等待。保留宿主 `run(spec)` 与 numeric/null timeout 契约，不增加另一层包装。
 
 ### 配置分类
 
@@ -413,7 +414,7 @@ dsh plugin --profile <profile> remove @menghuan1918/dsh-apollo   # 旧包；新�
 - 临时 profile 禁用 headless parser 后，需显式替换 `sandbox-policy` 的 `inject` 与配置，否则新版 headless bundle 引入的 `headlessStartup` 依赖会让 fs/shell/PTC 一直 pending。测试 profile 使用 `danger-full-access` 并显式固定 `permission.defaultPreset`，避免无 workspace-write 后端的主机拒绝执行或产生 `custom` 权限组合。
 - `engines.dsh` 是硬门禁：根 bundle 不匹配会被 Loader 跳过；profile preflight 还会逐行检查插入的插件包，子包的 `engines.dsh` 不匹配时对应行会被禁用。根包与五个子包统一声明 `>=0.2.3-alpha.3 <0.3.0`（验收 `0.2.3-alpha.3`）；lazy-session-list 声明 `>=0.2.1-rc.2 <0.3.0`；改宿主版本必须同步改全部清单并重跑真实装配。
 - 0.2.3-alpha.3 相对 alpha.2 的宿主差异：客户端插槽契约与标准 props 全部改从 `@deepseek-ai/dsh-client-ui-slots/client` 导入和扩展；`dsh-client-ui-primitives` / `dsh-client-ui-slots` 的包根变成宿主侧空插件，浏览器实现在 `/client`；`ctx.tools.get()/getAll()` 返回所选根的条目（PTC 根只有 `run_code`），插件必须先有选中根（native 或 PTC）才能查询，且不能再假定 `get()` 能看到 PTC 绑定；renderer 插件 `inject: ['modules']`，测试 harness 需挂载 client-modules 插件；run_code 的程序返回值不再进 `value.result`，模型可见输出改为脚本内 `inspect(...)`；新增 `dsh-client-ui-connectors`、`dsh-office-frame-forwarding-bundle`、`dsh-read-aloud-bundle` 等包。本地验证仍有 `APOLLO_PLUGIN_SOURCE_ROOT=$PWD/packages`。
-- rc.2 子代理是具名、多层协作：原生 `subagent` 工具返回 `{kind:'activation', name}`；`list_agents` 展示树内名字；`send_message` 按名字寻址；`interrupt_agent` 在预设中默认关闭。Better Subagent 的 `wait_subagent` 同时接受名字与 durable id，并通过 `resolveName` 解析。
+- rc.2 子代理是具名、多层协作：原生 `subagent` 工具返回 `{kind:'activation', name}`；`list_agents` 展示树内名字；`send_message` 按名字寻址；`interrupt_agent` 在预设中默认关闭。等待由官方 `wait_agent` 提供（等收件箱的下一条输入，含子代理完成通知）；Better Subagent 不再注册自己的等待工具。
 - rc.2 PTC 按运行时限限制工具调用总量，并支持显式环境 reset；`dsh-better-ptc` 的 deadline 暂停包装不得绕过 host 在调用前算出的 `maxSubCalls`，超限中止也不能被误报成 PTC 超时。
 - 预设对齐 alpha.3 上游：`eng` 用 `tool-document`、保留 `tool-cordis`、`tool-subagent-control.interrupt:false` 与 standard 专属的 `skill-filesystem.customSkillDirs`；`eng-ptc` 只跟随 ptc 的增量（含 `tool-registry-ptc`），但按 eng 派生保留 `tool-cordis`，不复制 standard 专属 skill 目录。
 - 解析锚点必须是临时 profile 的 manifest，并通过 `runProfile.resolvedProfile` 传入；不得从宿主安装目录的祖先误加载旧插件。helper 对自有 bundle 的实际 `packageDir` 作断言。共享 host 的依赖保持只读。
@@ -454,9 +455,8 @@ DSH_PACKAGE_ROOT=/path/to/node_modules/@deepseek-ai/dsh node --test tests/client
 
 | 文件 | 覆盖重点 |
 |---|---|
-| [tests/apply.test.mjs](../tests/apply.test.mjs) | 插件导出契约；技能 provider；只注入 settings（不再注入 webServer） |
+| [tests/apply.test.mjs](../tests/apply.test.mjs) | 插件导出契约；不再注册技能 provider；只注入 settings（不再注入 webServer） |
 | [tests/assembly.test.mjs](../tests/assembly.test.mjs) | 顶层 patch 的禁用/插入行；精确依赖；与已安装独立 bundle 的跨包稳定行/engine 行比对；预设无第二份 registry/wait |
-| [tests/bundled-skills.test.mjs](../tests/bundled-skills.test.mjs) | 技能目录集合、frontmatter、相对资源、NOTICE 与引用完整性 |
 | [tests/client.test.mjs](../tests/client.test.mjs) | 行页保存/冲突/只读；集成设置 tab 漫游与草稿保留、共享表单订阅、外部更新及连续保存 revision |
 | [tests/client.runtime.test.mjs](../tests/client.runtime.test.mjs) | 真实 next loader、全部 inject、SlotRegistry、ConfigForms、Modal、实际 Host YAML 保存与旧 revision CAS 拒绝 |
 | [tests/plan-review.runtime.test.mjs](../tests/plan-review.runtime.test.mjs) | standalone/Apollo 的真实计划审批等待、批准/继续/取消、剩余预算和外层取消 |
@@ -487,8 +487,8 @@ APOLLO_PLUGIN_SOURCE_ROOT=$PWD/packages node scripts/runtime-smoke.mjs apollo
 
 | 场景 | 覆盖 |
 |---|---|
-| `apollo` | 每个稳定行恰好一个实例；迁移旧行/旧预设配置并重载采用 engine 快照；真实 `eng` 回合与 prompt section；native `subagent` 返回名字 → `wait_subagent` 按名字等待；手动 `/compact` 经 better-compact 预设 engine；HTTP inspect；真实后台 job 退出守卫（启动 job → steer → 模型 job_kill → 回合收尾）；保存 compact 设置 → `requiresReload` → 重启 → `activeConfig` 更新 |
-| `standalone` | 只选两个独立 bundle；无 Apollo 行/预设；global 范围渲染 delegation；`wait_subagent`/host-plane engine/手动压缩/inspect |
+| `apollo` | 每个稳定行恰好一个实例；迁移旧行/旧预设配置并重载采用 engine 快照；真实 `eng` 回合与 prompt section；native `subagent` 返回名字 → 官方 `wait_agent` 等完成通知；手动 `/compact` 经 better-compact 预设 engine；HTTP inspect；真实后台 job 退出守卫（启动 job → steer → 模型 job_kill → 回合收尾）；保存 compact 设置 → `requiresReload` → 重启 → `activeConfig` 更新 |
+| `standalone` | 只选两个独立 bundle；无 Apollo 行/预设；global 范围渲染 delegation；`wait_agent`/host-plane engine/手动压缩/inspect |
 | `both` | Apollo + 两个独立 bundle 同时显式选中；每行一个实例；行可读但写入被拒（rc.2 只读限制）；单实例工具/提示词仍工作 |
 
 通过标准：输出 `APOLLO_INTEGRATION_SMOKE_PASSED` 且进程退出码为 0。脚本不会修改用户当前 profile，也不会启动 Web GUI。默认复制 `node_modules` 中的安装包；联合验证尚未发布的子插件时，可设置 `APOLLO_PLUGIN_SOURCE_ROOT=/path/to/dsh-apollo/plugins`，按包名从本地子仓库复制同样的发布文件布局。registry 安装验证应不设该变量。
@@ -530,7 +530,7 @@ APOLLO_PLUGIN_SOURCE_ROOT=/path/to/Code node scripts/ptc-smoke.mjs
 
 ### 版本范围
 
-根包与五个子包的 `engines.dsh` 统一为 `>=0.3.0-rc.1 <0.4.0`，验收基线 `0.3.0-rc.1`；Node `^24.22.3 || >=26.13.1`，Cordis `~4.2.0`、Schemastery `~3.20.0`。升级 DSH 后仍须重新运行漂移与真实运行时测试，不能仅放宽版本声明。历史配置键、包名、row ID、预设 ID 和兼容 URL 别名保留，不等于维护旧宿主 API 分支。当前根 bundle 为 `0.12.3`，五个依赖已指向 registry 上的正式版；发布顺序仍是先子包、后根包。
+根包与五个子包的 `engines.dsh` 统一为 `>=0.3.0-rc.1 <0.4.0`，验收基线 `0.3.0-rc.1`；Node `^24.22.3 || >=26.13.1`，Cordis `~4.2.0`、Schemastery `~3.20.0`。升级 DSH 后仍须重新运行漂移与真实运行时测试，不能仅放宽版本声明。历史配置键、包名、row ID、预设 ID 和兼容 URL 别名保留，不等于维护旧宿主 API 分支。当前根 bundle 为 `0.12.4`，五个依赖已指向 registry 上的正式版；发布顺序仍是先子包、后根包。
 
 ## 实现入口、打包与发布
 
@@ -543,7 +543,7 @@ APOLLO_PLUGIN_SOURCE_ROOT=/path/to/Code node scripts/ptc-smoke.mjs
 | [presets/eng.patch.yml](../presets/eng.patch.yml) / [presets/eng-ptc.patch.yml](../presets/eng-ptc.patch.yml) | 两套预设的行清单唯一事实源 |
 | [presets/eng/plugins/exit-guard/src/index.ts](../presets/eng/plugins/exit-guard/src/index.ts) | job-only 退出守卫（构建到 `lib/index.js`） |
 | [presets/eng/plugins/mode-instructions/src/index.ts](../presets/eng/plugins/mode-instructions/src/index.ts) | 工程纪律 + job 守卫提示词（构建到 `lib/index.js`） |
-| [src/index.ts](../src/index.ts) | 主宿主行入口：技能 provider、settings、迁移 |
+| [src/index.ts](../src/index.ts) | 主宿主行入口：settings、旧配置迁移（无技能 provider） |
 | [src/config.ts](../src/config.ts) | 正式配置 schema、deprecated 字段、规整与活配置读取 |
 | [src/settings.ts](../src/settings.ts) | 行页面策略、旧文件导入、legacyImport 就绪 Promise |
 | [src/owns-host.ts](../src/owns-host.ts) | `declareOwnsHost` index tap（唯一 web helper） |
@@ -558,7 +558,7 @@ APOLLO_PLUGIN_SOURCE_ROOT=/path/to/Code node scripts/ptc-smoke.mjs
 私有设计 Specs（`docs/specs/`）不得进入 Git 或 npm：
 
 - 本仓库 Git 私有排除规则忽略该目录（worktree 共享主仓库 `.git/info/exclude`）；
-- `package.json` 的 `files` 列出 `lib/**/*.js`、`lib/**/*.d.ts`、`lib/**/*.js.map`、preset 的构建产物、`docs/DEVELOPMENT.md`、`skills`、`third-party`、`cordis.patch.yml`、`README.md`、`LICENSE`；
+- `package.json` 的 `files` 列出 `lib/**/*.js`、`lib/**/*.d.ts`、`lib/**/*.js.map`、preset 的构建产物、`docs/DEVELOPMENT.md`、`third-party`、`cordis.patch.yml`、`README.md`、`LICENSE`；
 - [.npmignore](../.npmignore) 再次排除 `docs/specs/`、tests/scripts/prompts/.github/tarball/package-lock、TS 源码与 `lib/client.cjs`；
 - [tests/packaging.test.mjs](../tests/packaging.test.mjs) 跑真实 `npm pack --dry-run --json` 断言清单。
 
@@ -573,6 +573,5 @@ APOLLO_PLUGIN_SOURCE_ROOT=/path/to/Code node scripts/ptc-smoke.mjs
 | 内容 | 来源 | 许可 |
 |---|---|---|
 | `presets/eng.patch.yml` / `presets/eng-ptc.patch.yml` 的 `config.plugins` 块（改编自 DSH 标准 / PTC 预设） | DeepSeek Harness | MIT，见 [presets/eng/NOTICE](../presets/eng/NOTICE) 与 [third-party/LICENSE-MIT-dsh-standard-preset](../third-party/LICENSE-MIT-dsh-standard-preset) |
-| `skills/tdd/`、`skills/diagnosing-bugs/` | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT，Copyright © 2026 Matt Pocock，见 [third-party/NOTICE-mattpocock-skills](../third-party/NOTICE-mattpocock-skills) |
 
 子代理与压缩实现及第三方内容分别在各自仓库保留版权/许可声明。

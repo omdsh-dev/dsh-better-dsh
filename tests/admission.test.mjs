@@ -9,7 +9,7 @@ import { mountMigrationAdmission } from '../lib/admission.js'
 function host() {
   const listeners = new Map()
   const ctx = {
-    skills: { registerProvider() {} }, logger: { warn() {}, info() {} },
+    logger: { warn() {}, info() {} },
     get() { return undefined },
     on(name, listener, options) { listeners.set(name, { listener, options }); return () => listeners.delete(name) },
     inject() {},

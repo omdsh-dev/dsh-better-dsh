@@ -73,6 +73,7 @@ test('npm pack --dry-run：迁移后仍然交付集成所需的运行时文件',
     'lib/cli-adapter.js',
     'lib/cli-sessions.js',
     'presets/eng/plugins/wait-subagent/lib/index.js',
+    'skills/dev/SKILL.md',
     'lib/client.cjs',
   ]) {
     assert.equal(files.includes(removed), false, `已迁移实现不得留在发布包：${removed}`)

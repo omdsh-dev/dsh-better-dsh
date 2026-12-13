@@ -133,12 +133,12 @@ test('real profile: eng and eng-ptc retain their identity, composition and promp
           assert.ok(sections[0].text.trim(), id + ': nonempty ' + name + ' section')
           assert.ok(prompt.includes(sections[0].text), id + ': rendered ' + name + ' section')
         }
-        assert.match(assembly.sections.find((section) => section.name === 'better-subagent:delegation').text, /wait_subagent/)
+        assert.match(assembly.sections.find((section) => section.name === 'better-subagent:delegation').text, /wait_agent/)
         if (id === 'eng-ptc') {
           // The PTC root declares only run_code; its bindings render into the SDK section.
-          assert.match(prompt, /wait_subagent/, id + ': wait tool is declared to programs')
+          assert.match(prompt, /wait_agent: \{/, id + ': wait tool is declared to programs')
         } else {
-          assert.ok(toolStep.declarations.some((definition) => definition.name === 'wait_subagent'), id + ': wait tool is available')
+          assert.ok(toolStep.declarations.some((definition) => definition.name === 'wait_agent'), id + ': wait tool is available')
         }
       }
       t.diagnostic('resumed ' + sessionId + ' as ' + id + '; stored header/history/title retained; preset mounted and prompt assembled')

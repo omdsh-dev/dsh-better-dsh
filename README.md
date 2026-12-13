@@ -38,7 +38,7 @@
 | **一次安装** | `dsh plugin add dsh-better-dsh` 之后，五个插件作为精确依赖自动安装，五行由 bundle patch 插入。 |
 | **五个独立插件** | goal、subagent、compact、ask-user、ptc 各自有独立的 npm 包、设置页和生命周期；源码统一在 monorepo 的 `packages/*`，也可以单独安装。 |
 | **一份设置** | Better DSH 详情页的「集成设置」聚合五个设置页；保存写回同一份 profile，不产生第二份配置。 |
-| **一套工作流** | 流程技能、两套工程预设、长期目标、CLI 子代理、压缩与提问增强，开箱即用。 |
+| **一套工作流** | 两套工程预设、长期目标、CLI 子代理、压缩与提问增强，开箱即用。 |
 | **TypeScript** | 源码为 `.ts`/`.tsx`，`tsc` 输出 ESM 到 `lib/`（compact 由 tsdown 打包）；浏览器半边由 esbuild/tsdown 打成单个 closure factory。 |
 | **Apache-2.0** | monorepo 内的六个子包统一使用 Apache License 2.0。 |
 
@@ -55,17 +55,19 @@
 
 ```sh
 # npm
-dsh plugin --profile <profile> add dsh-better-dsh@0.12.3
+dsh plugin --profile <profile> add dsh-better-dsh@0.12.4
 
 # 或从 GitHub tag 安装
-dsh plugin --profile <profile> add github:omdsh-dev/dsh-better-dsh#v0.12.3
+dsh plugin --profile <profile> add github:omdsh-dev/dsh-better-dsh#v0.12.4
 ```
 
 > 安装、升级或换包后必须**重启对应 profile**；只刷新网页不够。
 >
 > 不要同时显式添加 Better DSH 和独立插件 bundle：行实例仍只有一个，但 DSH 0.2.2-rc.2 / rc.3 会把同一 id 的配置写入拒绝为只读；0.3.0-rc.1 仍需按同一限制使用。只保留一个显式入口。
 
-本轮版本：**Better DSH `0.12.3`**，搭配 goal `0.4.9`、subagent `0.5.8`、compact `0.5.4`、ask-user `0.3.10`、ptc `0.2.5`。
+本轮版本：**Better DSH `0.12.4`**，搭配 goal `0.4.9`、subagent `0.5.9`、compact `0.5.4`、ask-user `0.3.10`、ptc `0.2.6`。
+
+> `0.12.4` 起不再捆绑工作流技能：`skills/` 目录、skill provider 与相关第三方署名已移除；官方 `skill` 工具仍可加载用户/全局技能。子代理等待改用官方 `wait_agent`。
 
 > `0.12.3` 起根 bundle 与五个子包声明 DSH `>=0.3.0-rc.1 <0.4.0`，验收基线为 `0.3.0-rc.1`（`0.12.3-alpha.1`–`0.12.3-alpha.2` 是同一 DSH 0.3 线的预览）；`0.12.0-alpha.1`–`0.12.2-alpha.2` 面向 `0.2.3-alpha.3`，此前 `0.11.7` 及更早版本面向 `0.2.2-rc.x`。TypeScript 重构从 `0.12.0` 开始。
 
@@ -81,7 +83,7 @@ dsh plugin --profile <profile> add github:omdsh-dev/dsh-better-dsh#v0.12.3
 Better DSH 只做三件事：
 
 1. **装配**：把五个插件的稳定行插入当前 profile；
-2. **收口**：提供流程技能、两套工程预设、限时后台任务退出守卫（超时放行、不取消任务；有 armed goal 时交给 goal 驱动等待）；
+2. **收口**：提供两套工程预设、限时后台任务退出守卫（超时放行、不取消任务；有 armed goal 时交给 goal 驱动等待）；
 3. **迁移**：把旧 Apollo 配置幂等地补进新的插件行。
 
 每个插件仍然是独立包：自己的 npm 名、自己的行 id、自己的设置页、自己的生命周期。Better DSH 不复制它们的实现，也不产生第二份配置。
@@ -91,9 +93,9 @@ Better DSH 只做三件事：
 
 | 行 id | npm 包 | 拥有什么 |
 |---|---|---|
-| `apollo-skills` | `dsh-better-dsh` | 流程技能、工程预设、后台 job 守卫、旧配置迁移 |
+| `apollo-skills` | `dsh-better-dsh` | 工程预设、后台 job 守卫、旧配置迁移 |
 | `dsh-better-goal` | `dsh-better-goal` | 长期目标、暂停、轮数策略 |
-| `dsh-better-subagent` | `@oh-my-dsh/dsh-better-subagent` | CLI 子代理、`wait_subagent`、运行中子代理守卫、模型分档 |
+| `dsh-better-subagent` | `@oh-my-dsh/dsh-better-subagent` | CLI 子代理、官方 `wait_agent` 的 PTC 豁免、运行中子代理守卫、模型分档 |
 | `dsh-better-compact` | `dsh-better-compact` | native / goal / handoff 压缩、预算、摘要路由、诊断 |
 | `dsh-better-ask-user` | `dsh-better-ask-user` | 提问等待、输入续期、Markdown/移动端卡片、超时 |
 | `dsh-better-ptc` | `dsh-better-ptc` | ask-user 与 subagent 共享的 PTC deadline 豁免单例 |
@@ -111,29 +113,11 @@ Better DSH 的 bundle patch 直接声明这些行；DSH 不会自动应用传递
 </p>
 
 - **[dsh-better-goal](https://github.com/omdsh-dev/dsh-better-goal)**：长期目标、暂停与轮数策略；
-- **[dsh-better-subagent](https://github.com/omdsh-dev/dsh-better-subagent)**（`@oh-my-dsh/dsh-better-subagent`）：Codex / Claude 可续接 CLI 子代理、`wait_subagent`、运行中子代理守卫、模型分档；
+- **[dsh-better-subagent](https://github.com/omdsh-dev/dsh-better-subagent)**（`@oh-my-dsh/dsh-better-subagent`）：Codex / Claude 可续接 CLI 子代理、官方 `wait_agent` 的 PTC 豁免、运行中子代理守卫、模型分档；
 - **[dsh-better-compact](https://github.com/omdsh-dev/dsh-better-compact)**：native / goal / file-handoff 三种压缩模式与只读诊断；
 - **[dsh-better-ask-user](https://github.com/omdsh-dev/dsh-better-ask-user)**：提问等待、输入续期、Markdown/移动端卡片、超时行为；
 - **[dsh-better-ptc](https://github.com/omdsh-dev/dsh-better-ptc)**：ask-user 与 subagent 共享的 PTC deadline 豁免单例。
 
-<details>
-<summary><strong>流程技能</strong></summary>
-
-| 技能 | 用途 |
-|---|---|
-| `/brainstorming` | 把大型需求设计为获批的主 Spec 与子 Spec |
-| `/exec` | 先选自动 / 仅质量档 / 仅快速档；按依赖分波并行实现，子任务按需 CR，验证与合并后保留最终整体 CR |
-| `/dev` | 实现与审查节点的 prompt、报告结构与失败契约 |
-| `/main-agent-driven-development` | 实现一个边界明确的单个任务 |
-| `/tdd` | 测试先行、红绿循环、测试边界与反模式 |
-| `/diagnosing-bugs` | 先建立反馈循环，再定位和修复根因 |
-| `/code-review` | 并行检查仓库标准与原始需求，并排报告 |
-| `/handoff` | 把当前上下文整理为交接文档；仅由用户手动触发 |
-
-`/exec` 的选档约束实现与修复，所有 CR 始终使用质量档；超时未选默认自动，普通任务用快速档，特别难或实际遇阻时可升质量档。等待子代理每次使用至少 30 分钟的超时窗口，提前完成即返回，不因等待超时催促或换人。所有审查与复审节点仅由顶层主 agent 派发；子 agent（包括 reviewer）直接完成分配的工作并向主 agent 返回结果或审查需求，不再派发审查节点。
-
-技能需要在所选预设中挂载 DSH 的技能工具；两套工程预设已挂载。
-</details>
 
 <details>
 <summary><strong>两套工程预设</strong></summary>
@@ -145,7 +129,7 @@ Better DSH 的 bundle patch 直接声明这些行；DSH 不会自动应用传递
 
 两套预设共用 Better DSH 的通用工程纪律（KISS、证据先行、修复根因、防过度设计与过度防御、权限与依赖边界、命令与进程纪律）。**委派规则与模型分档不在 Better DSH**：由 better-subagent 在 `agent/created` 时按预设与活配置注册自己的 prompt section。完整组装结果见 [prompts/eng.md](prompts/eng.md) 与 [prompts/eng-ptc.md](prompts/eng-ptc.md)。
 
-在 PTC 模式里，`wait_subagent` / `ask_user_question` / `exit_plan_mode` 的等待不消耗 `run_code` 的 elapsed budget；普通嵌套工具仍按原预算计时。单例 `dsh-better-ptc` 行自身注册 `exit_plan_mode`，ask-user 与 subagent 各自注册另外两个工具。**计划审批无限期等待、不自动批准、不受普通提问超时/默认选择影响**；外层取消、会话中断及卸载仍有效。
+在 PTC 模式里，`wait_agent` / `ask_user_question` / `exit_plan_mode` 的等待不消耗 `run_code` 的 elapsed budget；普通嵌套工具仍按原预算计时。单例 `dsh-better-ptc` 行自身注册 `exit_plan_mode`，ask-user 与 subagent 各自注册另外两个工具。**计划审批无限期等待、不自动批准、不受普通提问超时/默认选择影响**；外层取消、会话中断及卸载仍有效。
 </details>
 
 ## 设置
@@ -185,7 +169,7 @@ Better DSH 包详情里的「集成设置」按 Core、Subagents、Compaction、
 # 旧入口
 dsh plugin --profile <profile> remove @menghuan1918/dsh-apollo
 # 新入口
-dsh plugin --profile <profile> add dsh-better-dsh@0.12.3
+dsh plugin --profile <profile> add dsh-better-dsh@0.12.4
 # subagent 独立安装的用户
 dsh plugin --profile <profile> remove @menghuan1918/dsh-better-subagent
 dsh plugin --profile <profile> add @oh-my-dsh/dsh-better-subagent@0.5.7-alpha.1
@@ -223,7 +207,7 @@ dsh plugin --profile <profile> add dsh-better-ask-user@0.3.9-alpha.2 dsh-better-
 | 组合 | 结果 |
 |---|---|
 | 只有 Better DSH | 插入 goal / subagent / compact companion+engine / ask-user / ptc 行；工程预设内带 compact engine |
-| 只有独立 bundle | 各自插入同样的行；没有 Better DSH 的工程预设、技能或 job 守卫 |
+| 只有独立 bundle | 各自插入同样的行；没有 Better DSH 的工程预设或 job 守卫 |
 | Better DSH + 独立 bundle 同时显式选中 | Loader 仍按行 id 只激活一行实例，但 DSH 0.2.2-rc.2 至 0.3.0-rc.1 会拒绝为同一 id 写入配置：行可读、配置只读 |
 
 恢复方法：**只保留一个显式入口**，然后重启 profile。不要为了“多一层保险”同时安装两套入口。
@@ -245,14 +229,13 @@ dsh plugin --profile <profile> add dsh-better-ask-user@0.3.9-alpha.2 dsh-better-
 
 **提示词归属**：工程纪律由 Better DSH 提供；委派规则、模型分档和子代理提示词由 better-subagent 在 `agent/created` 时注册；目标与提问提示词由对应插件拥有。Better DSH 不重复生成子插件已经拥有的 prompt section。
 
-**发布顺序**：先发布独立包，再发布 Better DSH（精确依赖必须已存在；本轮仅 ask-user 与根包更新，其余保持上一轮版本）：
+**发布顺序**：先发布独立包，再发布 Better DSH（精确依赖必须已存在）：
 
-1. `dsh-better-ptc@0.2.4-alpha.1`
-2. `dsh-better-ask-user@0.3.9-alpha.2`
-3. `dsh-better-compact@0.5.3-alpha.1`
-4. `dsh-better-goal@0.4.8-alpha.1`
-5. `@oh-my-dsh/dsh-better-subagent@0.5.7-alpha.1`
-6. `dsh-better-dsh@0.12.3`
+1. `dsh-better-ptc@0.2.6`
+2. `@oh-my-dsh/dsh-better-subagent@0.5.9`
+3. `dsh-better-dsh@0.12.4`
+
+本轮只更新 ptc（文档/测试对齐 `wait_agent`）与 subagent（移除 `wait_subagent`）；goal / compact / ask-user 保持上一轮版本。
 
 当前子包仍使用各自的独立发布流程（归档子仓里的原 workflow）；monorepo 统一的子包发布 workflow 尚未完成。根包使用 npm trusted publishing（OIDC）；创建对应 GitHub Release 会发布 tag 指向的版本。旧包 `@menghuan1918/dsh-apollo` 与 `@menghuan1918/dsh-better-subagent` 已标记 deprecate，仅作为历史入口保留。
 </details>

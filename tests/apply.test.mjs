@@ -1,11 +1,10 @@
 /**
- * apply 冒烟测试：以临时 DSH_HOME 调用宿主插件 apply，验证技能 provider
- * 注册路径端到端可用，且不再向 DSH_HOME 写任何 `.agent-presets` 副本
+ * apply 冒烟测试：以临时 DSH_HOME 调用宿主插件 apply，验证它只装配最小行
+ * 设置与旧配置迁移，且不再向 DSH_HOME 写任何 `.agent-presets` 副本
  * （0.1.7 起预设经 bundle patch 交付，sync-on-boot 已删除）。
  *
- * 0.5.0 起 apply 只装配：技能 provider、最小行设置（含旧 exitGuard 导入）、
- * 旧配置迁移。CLI 路由、wait 工具、能力路由与子代理提示词由独立插件行拥有，
- * Apollo 不再向 webServer 注入任何东西。
+ * 捆绑技能已移除：apply 不再注册技能 provider；CLI 路由、wait 工具、
+ * 能力路由与子代理提示词由独立插件行拥有，Apollo 不向 webServer 注入任何东西。
  */
 
 import { test } from 'node:test'
@@ -20,7 +19,7 @@ test('插件导出契约：name / apply', () => {
   assert.equal(typeof apply, 'function')
 })
 
-test('apply：注册技能 provider，且不向 DSH_HOME 写 .agent-presets', async () => {
+test('apply：不再注册技能 provider，也不向 DSH_HOME 写 .agent-presets', () => {
   const home = mkdtempSync(join(tmpdir(), 'eng-home-'))
   const providers = []
   const previous = process.env.DSH_HOME
@@ -32,13 +31,7 @@ test('apply：注册技能 provider，且不向 DSH_HOME 写 .agent-presets', as
     if (previous === undefined) delete process.env.DSH_HOME
     else process.env.DSH_HOME = previous
   }
-  assert.equal(providers.length, 2, '每次挂载都应注册一个技能 provider 工厂')
-  // registerProvider 收到的是惰性工厂；调用它拿 provider 本体。
-  const provider = providers[0]()
-  assert.equal(typeof provider.list, 'function')
-  assert.equal(typeof provider.get, 'function')
-  const skills = await provider.list()
-  assert.equal(skills.length > 0, true, '包内技能目录应被发现')
+  assert.equal(providers.length, 0, '捆绑技能已移除，apply 不应再注册 provider')
   // 旧机制残留检查：预设交付已不走文件同步，home 里不应出现任何副本目录。
   assert.equal(existsSync(join(home, '.agent-presets')), false, 'apply 不应再写 <dshHome>/.agent-presets')
   rmSync(home, { recursive: true, force: true })
@@ -47,7 +40,6 @@ test('apply：注册技能 provider，且不向 DSH_HOME 写 .agent-presets', as
 test('apply：有 inject 时装配 settings / 迁移，不再注入 webServer', () => {
   const injections = []
   const ctx = {
-    skills: { registerProvider: () => {} },
     inject: (names) => { injections.push(names) },
     logger: console,
   }

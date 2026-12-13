@@ -11,8 +11,8 @@
 # installed bundles):
 #
 #   - `@oh-my-dsh/dsh-better-subagent` owns the Codex/Claude CLI subagents,
-#     `wait_subagent`, the running-child exit guard, the subagent settings page
-#     and every subagent-specific prompt section;
+#     the official `wait_agent` PTC exemption, the running-child exit guard, the
+#     subagent settings page and every subagent-specific prompt section;
 #   - `dsh-better-compact` (host companion) + `dsh-better-compact/engine`
 #     (engine row) own compaction; the native host-plane `compaction-basic` is
 #     disabled here exactly like the standalone bundle, and the eng/eng-ptc
@@ -64,11 +64,11 @@
       name: dsh-better-compact/engine
 
 # ── subagent enhancement: independent dsh-better-subagent row ───────────────
-# One host-plane row owns the CLI adapters/routing bridge, the `wait_subagent`
-# tool, the running-child exit guard, `/better-subagent/api/*` (+ the
-# `/apollo/api/*` read aliases) and the subagent prompt sections. It does not
-# replace the native subagent registry: create/fork/message/interrupt still
-# come from the host tools.
+# One host-plane row owns the CLI adapters/routing bridge, the official
+# `wait_agent` PTC exemption, the running-child exit guard, the read-only
+# `/better-subagent/api/*` (+ `/apollo/api/*` read aliases) and the subagent
+# prompt sections. It does not replace the native subagent registry:
+# create/fork/message/interrupt still come from the host tools.
 - insert:
     - id: dsh-better-subagent
       name: '@oh-my-dsh/dsh-better-subagent'
@@ -101,14 +101,15 @@
 # the same package name ("resolves from multiple active Loader sources").
 #
 # Apollo 0.5.0 keeps only the responsibilities that were not migrated:
-#   1. the packaged skills/ tree on the skill registry's global layer;
-#   2. the formal row Config (src/config.js) with its minimal browser page —
+#   1. the formal row Config (src/config.js) with its minimal browser page —
 #      the background-job `exitGuard` switch and the `declareOwnsHost`
 #      deployment flag, plus deprecated load-only fields kept so old profiles
 #      load during migration;
-#   3. the one-time legacy `exitGuard` import and the one-time old-config
+#   2. the one-time legacy `exitGuard` import and the one-time old-config
 #      migration into dsh-better-subagent / dsh-better-compact (src/migrate.js);
-#   4. the `declareOwnsHost` index tap.
+#   3. the `declareOwnsHost` index tap.
+# Bundled workflow skills were removed: this row registers no skill
+# provider and the package ships no skills/ tree.
 # The PTC deadline exemption is now owned by the independent dsh-better-ptc
 # singleton row, not this package.
 # It no longer registers `/apollo/api/*` (dsh-better-subagent owns those read

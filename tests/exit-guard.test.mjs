@@ -208,7 +208,7 @@ test('运行中后台任务 → steer 一次，消息含 job 清单与工具指�
     assert.doesNotMatch(text, /job-4/)
     assert.match(text, /job_output/)
     assert.match(text, /job_kill/)
-    assert.doesNotMatch(text, /wait_subagent/)
+    assert.doesNotMatch(text, /wait_agent/)
     assert.doesNotMatch(text, /subagent/)
     assert.deepEqual(ctx.listed, [PARENT.id], 'job registry list 必须收到 SessionId')
   })
