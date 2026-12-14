@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520" role="img" aria-labelledby="title desc">
+  <title id="title">Better DSH 全链路协同工作流</title>
+  <desc id="desc">展示一次复杂工程任务中，Goal、Subagent、PTC、Ask User 与 Compact 五个插件如何无缝接力。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#C5D0DE"/></marker>
+    <marker id="arrBrand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#246FA3"/></marker>
+    <marker id="arrGoal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#15805B"/></marker>
+    <marker id="arrSub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#6D4AFF"/></marker>
+    <marker id="arrPtc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#0E7490"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="1279" height="519" rx="16" fill="#F8FAFC" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="48" y="44" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" font-weight="700" fill="#246FA3" text-anchor="start" dominant-baseline="central" letter-spacing="1.1">END-TO-END WORKFLOW</text>
+  <text x="48" y="76" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="28" font-weight="700" fill="#0F172A" text-anchor="start" dominant-baseline="central">一次复杂工程任务，五个插件如何接力配合</text>
+  <text x="48" y="108" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">以「迁移核心模块并跑通全量测试」为例，从下达目标到长程交付全链路无缝衔接</text>
+  <rect x="48" y="166" width="214" height="260" rx="12" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="64" y="184" width="88" height="24" rx="12" fill="#ECFDF5" stroke="#A7E8CE" stroke-width="1"/>
+  <text x="108" y="196" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5" font-weight="600" fill="#15805B" text-anchor="middle" dominant-baseline="central">01 · Goal</text>
+  <text x="64" y="236" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="17" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">下达长期目标</text>
+  <line x1="64" y1="262" x2="246" y2="262" stroke="#DCE3EC" stroke-width="1"/>
+  <circle cx="70" cy="294" r="3" fill="#15805B"/>
+  <text x="82" y="294" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">/goal 自动跨轮推进</text>
+  <circle cx="70" cy="326" r="3" fill="#15805B"/>
+  <text x="82" y="326" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">等后台任务、防空转</text>
+  <rect x="64" y="368" width="182" height="38" rx="8" fill="#F1F5F9" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="155" y="387" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" font-weight="500" fill="#475569" text-anchor="middle" dominant-baseline="central">人可随时 pause / edit</text>
+  <line x1="264" y1="296" x2="284" y2="296" stroke="#C5D0DE" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="290" y="166" width="214" height="260" rx="12" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="306" y="184" width="88" height="24" rx="12" fill="#F3F0FF" stroke="#D2C6FF" stroke-width="1"/>
+  <text x="350" y="196" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5" font-weight="600" fill="#6D4AFF" text-anchor="middle" dominant-baseline="central">02 · Subagent</text>
+  <text x="306" y="236" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="17" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">分档委派专才</text>
+  <line x1="306" y1="262" x2="488" y2="262" stroke="#DCE3EC" stroke-width="1"/>
+  <circle cx="312" cy="294" r="3" fill="#6D4AFF"/>
+  <text x="324" y="294" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">fast 速查 / quality 攻坚</text>
+  <circle cx="312" cy="326" r="3" fill="#6D4AFF"/>
+  <text x="324" y="326" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">派发 Codex / Claude CLI</text>
+  <rect x="306" y="368" width="182" height="38" rx="8" fill="#F1F5F9" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="397" y="387" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" font-weight="500" fill="#475569" text-anchor="middle" dominant-baseline="central">CLI 子代理支持续接</text>
+  <line x1="506" y1="296" x2="526" y2="296" stroke="#C5D0DE" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="532" y="166" width="214" height="260" rx="12" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="548" y="184" width="88" height="24" rx="12" fill="#ECFEFF" stroke="#A5E3EE" stroke-width="1"/>
+  <text x="592" y="196" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5" font-weight="600" fill="#0E7490" text-anchor="middle" dominant-baseline="central">03 · PTC</text>
+  <text x="548" y="236" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="17" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">阻塞等待不超时</text>
+  <line x1="548" y1="262" x2="730" y2="262" stroke="#DCE3EC" stroke-width="1"/>
+  <circle cx="554" cy="294" r="3" fill="#0E7490"/>
+  <text x="566" y="294" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">等子代理或等人类回复</text>
+  <circle cx="554" cy="326" r="3" fill="#0E7490"/>
+  <text x="566" y="326" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">冻结 run_code 计时</text>
+  <rect x="548" y="368" width="182" height="38" rx="8" fill="#F1F5F9" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="639" y="387" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" font-weight="500" fill="#475569" text-anchor="middle" dominant-baseline="central">普通工具照常限流</text>
+  <line x1="748" y1="296" x2="768" y2="296" stroke="#C5D0DE" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="774" y="166" width="214" height="260" rx="12" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="790" y="184" width="88" height="24" rx="12" fill="#EAF4FB" stroke="#B9DAF0" stroke-width="1"/>
+  <text x="834" y="196" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5" font-weight="600" fill="#246FA3" text-anchor="middle" dominant-baseline="central">04 · Ask User</text>
+  <text x="790" y="236" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="17" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">关键节点问你拍板</text>
+  <line x1="790" y1="262" x2="972" y2="262" stroke="#DCE3EC" stroke-width="1"/>
+  <circle cx="796" cy="294" r="3" fill="#246FA3"/>
+  <text x="808" y="294" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">Markdown 卡片 + 续期</text>
+  <circle cx="796" cy="326" r="3" fill="#246FA3"/>
+  <text x="808" y="326" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">计划审批永不自动通过</text>
+  <rect x="790" y="368" width="182" height="38" rx="8" fill="#F1F5F9" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="881" y="387" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" font-weight="500" fill="#475569" text-anchor="middle" dominant-baseline="central">移动端与键盘友好</text>
+  <line x1="990" y1="296" x2="1010" y2="296" stroke="#C5D0DE" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="1016" y="166" width="214" height="260" rx="12" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <rect x="1032" y="184" width="88" height="24" rx="12" fill="#FFFBEB" stroke="#F5D594" stroke-width="1"/>
+  <text x="1076" y="196" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5" font-weight="600" fill="#B86207" text-anchor="middle" dominant-baseline="central">05 · Compact</text>
+  <text x="1032" y="236" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="17" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">上下文轻装续跑</text>
+  <line x1="1032" y1="262" x2="1214" y2="262" stroke="#DCE3EC" stroke-width="1"/>
+  <circle cx="1038" cy="294" r="3" fill="#B86207"/>
+  <text x="1050" y="294" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">按目标压缩 + 图片快照</text>
+  <circle cx="1038" cy="326" r="3" fill="#B86207"/>
+  <text x="1050" y="326" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">数十轮后依旧不丢主线</text>
+  <rect x="1032" y="368" width="182" height="38" rx="8" fill="#F1F5F9" stroke="#DCE3EC" stroke-width="1"/>
+  <text x="1123" y="387" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" font-weight="500" fill="#475569" text-anchor="middle" dominant-baseline="central">支持 4 种压缩模式</text>
+
+  <rect x="48" y="452" width="1184" height="44" rx="10" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
+  <circle cx="72" cy="474" r="4.5" fill="#246FA3"/>
+  <text x="88" y="474" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13.5" font-weight="500" fill="#475569" text-anchor="start" dominant-baseline="central">底座兜底：内置工程预设（eng-ptc / eng）+ 限时后台任务退出守卫，防止后台测试/构建尚未完成就被提前结束回合。</text>
+</svg>

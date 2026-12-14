@@ -1,245 +1,155 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/hero-dark.svg">
-    <img src="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/hero-light.svg" width="100%" alt="Better DSH — 一个 bundle，五种能力">
+    <img src="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/hero-light.svg" width="100%" alt="Better DSH — 装一次，让 DeepSeek Harness 扛得住长任务工程开发">
   </picture>
 </p>
 
-<h1 align="center">dsh-better-dsh</h1>
+<h1 align="center">Better DSH (<code>dsh-better-dsh</code>)</h1>
 
 <p align="center">
-  <strong>一个 bundle，五种能力。</strong><br>
-  DeepSeek Harness 的插件集合入口：一次安装，把五个独立插件装配进同一个 profile。
+  <strong>装一次，让 DeepSeek Harness 真正扛得住长任务工程开发。</strong><br>
+  一套开箱即用的 DSH 增强插件全家桶：长目标自动推进、Codex / Claude CLI 子代理、可视化上下文压缩、友好提问卡片与 PTC 超时豁免。
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-better-dsh"><img src="https://img.shields.io/npm/v/dsh-better-dsh.svg" alt="npm 版本"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/omdsh-dev/dsh-better-dsh?color=blue"></a>
+  <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/github/license/omdsh-dev/dsh-better-dsh?color=blue"></a>
   <a href="package.json"><img alt="Node &gt;=24.22.3" src="https://img.shields.io/badge/node-%5E24.22.3%20%7C%7C%20%3E%3D26.13.1-339933?logo=node.js&amp;logoColor=white"></a>
-  <a href="package.json"><img alt="DSH 0.3.0-rc.1" src="https://img.shields.io/badge/DSH-0.3.0--alpha.1-4B32C3"></a>
+  <a href="package.json"><img alt="DSH 0.3.0-rc.1" src="https://img.shields.io/badge/DSH-0.3.0--rc.1-246FA3"></a>
   <a href="https://github.com/omdsh-dev/dsh-better-dsh"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-omdsh--dev-181717?logo=github"></a>
 </p>
 
 <p align="center">
-  <a href="#一分钟看懂">一分钟看懂</a> ·
-  <a href="#安装">安装</a> ·
-  <a href="#架构">架构</a> ·
-  <a href="#能力地图">能力地图</a> ·
-  <a href="#设置">设置</a> ·
-  <a href="#升级">升级</a> ·
-  <a href="#独立使用">独立使用</a> ·
-  <a href="#开发与发布">开发</a>
+  <a href="#它解决了什么问题">痛点与对比</a> ·
+  <a href="#一次长任务如何协同发力">工作流</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#包含的五个插件">核心插件</a> ·
+  <a href="#集成设置台">集成设置</a> ·
+  <a href="#独立安装与可选生态">独立使用</a> ·
+  <a href="#开发与文档">开发</a>
 </p>
 
-## 一分钟看懂
+---
 
-| | |
-|---|---|
-| **一次安装** | `dsh plugin add dsh-better-dsh` 之后，五个插件作为精确依赖自动安装，五行由 bundle patch 插入。 |
-| **五个独立插件** | goal、subagent、compact、ask-user、ptc 各自有独立的 npm 包、设置页和生命周期；源码统一在 monorepo 的 `packages/*`，也可以单独安装。 |
-| **一份设置** | Better DSH 详情页的「集成设置」聚合五个设置页；保存写回同一份 profile，不产生第二份配置。 |
-| **一套工作流** | 两套工程预设、长期目标、CLI 子代理、压缩与提问增强，开箱即用。 |
-| **TypeScript** | 源码为 `.ts`/`.tsx`，`tsc` 输出 ESM 到 `lib/`（compact 由 tsdown 打包）；浏览器半边由 esbuild/tsdown 打成单个 closure factory。 |
-| **Apache-2.0** | monorepo 内的六个子包统一使用 Apache License 2.0。 |
+## 它解决了什么问题
 
-## 安装
+用 DSH 做真实的多文件重构、长链路排障或持续跑测试时，经常会撞上五个卡点：每轮都得手动催进度、所有子任务挤在同一个模型、上下文一压缩就忘掉原目标、提问卡片写一半超时、PTC 脚本里等子代理直接耗光超时。
+
+**Better DSH 把这五件事一次配齐**，并且附带两套工程预设和一个统一的集成设置台。
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/quickstart-dark.svg">
-    <img src="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/quickstart-light.svg" width="100%" alt="安装 Better DSH 的四个步骤">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/capabilities-dark.svg">
+    <img src="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/capabilities-light.svg" width="100%" alt="安装 Better DSH 前后的日常工程体验对比">
   </picture>
 </p>
 
-需要 Node.js `^24.22.3 || >=26.13.1`；验收基线是 DSH `0.3.0-rc.1`。
+## 一次长任务如何协同发力
+
+想象你在做一个需要几十轮工具调用的重构任务——五个插件会自动接力配合，你只需要在关键分叉口拍板：
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/workflow-dark.svg">
+    <img src="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/workflow-light.svg" width="100%" alt="五个插件在一次复杂工程任务中的全链路接力">
+  </picture>
+</p>
+
+## 快速开始
+
+环境要求：Node.js `^24.22.3 || >=26.13.1`，验收基线为 **DSH `0.3.0-rc.1`**。
 
 ```sh
-# npm
-dsh plugin --profile <profile> add dsh-better-dsh@0.12.4
-
-# 或从 GitHub tag 安装
-dsh plugin --profile <profile> add github:omdsh-dev/dsh-better-dsh#v0.12.4
+dsh plugin --profile <profile> add dsh-better-dsh
 ```
 
-> 安装、升级或换包后必须**重启对应 profile**；只刷新网页不够。
->
-> 不要同时显式添加 Better DSH 和独立插件 bundle：行实例仍只有一个，但 DSH 0.2.2-rc.2 / rc.3 会把同一 id 的配置写入拒绝为只读；0.3.0-rc.1 仍需按同一限制使用。只保留一个显式入口。
+> 安装或升级后，请**重启对应 profile**（桌面端需完全退出重开），只刷新网页不会加载新的插件模块。
 
-本轮版本：**Better DSH `0.12.4`**，搭配 goal `0.4.9`、subagent `0.5.9`、compact `0.5.4`、ask-user `0.3.10`、ptc `0.2.6`。
+装完重启后，推荐立刻试试这三件事：
 
-> `0.12.4` 起不再捆绑工作流技能：`skills/` 目录、skill provider 与相关第三方署名已移除；官方 `skill` 工具仍可加载用户/全局技能。子代理等待改用官方 `wait_agent`。
-
-> `0.12.3` 起根 bundle 与五个子包声明 DSH `>=0.3.0-rc.1 <0.4.0`，验收基线为 `0.3.0-rc.1`（`0.12.3-alpha.1`–`0.12.3-alpha.2` 是同一 DSH 0.3 线的预览）；`0.12.0-alpha.1`–`0.12.2-alpha.2` 面向 `0.2.3-alpha.3`，此前 `0.11.7` 及更早版本面向 `0.2.2-rc.x`。TypeScript 重构从 `0.12.0` 开始。
-
-## 架构
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/architecture-dark.svg">
-    <img src="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/architecture-light.svg" width="100%" alt="Better DSH 架构：一次安装，五条稳定行">
-  </picture>
-</p>
-
-Better DSH 只做三件事：
-
-1. **装配**：把五个插件的稳定行插入当前 profile；
-2. **收口**：提供两套工程预设、限时后台任务退出守卫（超时放行、不取消任务；有 armed goal 时交给 goal 驱动等待）；
-3. **迁移**：把旧 Apollo 配置幂等地补进新的插件行。
-
-每个插件仍然是独立包：自己的 npm 名、自己的行 id、自己的设置页、自己的生命周期。Better DSH 不复制它们的实现，也不产生第二份配置。
+1. **切换到「工程（PTC）模式」（`eng-ptc`）**：自带通用工程纪律、工具脚本化调用与后台任务退场守卫；
+2. **用 `/goal` 派一个多步任务**：例如 `/goal 把 packages/foo 迁移到新 API，直到 pnpm test 全绿`，模型会自动跨轮推进，你可以随时暂停、编辑或限制轮数；
+3. **打开 Better DSH 详情页的「集成设置」**：按需开启 Codex / Claude CLI 子代理、调整压缩预算或提问超时策略。
 
 <details>
-<summary><strong>五条稳定行与包名</strong></summary>
+<summary><strong>两种工程预设的区别</strong></summary>
 
-| 行 id | npm 包 | 拥有什么 |
-|---|---|---|
-| `apollo-skills` | `dsh-better-dsh` | 工程预设、后台 job 守卫、旧配置迁移 |
-| `dsh-better-goal` | `dsh-better-goal` | 长期目标、暂停、轮数策略 |
-| `dsh-better-subagent` | `@oh-my-dsh/dsh-better-subagent` | CLI 子代理、官方 `wait_agent` 的 PTC 豁免、运行中子代理守卫、模型分档 |
-| `dsh-better-compact` | `dsh-better-compact` | native / goal / handoff 压缩、预算、摘要路由、诊断 |
-| `dsh-better-ask-user` | `dsh-better-ask-user` | 提问等待、输入续期、Markdown/移动端卡片、超时 |
-| `dsh-better-ptc` | `dsh-better-ptc` | ask-user 与 subagent 共享的 PTC deadline 豁免单例 |
+| 预设（ID） | 适用场景 | 核心差异 |
+| --- | --- | --- |
+| **工程（PTC）模式**（`eng-ptc`，推荐） | 多步重构、批量检索汇总、长程任务 | 工具经 `run_code` 的 TypeScript SDK 调用，结合 `dsh-better-ptc` 实现等待不超时 |
+| **工程模式（旧版）**（`eng`） | 传统原生工具调用场景 | 保留原生工具调用与 workflow 工具（新任务推荐直接用 `eng-ptc`） |
 
-Better DSH 的 bundle patch 直接声明这些行；DSH 不会自动应用传递依赖的 bundle patch，所以需要在这里重复同一组稳定行。行 id 与设置命名空间保持不变，改名不会破坏旧 profile。
+两套预设共享通用工程纪律（证据先行、修复根因、防过度设计、遵守命令与进程边界），并附带限时后台任务退出守卫（防止后台测试/构建尚未结束就提前终止回合；超时放行、不会强杀任务）。完整组装结果见 [prompts/eng-ptc.md](prompts/eng-ptc.md) 与 [prompts/eng.md](prompts/eng.md)。
 </details>
 
-## 能力地图
+## 包含的五个插件
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/plugins-dark.svg">
-    <img src="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/plugins-light.svg" width="100%" alt="Better DSH 能力地图">
-  </picture>
-</p>
+Better DSH 是一站式装配入口；底层的五个能力依然保持为**完全独立、可单独安装**的开源插件：
 
-- **[dsh-better-goal](https://github.com/omdsh-dev/dsh-better-goal)**：长期目标、暂停与轮数策略；
-- **[dsh-better-subagent](https://github.com/omdsh-dev/dsh-better-subagent)**（`@oh-my-dsh/dsh-better-subagent`）：Codex / Claude 可续接 CLI 子代理、官方 `wait_agent` 的 PTC 豁免、运行中子代理守卫、模型分档；
-- **[dsh-better-compact](https://github.com/omdsh-dev/dsh-better-compact)**：native / goal / file-handoff 三种压缩模式与只读诊断；
-- **[dsh-better-ask-user](https://github.com/omdsh-dev/dsh-better-ask-user)**：提问等待、输入续期、Markdown/移动端卡片、超时行为；
-- **[dsh-better-ptc](https://github.com/omdsh-dev/dsh-better-ptc)**：ask-user 与 subagent 共享的 PTC deadline 豁免单例。
+| 插件 | 一句话作用 | 典型场景 |
+| --- | --- | --- |
+| **[dsh-better-goal](https://github.com/omdsh-dev/dsh-better-goal)** | 给会话装上持久化长期目标，自动跨轮推进，随时可暂停改向 | 跨多轮改代码、持续修测试直到全绿、重启后接着干 |
+| **[@oh-my-dsh/dsh-better-subagent](https://github.com/omdsh-dev/dsh-better-subagent)** | 接入可续接的 Codex / Claude CLI 子代理，并支持 `fast` / `quality` 模型分档 | 轻活快查、重活精算，把外部 CLI 专才纳入原生子代理协作 |
+| **[dsh-better-compact](https://github.com/omdsh-dev/dsh-better-compact)** | 让上下文压缩透明可控：4 种模式、拖拽预算条、摘要图片检查点与诊断 | 超长会话反复压缩后依然记住原目标与关键约束 |
+| **[dsh-better-ask-user](https://github.com/omdsh-dev/dsh-better-ask-user)** | 更清晰的 Markdown / 移动端提问卡片、输入自动续期与审批底线保护 | 复杂多选提问更好读、打字不催命、Plan 审批永不自动通过 |
+| **[dsh-better-ptc](https://github.com/omdsh-dev/dsh-better-ptc)** | 共享 PTC 计时豁免服务，阻塞等待期间自动冻结 `run_code` 耗时 | 在 PTC 脚本里安心调用 `wait_agent`、`ask_user_question` 与计划审批 |
 
+## 集成设置台
 
-<details>
-<summary><strong>两套工程预设</strong></summary>
-
-| 预设（ID） | 适合 | 关键差异 |
-|---|---|---|
-| 工程模式（旧版，不建议使用）— `eng` | 编码 / 基础设施任务 | 原生工具调用；保留 workflow 工具 |
-| 工程（PTC）模式 — `eng-ptc` | 多步、循环、需要过滤汇总的任务 | 工具经 `run_code` 的 TypeScript SDK 调用；与官方 PTC 模式一致不提供 workflow |
-
-两套预设共用 Better DSH 的通用工程纪律（KISS、证据先行、修复根因、防过度设计与过度防御、权限与依赖边界、命令与进程纪律）。**委派规则与模型分档不在 Better DSH**：由 better-subagent 在 `agent/created` 时按预设与活配置注册自己的 prompt section。完整组装结果见 [prompts/eng.md](prompts/eng.md) 与 [prompts/eng-ptc.md](prompts/eng-ptc.md)。
-
-在 PTC 模式里，`wait_agent` / `ask_user_question` / `exit_plan_mode` 的等待不消耗 `run_code` 的 elapsed budget；普通嵌套工具仍按原预算计时。单例 `dsh-better-ptc` 行自身注册 `exit_plan_mode`，ask-user 与 subagent 各自注册另外两个工具。**计划审批无限期等待、不自动批准、不受普通提问超时/默认选择影响**；外层取消、会话中断及卸载仍有效。
-</details>
-
-## 设置
+你不需要在插件列表里逐个翻找设置页。打开 Better DSH 详情页的 **「集成设置」**，即可在一个界面里按 **Core / Subagents / Compaction / Goals / Questions** 统一管理全部选项：
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/settings-dark.svg">
-    <img src="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/settings-light.svg" width="100%" alt="Better DSH 集成设置">
+    <img src="https://raw.githubusercontent.com/omdsh-dev/dsh-better-dsh/main/docs/assets/settings-light.svg" width="100%" alt="Better DSH 统一集成设置台">
   </picture>
 </p>
 
-Better DSH 包详情里的「集成设置」按 Core、Subagents、Compaction、Goals、Questions 组织。切换页面保留草稿，保存后订阅宿主新值与 revision；每个区复用独立插件自己的配置组件。
+- **同一份配置**：每个分区直接复用对应子插件的原生设置界面，保存写回当前 profile，绝不产生第二份配置文件；
+- **草稿自动保留**：在五个分区之间来回切换不会丢失未保存修改；
+- **清晰区分生效时机**：大部分开关（子代理路由/分档、Goal 轮数与等待策略、提问超时、后台守卫）**保存即生效**；需要重新装配的项目（如压缩引擎快照、Goal 实现切换）会在界面明确提示重载 profile。
 
-- **保存即生效**：`exitGuard`、子代理行、增强 goal 轮数策略这类 volatile 字段不需要重挂。
-- **需要重载**：goal 实现选择、原生参数、compact 引擎快照、安装 / 升级 / 换包。界面会明确标注。
-- **只保留一个入口**：同时显式添加 Better DSH 与独立 bundle 会让同一 id 的行配置变为只读。
+## 独立安装与可选生态
 
-<details>
-<summary><strong>五行设置与生效方式</strong></summary>
+### 只安装其中某几个插件
 
-| 行 | 所属包 | 主要设置 | 生效 |
-|---|---|---|---|
-| `apollo-skills` | Better DSH | `exitGuard`（只拦运行中后台 job）、`exitGuardWaitSeconds`（最长拦截时长，0 = 无期限）、`declareOwnsHost` | volatile 保存；`declareOwnsHost` 装配时读取，需重载 profile |
-| `dsh-better-subagent` | better-subagent | `childExitGuard`、`tiers.*`、两个 CLI 后端、`subagents.eng/global`、`trustedHosts` | volatile，保存即生效 |
-| `dsh-better-compact` | better-compact | 模式、auto、阈值/headroom/保留、摘要模型、重试、模型规则 | volatile 保存；引擎快照需重载 profile |
-| `dsh-better-goal` | goal | 实现选择（增强/原生）、轮数策略、原生参数 | 轮数策略保存即生效；实现与原生参数需重载 profile |
-| `dsh-better-ask-user` | ask-user | 等待时长、输入续期、普通/Goal 超时行为 | volatile，保存即生效；旧 goal 值一次性迁移 |
-
-运行中子代理的拦截与 Better DSH 的后台 job 守卫是**两个独立开关**；任意一个关闭都不影响原生工具。原生 `subagent` / `subagent_fork` / `send_message` / `interrupt_agent` 注册表不变。
-</details>
-
-## 升级
-
-> 本轮从 Apollo `0.9.0` 升级到 Better DSH `0.10.0`：包名、部分设置键和依赖名变化；旧 profile 的配置由幂等迁移补齐，不删除旧值。
+如果你不需要全套工程预设，只想挑一两个最需要的功能，可以直接单独安装对应插件：
 
 ```sh
-# 旧入口
-dsh plugin --profile <profile> remove @menghuan1918/dsh-apollo
-# 新入口
-dsh plugin --profile <profile> add dsh-better-dsh@0.12.4
-# subagent 独立安装的用户
-dsh plugin --profile <profile> remove @menghuan1918/dsh-better-subagent
-dsh plugin --profile <profile> add @oh-my-dsh/dsh-better-subagent@0.5.7-alpha.1
+dsh plugin --profile <profile> add dsh-better-goal
+dsh plugin --profile <profile> add @oh-my-dsh/dsh-better-subagent
+dsh plugin --profile <profile> add dsh-better-compact
+dsh plugin --profile <profile> add dsh-better-ask-user
+dsh plugin --profile <profile> add dsh-better-ptc
 ```
 
-<details>
-<summary><strong>迁移规则与旧配置兼容</strong></summary>
+> **注意：入口二选一即可**。不要在同一个 profile 里同时显式添加 `dsh-better-dsh` 和上面的某个独立插件，否则 DSH 会把重叠行的配置标记为只读。若遇到只读提示，移除重复入口并重启 profile 即可恢复。
 
-0.6.0 把提问等待从 better-goal 移到独立的 dsh-better-ask-user，并把 PTC deadline 豁免移到共享 dsh-better-ptc；better-goal 的旧 `questionTimeoutSeconds` 仍可读取，ask-user 行会做一次性迁移。旧 profile 不需要手工重填配置：Better DSH 启动后在 settings/loader 可用时运行一次**幂等迁移**（[src/migrate.ts](src/migrate.ts)）。
+### 可选独立生态插件：`dsh-lazy-session-list`
 
-- **目标行已有的显式用户值优先**；迁移只补缺失字段，不覆盖你在新设置页里改过的值。显式 `false` / `0` / `""` / `[]` 都是值。
-- 旧 `exitGuard` 的初值同时复制到 better-subagent 的 `childExitGuard`；Better DSH 自己的 `exitGuard` 继续作为后台 job/通用守卫开关，之后两者可独立配置。
-- 旧原生 `compaction-basic` 的显式配置补进 better-compact；目标缺失的模式采用默认 `goal`。
-- `trustedHosts` 经宿主 configEditor 写到目标行 raw config，不绕过字段限制。
-- 迁移**不删除**旧配置、不复制 CLI 身份 KV、不复制 goal 状态；写入后重读验证，失败/目标行尚不可写时明确报告“待迁移/需重载”。
-- 旧 `apollo-skills` 行里的 `tiers` / `subagents` / `trustedHosts` 降级为 deprecated、运行时无效，只为装载旧 profile 与迁移保留。
+如果你本地积累了上千个历史会话、打开侧栏列表感觉沉重，可以额外安装同组织维护的独立宿主插件 **[dsh-lazy-session-list](https://github.com/omdsh-dev/dsh-lazy-session-list)**（不包含在 `dsh-better-dsh` 内，面向任意 DSH 插件组合）：
 
-升级后重启 profile；迁移写入的压缩设置需要再重载一次才会被运行中的引擎采用。
-</details>
-
-## 独立使用
-
-五个插件都可以单独安装；独立安装和 Better DSH 组合使用的是**同一组稳定行**。
+- 列表接口只保留 4 个原生核心索引键，其余大体积 projection 在点开单个会话时按需加载（1,272 个真实会话实测列表 JSON 体积减少 **92.3%**）；
+- 完整适配 DSH `0.3.0-rc.1`，自带可视化 UI 设置页，勾选索引键或增删自定义白名单保存即热生效。
 
 ```sh
-dsh plugin --profile <profile> add dsh-better-goal@0.4.8-alpha.1
-dsh plugin --profile <profile> add @oh-my-dsh/dsh-better-subagent@0.5.7-alpha.1
-dsh plugin --profile <profile> add dsh-better-compact@0.5.3-alpha.1
-dsh plugin --profile <profile> add dsh-better-ask-user@0.3.9-alpha.2 dsh-better-ptc@0.2.4-alpha.1
+dsh plugin --profile <profile> add github:omdsh-dev/dsh-lazy-session-list
 ```
 
-<details>
-<summary><strong>组合安装、只读限制与回退</strong></summary>
+## 开发与文档
 
-| 组合 | 结果 |
-|---|---|
-| 只有 Better DSH | 插入 goal / subagent / compact companion+engine / ask-user / ptc 行；工程预设内带 compact engine |
-| 只有独立 bundle | 各自插入同样的行；没有 Better DSH 的工程预设或 job 守卫 |
-| Better DSH + 独立 bundle 同时显式选中 | Loader 仍按行 id 只激活一行实例，但 DSH 0.2.2-rc.2 至 0.3.0-rc.1 会拒绝为同一 id 写入配置：行可读、配置只读 |
+- 架构设计、行模型与运行时冒烟：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+- 视觉规范与 UI 验收清单：[docs/UI-KIT.md](docs/UI-KIT.md)
+- 多仓发版与 submodule 协作流程：[docs/RELEASE.md](docs/RELEASE.md)
 
-恢复方法：**只保留一个显式入口**，然后重启 profile。不要为了“多一层保险”同时安装两套入口。
-
-- 移除独立 bundle **不会**移除 Better DSH 仍然装配的同一稳定行；反之亦然。按“有效 row 的来源”判断，而不是 bundle 名。
-- 彻底移除压缩增强：从组合中移除 Better DSH，或把预设/组合改回原生压缩。只禁用独立 compact bundle 不会恢复 Better DSH 预设内的 engine 行。
-</details>
-
-## 开发与发布
-
-- 开发文档：[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
-- UI kit：[docs/UI-KIT.md](docs/UI-KIT.md)
-- API / 迁移实现：[src/](src/)
-- 子包源码：`packages/*`（pnpm workspaces）；迁移前 `plugins/` 目录保留为归档
-- 构建与类型检查：`pnpm build` / `pnpm build:all`、`pnpm typecheck`；测试：根包 `pnpm test`，全部子包 `pnpm test:packages`；运行时冒烟：`pnpm run smoke`
-
-<details>
-<summary><strong>提示词归属、Specs 与发布顺序</strong></summary>
-
-**提示词归属**：工程纪律由 Better DSH 提供；委派规则、模型分档和子代理提示词由 better-subagent 在 `agent/created` 时注册；目标与提问提示词由对应插件拥有。Better DSH 不重复生成子插件已经拥有的 prompt section。
-
-**发布顺序**：先发布独立包，再发布 Better DSH（精确依赖必须已存在）：
-
-1. `dsh-better-ptc@0.2.6`
-2. `@oh-my-dsh/dsh-better-subagent@0.5.9`
-3. `dsh-better-dsh@0.12.4`
-
-本轮只更新 ptc（文档/测试对齐 `wait_agent`）与 subagent（移除 `wait_subagent`）；goal / compact / ask-user 保持上一轮版本。
-
-当前子包仍使用各自的独立发布流程（归档子仓里的原 workflow）；monorepo 统一的子包发布 workflow 尚未完成。根包使用 npm trusted publishing（OIDC）；创建对应 GitHub Release 会发布 tag 指向的版本。旧包 `@menghuan1918/dsh-apollo` 与 `@menghuan1918/dsh-better-subagent` 已标记 deprecate，仅作为历史入口保留。
-</details>
+```sh
+pnpm install --frozen-lockfile   # 安装工作区依赖
+pnpm typecheck                   # 根包与全部子包类型检查
+pnpm build:all                   # 构建根包与全部子包
+pnpm test:all                    # 全量单元测试
+```
 
 ## 许可
 
-[Apache License 2.0](LICENSE)。Better DSH 与五个附属插件包统一使用 Apache-2.0。
+[Apache License 2.0](LICENSE)。Better DSH 与全部生态子包统一使用 Apache-2.0 许可。
