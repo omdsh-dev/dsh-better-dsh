@@ -1,106 +1,112 @@
 /**
- * Generate crisp, UI-KIT-aligned Light & Dark SVGs for Better DSH and all 6
+ * Modern minimalist Light & Dark SVG generator for Better DSH and all 6
  * subpackage repositories.
  *
- * Design rules (aligned with docs/UI-KIT.md and /uiux-design):
- * - Flat surfaces, 1px solid borders, zero decorative gradients/glows/grids
- * - Consistent semantic + 6-color series palette across light and dark modes
- * - 1280px viewBox width so Chinese copy remains sharp and legible on GitHub & npm
- * - Reproducible from this single script (`node scripts/generate-readme-assets.mjs`)
+ * Visual language:
+ * - Gallery-clean monochrome canvas (white / obsidian zinc) + surgical accent
+ * - Crisp custom 24x24 Lucide-style vector icons (1.75px stroke, rounded caps)
+ * - Generous whitespace, bold typography, visual-first storytelling (no PPT text walls)
+ * - 1120px viewBox width so text scales cleanly on GitHub (~830px column) and npm
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
 
-const SANS = "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif"
-const MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
+const SANS = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif"
+const MONO = "'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
 
 const THEMES = {
   light: {
-    canvas: '#F8FAFC',
+    bg: '#FFFFFF',
+    bgSubtle: '#FAFAFB',
+    bgMuted: '#F4F4F6',
     surface: '#FFFFFF',
-    subtle: '#F1F5F9',
-    sunken: '#EBF0F5',
-    border: '#DCE3EC',
-    borderStrong: '#C5D0DE',
-    ink1: '#0F172A',
-    ink2: '#475569',
-    ink3: '#64748B',
-    codeBg: '#0F172A',
-    codeBorder: '#1E293B',
-    codeText: '#7DD3FC',
-    codeDim: '#94A3B8',
-    brand: '#246FA3',
-    brandSoft: '#EAF4FB',
-    brandBorder: '#B9DAF0',
-    goal: '#15805B',
+    border: '#E4E4E7',
+    borderSubtle: '#EFEFF1',
+    borderStrong: '#D4D4D8',
+    ink1: '#09090B',
+    ink2: '#52525B',
+    ink3: '#71717A',
+    ink4: '#A1A1AA',
+    shadow: 'rgba(9, 9, 11, 0.06)',
+    codeBg: '#18181B',
+    codeText: '#F4F4F5',
+    codeAccent: '#7DD3FC',
+    codeDim: '#71717A',
+    brand: '#0284C7',
+    brandSoft: '#F0F9FF',
+    brandRing: '#BAE6FD',
+    goal: '#059669',
     goalSoft: '#ECFDF5',
-    goalBorder: '#A7E8CE',
-    subagent: '#6D4AFF',
-    subagentSoft: '#F3F0FF',
-    subagentBorder: '#D2C6FF',
-    compact: '#B86207',
+    goalRing: '#A7F3D0',
+    subagent: '#7C3AED',
+    subagentSoft: '#F5F3FF',
+    subagentRing: '#DDD6FE',
+    compact: '#D97706',
     compactSoft: '#FFFBEB',
-    compactBorder: '#F5D594',
-    ask: '#246FA3',
-    askSoft: '#EAF4FB',
-    askBorder: '#B9DAF0',
-    ptc: '#0E7490',
+    compactRing: '#FDE68A',
+    ask: '#0284C7',
+    askSoft: '#F0F9FF',
+    askRing: '#BAE6FD',
+    ptc: '#0891B2',
     ptcSoft: '#ECFEFF',
-    ptcBorder: '#A5E3EE',
-    lazy: '#1E6F9F',
-    lazySoft: '#EDF6FC',
-    lazyBorder: '#B7D9EE',
-    danger: '#C81E1E',
-    dangerSoft: '#FEF2F2',
-    dangerBorder: '#F5BDBD',
-    success: '#15803D',
-    successSoft: '#F0FDF4',
-    successBorder: '#B4E6C5',
+    ptcRing: '#A5F3FC',
+    lazy: '#0284C7',
+    lazySoft: '#F0F9FF',
+    lazyRing: '#BAE6FD',
+    danger: '#E11D48',
+    dangerSoft: '#FFF1F2',
+    dangerRing: '#FECDD3',
+    success: '#059669',
+    successSoft: '#ECFDF5',
+    successRing: '#A7F3D0',
   },
   dark: {
-    canvas: '#0D1117',
-    surface: '#161B22',
-    subtle: '#1C2128',
-    sunken: '#12171E',
-    border: '#2D333B',
-    borderStrong: '#444C56',
-    ink1: '#F0F6FC',
-    ink2: '#9BA7B4',
-    ink3: '#7D8998',
-    codeBg: '#090D12',
-    codeBorder: '#30363D',
-    codeText: '#79C0FF',
-    codeDim: '#8B949E',
-    brand: '#58B4E8',
-    brandSoft: '#122636',
-    brandBorder: '#244A66',
+    bg: '#09090B',
+    bgSubtle: '#111114',
+    bgMuted: '#18181B',
+    surface: '#111114',
+    border: '#27272A',
+    borderSubtle: '#1F1F23',
+    borderStrong: '#52525B',
+    ink1: '#FAFAFA',
+    ink2: '#B4B4BE',
+    ink3: '#8E8E98',
+    ink4: '#63636E',
+    shadow: 'rgba(0, 0, 0, 0.45)',
+    codeBg: '#141418',
+    codeText: '#E4E4E7',
+    codeAccent: '#38BDF8',
+    codeDim: '#71717A',
+    brand: '#38BDF8',
+    brandSoft: '#0B1F2E',
+    brandRing: '#164E63',
     goal: '#34D399',
-    goalSoft: '#102A22',
-    goalBorder: '#1E5242',
+    goalSoft: '#09231B',
+    goalRing: '#14533F',
     subagent: '#A78BFA',
-    subagentSoft: '#201936',
-    subagentBorder: '#3E3169',
+    subagentSoft: '#1B142E',
+    subagentRing: '#3B2870',
     compact: '#FBBF24',
-    compactSoft: '#2A200E',
-    compactBorder: '#574118',
-    ask: '#58B4E8',
-    askSoft: '#122636',
-    askBorder: '#244A66',
+    compactSoft: '#251B0A',
+    compactRing: '#5C3F12',
+    ask: '#38BDF8',
+    askSoft: '#0B1F2E',
+    askRing: '#164E63',
     ptc: '#22D3EE',
-    ptcSoft: '#0E2830',
-    ptcBorder: '#1C4E5C',
-    lazy: '#58B4E8',
-    lazySoft: '#122636',
-    lazyBorder: '#244A66',
-    danger: '#F87171',
-    dangerSoft: '#2C1518',
-    dangerBorder: '#5C262B',
-    success: '#4ADE80',
-    successSoft: '#10291A',
-    successBorder: '#1F5234',
+    ptcSoft: '#08232A',
+    ptcRing: '#15515E',
+    lazy: '#38BDF8',
+    lazySoft: '#0B1F2E',
+    lazyRing: '#164E63',
+    danger: '#FB7185',
+    dangerSoft: '#281118',
+    dangerRing: '#5F1D2E',
+    success: '#34D399',
+    successSoft: '#09231B',
+    successRing: '#14533F',
   },
 }
 
@@ -110,736 +116,755 @@ const esc = (s) => String(s)
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;')
 
-function svgDoc(w, h, title, desc, t, body) {
+function doc(w, h, title, desc, t, body) {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="title desc">`,
     `  <title id="title">${esc(title)}</title>`,
     `  <desc id="desc">${esc(desc)}</desc>`,
     `  <defs>`,
-    `    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="${t.borderStrong}"/></marker>`,
-    `    <marker id="arrBrand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="${t.brand}"/></marker>`,
-    `    <marker id="arrGoal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="${t.goal}"/></marker>`,
-    `    <marker id="arrSub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="${t.subagent}"/></marker>`,
-    `    <marker id="arrPtc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="${t.ptc}"/></marker>`,
+    `    <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="122%">`,
+    `      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="${t.shadow}"/>`,
+    `    </filter>`,
+    `    <filter id="softShadow" x="-6%" y="-6%" width="112%" height="118%">`,
+    `      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="${t.shadow}"/>`,
+    `    </filter>`,
+    `    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="${t.borderStrong}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>`,
+    `    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="${t.brand}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>`,
+    `    <marker id="arrowGoal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="${t.goal}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>`,
+    `    <marker id="arrowSub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="${t.subagent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>`,
     `  </defs>`,
-    `  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="16" fill="${t.canvas}" stroke="${t.border}" stroke-width="1"/>`,
+    `  <rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="20" fill="${t.bg}" stroke="${t.border}" stroke-width="1"/>`,
     body,
     `</svg>`,
     '',
   ].join('\n')
 }
 
-function txt(x, y, text, { size = 14, weight = 400, fill, mono = false, anchor = 'start', spacing = 0 } = {}) {
-  const family = mono ? MONO : SANS
+function text(x, y, str, { size = 14, weight = 400, fill, mono = false, anchor = 'start', spacing = 0 } = {}) {
   const ls = spacing ? ` letter-spacing="${spacing}"` : ''
-  return `  <text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" dominant-baseline="central"${ls}>${esc(text)}</text>`
+  return `  <text x="${x}" y="${y}" font-family="${mono ? MONO : SANS}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" dominant-baseline="central"${ls}>${esc(str)}</text>`
 }
 
-function box(x, y, w, h, { rx = 12, fill, stroke, sw = 1 } = {}) {
+function rect(x, y, w, h, { rx = 12, fill, stroke, sw = 1, filter } = {}) {
   const s = stroke ? ` stroke="${stroke}" stroke-width="${sw}"` : ''
-  return `  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"${s}/>`
+  const f = filter ? ` filter="url(#${filter})"` : ''
+  return `  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"${s}${f}/>`
 }
 
-function pill(x, y, w, h, text, { fill, stroke, textFill, dot, size = 13, mono = false, weight = 500 } = {}) {
-  const parts = [box(x, y, w, h, { rx: h / 2, fill, stroke })]
+function pill(x, y, w, h, label, { fill, stroke, textFill, size = 12, weight = 500, mono = false, dot } = {}) {
+  const parts = [rect(x, y, w, h, { rx: h / 2, fill, stroke })]
   if (dot) {
-    parts.push(`  <circle cx="${x + 14}" cy="${y + h / 2}" r="4" fill="${dot}"/>`)
-    parts.push(txt(x + 26, y + h / 2, text, { size, weight, fill: textFill, mono }))
+    parts.push(`  <circle cx="${x + 13}" cy="${y + h / 2}" r="3.5" fill="${dot}"/>`)
+    parts.push(text(x + 24, y + h / 2, label, { size, weight, fill: textFill, mono }))
   } else {
-    parts.push(txt(x + w / 2, y + h / 2, text, { size, weight, fill: textFill, mono, anchor: 'middle' }))
+    parts.push(text(x + w / 2, y + h / 2, label, { size, weight, fill: textFill, mono, anchor: 'middle' }))
   }
   return parts.join('\n')
 }
 
-function cmdBar(x, y, w, command, t) {
-  const size = command.length > 60 ? 11.5 : command.length > 50 ? 12.2 : 13
+// Clean 24x24 Lucide-style vector icon library, rendered at (x, y) with given size & color
+const ICONS = {
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+  branch: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7"/><path d="M18 10.5c0 4-3.5 5-9.5 5"/>',
+  layers: '<path d="M12 3L3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 4.5 9-4.5"/>',
+  message: '<path d="M21 14a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4.5"/>',
+  pauseTimer: '<circle cx="12" cy="13" r="8"/><path d="M10 2h4"/><path d="M10 10.5v5"/><path d="M14 10.5v5"/>',
+  zap: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+  shield: '<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8 3.7-3.8"/>',
+  sliders: '<path d="M4 7h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><path d="M4 17h16"/><circle cx="15" cy="17" r="2" fill="currentColor"/>',
+  terminal: '<path d="M5 7l5 5-5 5"/><path d="M12 17h7"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-4 4-2.5-2.5L3 19"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/>',
+  sparkles: '<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  list: '<path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none"/>',
+}
+
+function icon(name, x, y, size, color) {
+  const scale = (size / 24).toFixed(3)
+  return `  <g transform="translate(${x},${y}) scale(${scale})" fill="none" stroke="${color}" color="${color}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</g>`
+}
+
+function iconBadge(name, x, y, boxSize, color, softBg, ringColor) {
+  const icSize = Math.round(boxSize * 0.52)
+  const off = Math.round((boxSize - icSize) / 2)
   return [
-    box(x, y, w, 40, { rx: 9, fill: t.codeBg, stroke: t.codeBorder }),
-    txt(x + 16, y + 20, '$', { size, weight: 600, fill: t.codeDim, mono: true }),
-    txt(x + 30, y + 20, command, { size, weight: 500, fill: t.codeText, mono: true }),
+    rect(x, y, boxSize, boxSize, { rx: Math.round(boxSize * 0.28), fill: softBg, stroke: ringColor }),
+    icon(name, x + off, y + off, icSize, color),
   ].join('\n')
 }
 
-function headerBlock(t, eyebrow, accent, title, subtitle) {
+function toggleSwitch(x, y, on, t, accent) {
+  const bg = on ? (accent ?? t.brand) : t.bgMuted
+  const border = on ? (accent ?? t.brand) : t.borderStrong
+  const cx = on ? x + 26 : x + 10
   return [
-    txt(48, 44, eyebrow, { size: 12, weight: 700, fill: accent, spacing: 1.1 }),
-    txt(48, 76, title, { size: 28, weight: 700, fill: t.ink1 }),
-    txt(48, 108, subtitle, { size: 15, weight: 400, fill: t.ink2 }),
+    rect(x, y, 36, 20, { rx: 10, fill: bg, stroke: border }),
+    `  <circle cx="${cx}" cy="${y + 10}" r="7" fill="#FFFFFF"/>`,
+  ].join('\n')
+}
+
+function cmdPill(x, y, maxW, command, t) {
+  const size = command.length > 52 ? 11.5 : 12.5
+  const autoW = Math.min(maxW, Math.max(248, Math.round(command.length * (size * 0.62) + 58)))
+  return [
+    rect(x, y, autoW, 40, { rx: 10, fill: t.codeBg, stroke: t.border }),
+    text(x + 16, y + 20, '$', { size, weight: 600, fill: t.codeDim, mono: true }),
+    text(x + 31, y + 20, command, { size, weight: 500, fill: t.codeText, mono: true }),
+  ].join('\n')
+}
+
+function sectionHeader(t, eyebrow, title, subtitle) {
+  return [
+    text(56, 44, eyebrow, { size: 11.5, weight: 600, fill: t.ink3, mono: true, spacing: 1.4 }),
+    text(56, 76, title, { size: 26, weight: 700, fill: t.ink1, spacing: -0.4 }),
+    subtitle ? text(56, 108, subtitle, { size: 14.5, fill: t.ink2 }) : '',
   ].join('\n')
 }
 
 // ── 1. Root: dsh-better-dsh ─────────────────────────────────────────────────
 
 function rootHero(t) {
-  const rows = [
-    { name: 'Goal', zh: '长期目标自动推进', desc: '跨轮续跑 · 随时暂停 · 防空转', color: t.goal, soft: t.goalSoft },
-    { name: 'Subagent', zh: 'CLI 子代理与分档', desc: 'Codex / Claude 可续接 · fast / quality', color: t.subagent, soft: t.subagentSoft },
-    { name: 'Compact', zh: '可视化上下文压缩', desc: '4 种模式 · 拖拽预算 · 图片检查点', color: t.compact, soft: t.compactSoft },
-    { name: 'Ask User', zh: '交互式提问卡片', desc: '输入自动续期 · 移动端 · 审批不越权', color: t.ask, soft: t.askSoft },
-    { name: 'PTC', zh: '脚本超时豁免', desc: '等待人类/子代理时冻结 run_code 计时', color: t.ptc, soft: t.ptcSoft },
+  const modules = [
+    { ic: 'target', name: 'Goal', desc: '长期目标自动推进', tag: '跨轮续跑', color: t.goal, soft: t.goalSoft, ring: t.goalRing },
+    { ic: 'branch', name: 'Subagent', desc: 'Codex / Claude CLI 分档路由', tag: '多模型', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
+    { ic: 'layers', name: 'Compact', desc: '4 种模式与可视化预算', tag: '不丢主线', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
+    { ic: 'message', name: 'Ask User', desc: 'Markdown 卡片与输入续期', tag: '守住审批', color: t.ask, soft: t.askSoft, ring: t.askRing },
+    { ic: 'pauseTimer', name: 'PTC', desc: '阻塞等待自动冻结计时', tag: '零超时', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
   ]
-  const rowSvg = rows.map((r, i) => {
-    const y = 132 + i * 64
+
+  const listSvg = modules.map((m, i) => {
+    const y = 84 + i * 58
+    const sep = i > 0 ? `  <line x1="612" y1="${y}" x2="1040" y2="${y}" stroke="${t.borderSubtle}" stroke-width="1"/>` : ''
     return [
-      box(656, y, 544, 52, { rx: 10, fill: t.subtle, stroke: t.border }),
-      `  <circle cx="678" cy="${y + 26}" r="5" fill="${r.color}"/>`,
-      txt(694, y + 26, r.name, { size: 15, weight: 600, fill: t.ink1 }),
-      txt(786, y + 26, r.zh, { size: 14, weight: 600, fill: r.color }),
-      txt(1184, y + 26, r.desc, { size: 12.5, weight: 400, fill: t.ink2, anchor: 'end' }),
+      sep,
+      iconBadge(m.ic, 612, y + 12, 34, m.color, m.soft, m.ring),
+      text(660, y + 22, m.name, { size: 14.5, weight: 600, fill: t.ink1 }),
+      text(660, y + 41, m.desc, { size: 12.5, fill: t.ink2 }),
+      pill(962, y + 17, 78, 24, m.tag, { fill: t.bgMuted, stroke: t.borderSubtle, textFill: t.ink2, size: 11.5 }),
     ].join('\n')
   }).join('\n')
 
-  return svgDoc(1280, 520, 'Better DSH — DeepSeek Harness 增强插件全家桶', '一次安装，为 DeepSeek Harness 装配五个协同工作的独立增强插件与工程预设。', t, [
-    // Left column
-    pill(48, 48, 268, 30, 'omdsh-dev · DeepSeek Harness', { fill: t.brandSoft, stroke: t.brandBorder, textFill: t.brand, dot: t.brand, size: 12.5, weight: 600 }),
-    txt(48, 126, 'Better DSH', { size: 52, weight: 700, fill: t.ink1, spacing: -0.8 }),
-    txt(48, 174, 'dsh-better-dsh', { size: 20, weight: 500, fill: t.brand, mono: true }),
-    txt(48, 228, '装一次，让 DSH 扛得住长任务工程开发', { size: 22, weight: 600, fill: t.ink1 }),
-    txt(48, 262, '五个独立插件 + 两套工程预设 + 统一集成设置台，开箱即用。', { size: 15, weight: 400, fill: t.ink2 }),
-    // 3 highlight pills
-    box(48, 304, 168, 72, { rx: 10, fill: t.surface, stroke: t.border }),
-    txt(64, 330, '长任务不断档', { size: 15, weight: 600, fill: t.ink1 }),
-    txt(64, 354, '自动续跑 · 随时刹车', { size: 12.5, fill: t.ink2 }),
-    box(230, 304, 168, 72, { rx: 10, fill: t.surface, stroke: t.border }),
-    txt(246, 330, '多模型齐发力', { size: 15, weight: 600, fill: t.ink1 }),
-    txt(246, 354, 'Codex / Claude CLI', { size: 12.5, fill: t.ink2 }),
-    box(412, 304, 168, 72, { rx: 10, fill: t.surface, stroke: t.border }),
-    txt(428, 330, '长会话不失忆', { size: 15, weight: 600, fill: t.ink1 }),
-    txt(428, 354, '按目标压缩 · 可视化', { size: 12.5, fill: t.ink2 }),
-    // Install bar
-    cmdBar(48, 404, 532, 'dsh plugin --profile <profile> add dsh-better-dsh', t),
-    txt(48, 474, 'DSH 0.3.0-rc.1 · Apache-2.0 · 每个插件均支持单独安装', { size: 13, fill: t.ink3 }),
-    // Right workbench card
-    box(632, 48, 596, 424, { rx: 14, fill: t.surface, stroke: t.border }),
-    txt(656, 82, '一次安装获得的 5 项核心能力', { size: 16, weight: 600, fill: t.ink1 }),
-    pill(1078, 68, 122, 26, '统一集成设置', { fill: t.brandSoft, stroke: t.brandBorder, textFill: t.brand, size: 12, weight: 600 }),
-    `  <line x1="656" y1="112" x2="1200" y2="112" stroke="${t.border}" stroke-width="1"/>`,
-    rowSvg,
-  ].join('\n'))
-}
+  return doc(1120, 440, 'Better DSH — DeepSeek Harness 增强插件套件', '装一次，让 DeepSeek Harness 扛得住长任务工程开发。', t, [
+    // Left Hero Lockup
+    pill(56, 52, 188, 28, 'DEEPSEEK HARNESS SUITE', { fill: t.brandSoft, stroke: t.brandRing, textFill: t.brand, size: 11, weight: 600, mono: true, dot: t.brand }),
+    text(56, 126, 'Better DSH', { size: 48, weight: 700, fill: t.ink1, spacing: -1.2 }),
+    text(56, 180, '让 DSH 真正扛得住长任务工程开发', { size: 20, weight: 600, fill: t.ink1 }),
+    text(56, 214, '五个独立增强插件 · 两套工程预设 · 统一集成设置台', { size: 14.5, fill: t.ink2 }),
+    cmdPill(56, 266, 476, 'dsh plugin add dsh-better-dsh', t),
+    text(56, 342, 'DSH 0.3.0-rc.1  ·  Apache-2.0  ·  支持整套装配或独立安装', { size: 12.5, fill: t.ink3 }),
 
-function rootWorkflow(t) {
-  const steps = [
-    { num: '01', tag: 'Goal', title: '下达长期目标', desc1: '/goal 自动跨轮推进', desc2: '等后台任务、防空转', color: t.goal, soft: t.goalSoft, border: t.goalBorder },
-    { num: '02', tag: 'Subagent', title: '分档委派专才', desc1: 'fast 速查 / quality 攻坚', desc2: '派发 Codex / Claude CLI', color: t.subagent, soft: t.subagentSoft, border: t.subagentBorder },
-    { num: '03', tag: 'PTC', title: '阻塞等待不超时', desc1: '等子代理或等人类回复', desc2: '冻结 run_code 计时', color: t.ptc, soft: t.ptcSoft, border: t.ptcBorder },
-    { num: '04', tag: 'Ask User', title: '关键节点问你拍板', desc1: 'Markdown 卡片 + 续期', desc2: '计划审批永不自动通过', color: t.ask, soft: t.askSoft, border: t.askBorder },
-    { num: '05', tag: 'Compact', title: '上下文轻装续跑', desc1: '按目标压缩 + 图片快照', desc2: '数十轮后依旧不丢主线', color: t.compact, soft: t.compactSoft, border: t.compactBorder },
-  ]
-  const cards = steps.map((s, i) => {
-    const x = 48 + i * 242
-    const arrow = i < 4
-      ? `  <line x1="${x + 216}" y1="296" x2="${x + 236}" y2="296" stroke="${t.borderStrong}" stroke-width="1.5" marker-end="url(#arr)"/>`
-      : ''
-    return [
-      box(x, 166, 214, 260, { rx: 12, fill: t.surface, stroke: t.border }),
-      pill(x + 16, 184, 88, 24, `${s.num} · ${s.tag}`, { fill: s.soft, stroke: s.border, textFill: s.color, size: 11.5, weight: 600 }),
-      txt(x + 16, 236, s.title, { size: 17, weight: 600, fill: t.ink1 }),
-      `  <line x1="${x + 16}" y1="262" x2="${x + 198}" y2="262" stroke="${t.border}" stroke-width="1"/>`,
-      `  <circle cx="${x + 22}" cy="294" r="3" fill="${s.color}"/>`,
-      txt(x + 34, 294, s.desc1, { size: 13, fill: t.ink2 }),
-      `  <circle cx="${x + 22}" cy="326" r="3" fill="${s.color}"/>`,
-      txt(x + 34, 326, s.desc2, { size: 13, fill: t.ink2 }),
-      box(x + 16, 368, 182, 38, { rx: 8, fill: t.subtle, stroke: t.border }),
-      txt(x + 107, 387, i === 0 ? '人可随时 pause / edit' : i === 1 ? 'CLI 子代理支持续接' : i === 2 ? '普通工具照常限流' : i === 3 ? '移动端与键盘友好' : '支持 4 种压缩模式', { size: 12, weight: 500, fill: t.ink2, anchor: 'middle' }),
-      arrow,
-    ].join('\n')
-  }).join('\n')
-
-  return svgDoc(1280, 520, 'Better DSH 全链路协同工作流', '展示一次复杂工程任务中，Goal、Subagent、PTC、Ask User 与 Compact 五个插件如何无缝接力。', t, [
-    headerBlock(t, 'END-TO-END WORKFLOW', t.brand, '一次复杂工程任务，五个插件如何接力配合', '以「迁移核心模块并跑通全量测试」为例，从下达目标到长程交付全链路无缝衔接'),
-    cards,
-    box(48, 452, 1184, 44, { rx: 10, fill: t.surface, stroke: t.border }),
-    `  <circle cx="72" cy="474" r="4.5" fill="${t.brand}"/>`,
-    txt(88, 474, '底座兜底：内置工程预设（eng-ptc / eng）+ 限时后台任务退出守卫，防止后台测试/构建尚未完成就被提前结束回合。', { size: 13.5, weight: 500, fill: t.ink2 }),
+    // Right sleek floating module stack
+    rect(588, 44, 476, 352, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
+    text(612, 66, '开箱即得的 5 项核心增强', { size: 12, weight: 600, fill: t.ink3 }),
+    listSvg,
   ].join('\n'))
 }
 
 function rootCapabilities(t) {
-  const items = [
-    { name: 'dsh-better-goal', before: '每轮都要手动催进度，关掉页面任务就停', after: '持久化长期目标自动推进，你随时可暂停、改目标、限轮数', color: t.goal, soft: t.goalSoft, border: t.goalBorder },
-    { name: 'dsh-better-subagent', before: '所有子任务挤在同一个模型，重活吃力、轻活太慢', after: 'fast / quality 分档路由，直接挂载可续接 Codex / Claude CLI', color: t.subagent, soft: t.subagentSoft, border: t.subagentBorder },
-    { name: 'dsh-better-compact', before: '自动压缩像黑盒，一压完就忘掉原目标和约束', after: '4 种模式 + 可视化预算条 + 摘要图片检查点，状态全透明', color: t.compact, soft: t.compactSoft, border: t.compactBorder },
-    { name: 'dsh-better-ask-user', before: '提问选项难读、打字打一半超时，审批存在误操作风险', after: 'Markdown 卡片 + 输入自动续期 + Plan 审批永远人工拍板', color: t.ask, soft: t.askSoft, border: t.askBorder },
-    { name: 'dsh-better-ptc', before: 'PTC 脚本里等子代理或等人工回复，直接耗光超时中断', after: '阻塞等待自动暂停 run_code 计时，普通工具仍守原预算', color: t.ptc, soft: t.ptcSoft, border: t.ptcBorder },
+  const rows = [
+    { ic: 'target', name: 'Goal', before: '每轮手动催进度，关页面就断', after: '持久化自动推进，随时暂停改向', color: t.goal, soft: t.goalSoft, ring: t.goalRing },
+    { ic: 'branch', name: 'Subagent', before: '所有子任务挤在同一个模型', after: 'fast / quality 分档 + Codex / Claude CLI', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
+    { ic: 'layers', name: 'Compact', before: '压缩像黑盒，一压就忘掉原目标', after: '4 种策略 + 拖拽预算条 + 图片检查点', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
+    { ic: 'message', name: 'Ask User', before: '写一半超时，选项复杂难读', after: 'Markdown 卡片 + 输入续期 + 审批保底', color: t.ask, soft: t.askSoft, ring: t.askRing },
+    { ic: 'pauseTimer', name: 'PTC', before: '脚本等子代理或等人直接耗超时', after: '阻塞等待冻结计时，普通调用照常限流', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
   ]
-  const rows = items.map((it, i) => {
-    const y = 184 + i * 74
+
+  const rowsSvg = rows.map((r, i) => {
+    const y = 166 + i * 56
+    const sep = i > 0 ? `  <line x1="56" y1="${y}" x2="1064" y2="${y}" stroke="${t.borderSubtle}" stroke-width="1"/>` : ''
     return [
-      box(48, y, 1184, 62, { rx: 10, fill: t.surface, stroke: t.border }),
-      pill(64, y + 17, 192, 28, it.name, { fill: it.soft, stroke: it.border, textFill: it.color, mono: true, size: 12, weight: 600 }),
-      txt(278, y + 31, it.before, { size: 13.5, fill: t.ink3 }),
-      `  <line x1="654" y1="${y + 31}" x2="684" y2="${y + 31}" stroke="${it.color}" stroke-width="1.5" marker-end="url(#arrBrand)"/>`,
-      txt(704, y + 31, it.after, { size: 13.5, weight: 500, fill: t.ink1 }),
+      sep,
+      iconBadge(r.ic, 64, y + 12, 32, r.color, r.soft, r.ring),
+      text(108, y + 28, r.name, { size: 14.5, weight: 600, fill: t.ink1 }),
+      icon('x', 228, y + 21, 14, t.ink4),
+      text(250, y + 28, r.before, { size: 13.5, fill: t.ink3 }),
+      `  <line x1="504" y1="${y + 28}" x2="540" y2="${y + 28}" stroke="${t.borderStrong}" stroke-width="1.5" marker-end="url(#arrowMuted)"/>`,
+      icon('check', 572, y + 20, 15, r.color),
+      text(596, y + 28, r.after, { size: 14, weight: 500, fill: t.ink1 }),
     ].join('\n')
   }).join('\n')
 
-  return svgDoc(1280, 586, 'Better DSH 痛点与解决方案对比', '对比安装 Better DSH 前后在长任务、子代理、压缩、提问和 PTC 上的体验变化。', t, [
-    headerBlock(t, 'BEFORE → AFTER', t.brand, '装之前 vs 装之后：直击日常工程开发痛点', '每个能力都由独立插件承接，你可以整套安装，也可以只挑最需要的那一个'),
-    box(48, 140, 1184, 34, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(160, 157, '插件模块', { size: 12.5, weight: 600, fill: t.ink3, anchor: 'middle' }),
-    txt(278, 157, '没有插件时的痛点', { size: 12.5, weight: 600, fill: t.danger }),
-    txt(704, 157, '安装 Better DSH 后的体验', { size: 12.5, weight: 600, fill: t.success }),
-    rows,
+  return doc(1120, 476, 'Better DSH 痛点与体验对比', '对比安装 Better DSH 前后的五项高频工程体验差异。', t, [
+    sectionHeader(t, 'BEFORE  →  AFTER', '直击日常工程开发痛点', '每项能力均由独立插件承接，可整套安装，也可按需单装'),
+    // Subtle split column highlight behind After column
+    rect(554, 134, 510, 312, { rx: 14, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    text(250, 150, '默认痛点', { size: 12, weight: 600, fill: t.ink3 }),
+    text(596, 150, '安装 Better DSH 后', { size: 12, weight: 600, fill: t.brand }),
+    rowsSvg,
+  ].join('\n'))
+}
+
+function rootWorkflow(t) {
+  const nodes = [
+    { num: '01', ic: 'target', title: '下达目标', sub: '/goal 跨轮推进', color: t.goal, soft: t.goalSoft, ring: t.goalRing },
+    { num: '02', ic: 'branch', title: '分档委派', sub: 'CLI 子代理协同', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
+    { num: '03', ic: 'pauseTimer', title: '等待免超时', sub: '冻结 run_code 计时', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
+    { num: '04', ic: 'message', title: '关键拍板', sub: '卡片续期 · 守审批', color: t.ask, soft: t.askSoft, ring: t.askRing },
+    { num: '05', ic: 'layers', title: '轻装续跑', sub: '按目标精准压缩', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
+  ]
+
+  const xs = [132, 346, 560, 774, 988]
+  const arrows = [0, 1, 2, 3].map((i) =>
+    `  <line x1="${xs[i] + 90}" y1="239" x2="${xs[i + 1] - 92}" y2="239" stroke="${t.borderStrong}" stroke-width="1.6" marker-end="url(#arrowMuted)"/>`
+  ).join('\n')
+
+  const nodeSvg = nodes.map((n, i) => {
+    const cx = xs[i]
+    return [
+      rect(cx - 86, 150, 172, 178, { rx: 16, fill: t.surface, stroke: t.border, filter: 'softShadow' }),
+      text(cx, 172, n.num, { size: 11.5, weight: 600, fill: t.ink3, mono: true, anchor: 'middle' }),
+      iconBadge(n.ic, cx - 22, 192, 44, n.color, n.soft, n.ring),
+      text(cx, 264, n.title, { size: 15.5, weight: 600, fill: t.ink1, anchor: 'middle' }),
+      text(cx, 290, n.sub, { size: 12.5, fill: t.ink2, anchor: 'middle' }),
+    ].join('\n')
+  }).join('\n')
+
+  return doc(1120, 412, 'Better DSH 五插件全链路接力工作流', '五个插件在一次复杂长程工程任务中的顺畅接力。', t, [
+    sectionHeader(t, 'WORKFLOW', '一次长任务，五个插件无缝接力', '从下达目标到最终交付，全程无需人工盯梢'),
+    nodeSvg,
+    arrows,
+    rect(56, 350, 1008, 38, { rx: 10, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    icon('shield', 72, 361, 16, t.brand),
+    text(98, 369, '内置工程预设（eng-ptc / eng）与限时后台任务退出守卫，防止测试或构建尚未跑完就被提前收尾', { size: 13, fill: t.ink2 }),
   ].join('\n'))
 }
 
 function rootSettings(t) {
   const nav = [
-    { label: 'Core · 核心与守卫', active: false, color: t.ink3 },
-    { label: 'Subagents · 子代理与分档', active: true, color: t.subagent },
-    { label: 'Compaction · 上下文压缩', active: false, color: t.compact },
-    { label: 'Goals · 长期目标', active: false, color: t.goal },
-    { label: 'Questions · 提问与超时', active: false, color: t.ask },
+    { ic: 'sliders', label: 'Core', active: false },
+    { ic: 'branch', label: 'Subagents', active: true },
+    { ic: 'layers', label: 'Compaction', active: false },
+    { ic: 'target', label: 'Goals', active: false },
+    { ic: 'message', label: 'Questions', active: false },
   ]
   const navSvg = nav.map((n, i) => {
-    const y = 208 + i * 44
+    const y = 194 + i * 38
     return [
-      n.active ? box(70, y, 224, 36, { rx: 8, fill: t.brandSoft, stroke: t.brandBorder }) : '',
-      `  <circle cx="88" cy="${y + 18}" r="4" fill="${n.color}"/>`,
-      txt(102, y + 18, n.label, { size: 13.5, weight: n.active ? 600 : 400, fill: n.active ? t.ink1 : t.ink2 }),
+      n.active ? rect(72, y, 174, 32, { rx: 8, fill: t.bgMuted }) : '',
+      icon(n.ic, 86, y + 8, 15, n.active ? t.ink1 : t.ink3),
+      text(110, y + 16, n.label, { size: 13.5, weight: n.active ? 600 : 400, fill: n.active ? t.ink1 : t.ink2 }),
     ].join('\n')
   }).join('\n')
 
-  const formRows = [
-    { title: '运行中子代理退出守卫', desc: '存在活跃子代理时拦截主会话提前结束回合', badge: '保存即生效', badgeColor: t.success, badgeSoft: t.successSoft, badgeBorder: t.successBorder, val: '已开启' },
-    { title: '模型分档路由（fast / quality）', desc: '按任务复杂度自动选择轻量速查或高质量攻坚模型', badge: '保存即生效', badgeColor: t.success, badgeSoft: t.successSoft, badgeBorder: t.successBorder, val: '已配置 2 档' },
-    { title: 'Codex / Claude CLI 后端', desc: '独立开关、权限档与可用模型白名单，支持对话续接', badge: '保存即生效', badgeColor: t.success, badgeSoft: t.successSoft, badgeBorder: t.successBorder, val: 'Codex · Claude' },
+  const rows = [
+    { title: '运行中子代理退出守卫', desc: '存在活跃子代理时阻止提前结束回合', on: true, tag: '即时生效' },
+    { title: 'Codex CLI 后端', desc: '按需开启可续接的外部代码子代理', on: true, tag: '即时生效' },
+    { title: '模型分档路由（fast / quality）', desc: '按任务复杂度自动分流模型', on: true, tag: '即时生效' },
   ]
-  const formSvg = formRows.map((r, i) => {
-    const y = 210 + i * 68
+  const rowsSvg = rows.map((r, i) => {
+    const y = 196 + i * 62
     return [
-      i > 0 ? `  <line x1="340" y1="${y}" x2="1196" y2="${y}" stroke="${t.border}" stroke-width="1"/>` : '',
-      txt(340, y + 22, r.title, { size: 14.5, weight: 600, fill: t.ink1 }),
-      pill(572, y + 11, 86, 22, r.badge, { fill: r.badgeSoft, stroke: r.badgeBorder, textFill: r.badgeColor, size: 11.5, weight: 600 }),
-      txt(340, y + 46, r.desc, { size: 12.5, fill: t.ink2 }),
-      pill(1078, y + 19, 118, 28, r.val, { fill: t.subtle, stroke: t.border, textFill: t.ink1, size: 12.5, weight: 500 }),
+      i > 0 ? `  <line x1="294" y1="${y}" x2="1032" y2="${y}" stroke="${t.borderSubtle}" stroke-width="1"/>` : '',
+      text(294, y + 20, r.title, { size: 14, weight: 600, fill: t.ink1 }),
+      pill(516, y + 10, 68, 20, r.tag, { fill: t.successSoft, stroke: t.successRing, textFill: t.success, size: 11, weight: 600 }),
+      text(294, y + 42, r.desc, { size: 12.5, fill: t.ink2 }),
+      toggleSwitch(994, y + 20, r.on, t, t.brand),
     ].join('\n')
   }).join('\n')
 
-  return svgDoc(1280, 520, 'Better DSH 统一集成设置台', '在一个面板内集中管理全部五个插件的配置，复用各子插件原生设置组件，写回同一份 profile。', t, [
-    headerBlock(t, 'UNIFIED SETTINGS HUB', t.brand, '一个集成设置台，统一管理全部能力', '切换标签自动保留草稿，所有设置直接写回当前 profile，不产生第二份配置文件'),
-    // Main dialog mockup
-    box(48, 140, 1184, 344, { rx: 14, fill: t.surface, stroke: t.border }),
-    // Window topbar
-    txt(72, 168, 'Better DSH · 集成设置', { size: 14.5, weight: 600, fill: t.ink1 }),
-    pill(1018, 155, 192, 26, '多数开关热更新 · 少数需重载', { fill: t.subtle, stroke: t.border, textFill: t.ink2, size: 11.5, weight: 500 }),
-    `  <line x1="48" y1="194" x2="1232" y2="194" stroke="${t.border}" stroke-width="1"/>`,
-    // Left rail
-    `  <line x1="312" y1="194" x2="312" y2="484" stroke="${t.border}" stroke-width="1"/>`,
+  return doc(1120, 456, 'Better DSH 统一集成设置台', '在一个面板内集中配置五个插件，复用原生设置组件，写回同一份 profile。', t, [
+    sectionHeader(t, 'INTEGRATED SETTINGS', '一个面板，统管全部五个模块', '切页自动保留草稿，直接写回当前 profile，不产生第二份配置'),
+    rect(56, 138, 1008, 286, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
+    // Header bar
+    text(80, 164, 'Better DSH  ·  集成设置', { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(1032, 164, '复用子插件原生配置 · 单一事实源', { size: 12, fill: t.ink3, anchor: 'end' }),
+    `  <line x1="56" y1="184" x2="1064" y2="184" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    `  <line x1="262" y1="184" x2="262" y2="424" stroke="${t.borderSubtle}" stroke-width="1"/>`,
     navSvg,
-    // Right form
-    formSvg,
-    // Sticky save footer mockup
-    `  <line x1="312" y1="426" x2="1232" y2="426" stroke="${t.border}" stroke-width="1"/>`,
-    `  <circle cx="344" cy="455" r="4" fill="${t.brand}"/>`,
-    txt(358, 455, '有 1 项未保存的更改（切换标签不会丢失草稿）', { size: 12.5, fill: t.ink2 }),
-    box(1022, 439, 86, 32, { rx: 8, fill: t.surface, stroke: t.borderStrong }),
-    txt(1065, 455, '放弃更改', { size: 12.5, weight: 500, fill: t.ink2, anchor: 'middle' }),
-    box(1120, 439, 86, 32, { rx: 8, fill: t.brand }),
-    txt(1163, 455, '保存设置', { size: 12.5, weight: 600, fill: '#FFFFFF', anchor: 'middle' }),
+    rowsSvg,
+    // Minimal sticky footer
+    `  <line x1="262" y1="378" x2="1064" y2="378" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    `  <circle cx="298" cy="401" r="3.5" fill="${t.brand}"/>`,
+    text(310, 401, '1 项未保存更改', { size: 12.5, fill: t.ink2 }),
+    rect(888, 387, 68, 28, { rx: 7, fill: t.surface, stroke: t.borderStrong }),
+    text(922, 401, '放弃', { size: 12.5, weight: 500, fill: t.ink2, anchor: 'middle' }),
+    rect(964, 387, 72, 28, { rx: 7, fill: t.ink1 }),
+    text(1000, 401, '保存', { size: 12.5, weight: 600, fill: t.bg, anchor: 'middle' }),
   ].join('\n'))
 }
 
-// ── 2. Subpackage Hero Factory ──────────────────────────────────────────────
+// ── 2. Subpackage Hero Template ─────────────────────────────────────────────
 
-function subHero(t, { pkg, title, tagline, accent, soft, border, cmd, rightCard }) {
-  return svgDoc(1280, 420, `${pkg} — ${title}`, tagline, t, [
-    pill(48, 44, 240, 28, 'Better DSH 生态插件', { fill: soft, stroke: border, textFill: accent, dot: accent, size: 12.5, weight: 600 }),
-    txt(48, 114, pkg, { size: 34, weight: 700, fill: t.ink1, mono: true }),
-    txt(48, 174, title, { size: 24, weight: 700, fill: accent }),
-    txt(48, 214, tagline, { size: 15, fill: t.ink2 }),
-    cmdBar(48, 266, 560, cmd, t),
-    txt(48, 344, '支持独立安装 · 也可随 dsh-better-dsh 整套装配 · DSH 0.3.0-rc.1', { size: 13, fill: t.ink3 }),
-    rightCard,
+function subHero(t, { pkg, ic, title, sub, accent, soft, ring, cmd, rightVisual }) {
+  return doc(1120, 380, `${pkg} — ${title}`, sub, t, [
+    iconBadge(ic, 56, 48, 38, accent, soft, ring),
+    text(108, 67, pkg, { size: 15, weight: 600, fill: t.ink2, mono: true }),
+    text(56, 134, title, { size: 32, weight: 700, fill: t.ink1, spacing: -0.6 }),
+    text(56, 178, sub, { size: 15, fill: t.ink2 }),
+    cmdPill(56, 228, 496, cmd, t),
+    text(56, 304, 'DSH 0.3.0-rc.1  ·  支持独立安装或随 Better DSH 装配', { size: 12.5, fill: t.ink3 }),
+    rightVisual,
   ].join('\n'))
 }
 
 // ── 2a. dsh-better-goal ─────────────────────────────────────────────────────
 
 function goalHero(t) {
-  const rightCard = [
-    box(648, 44, 584, 332, { rx: 14, fill: t.surface, stroke: t.border }),
-    txt(674, 78, 'GoalBar 会话目标栏预览', { size: 14, weight: 600, fill: t.ink3 }),
-    // Active GoalBar mockup
-    box(674, 106, 532, 128, { rx: 12, fill: t.subtle, stroke: t.goalBorder }),
-    pill(692, 124, 96, 24, '推进中', { fill: t.goalSoft, stroke: t.goalBorder, textFill: t.goal, dot: t.goal, size: 12, weight: 600 }),
-    pill(798, 124, 116, 24, '第 4 轮 · agent', { fill: t.surface, stroke: t.border, textFill: t.ink2, size: 12, weight: 500 }),
-    pill(1042, 124, 68, 24, '暂停', { fill: t.surface, stroke: t.borderStrong, textFill: t.ink1, size: 12, weight: 500 }),
-    pill(1120, 124, 68, 24, '编辑', { fill: t.surface, stroke: t.borderStrong, textFill: t.ink1, size: 12, weight: 500 }),
-    txt(692, 174, '把 packages/foo 迁移到新 API，验收标准是 pnpm test 全绿', { size: 14.5, weight: 600, fill: t.ink1 }),
-    txt(692, 206, '空闲边界自动排下一轮 · 重开或 fork 后显式恢复，绝不偷跑', { size: 12.5, fill: t.ink2 }),
-    // Bottom 3 facts
-    box(674, 256, 168, 96, { rx: 10, fill: t.subtle, stroke: t.border }),
-    txt(690, 286, '单工具入口', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(690, 314, '仅 1 个 goal 工具', { size: 12.5, fill: t.ink2 }),
-    txt(690, 334, '5 个清晰动作', { size: 12.5, fill: t.ink2 }),
-    box(856, 256, 168, 96, { rx: 10, fill: t.subtle, stroke: t.border }),
-    txt(872, 286, '不盲目空转', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(872, 314, '等子代理与后台任务', { size: 12.5, fill: t.ink2 }),
-    txt(872, 334, '过短轮次自动提醒', { size: 12.5, fill: t.ink2 }),
-    box(1038, 256, 168, 96, { rx: 10, fill: t.subtle, stroke: t.border }),
-    txt(1054, 286, '3 种轮数策略', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(1054, 314, 'agent / fixed /', { size: 12.5, fill: t.ink2 }),
-    txt(1054, 334, 'unlimited 热更新', { size: 12.5, fill: t.ink2 }),
+  const rightVisual = [
+    rect(588, 44, 476, 292, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
+    // Minimal GoalBar UI mockup
+    pill(614, 70, 86, 24, '推进中', { fill: t.goalSoft, stroke: t.goalRing, textFill: t.goal, dot: t.goal, size: 11.5, weight: 600 }),
+    text(712, 82, '第 4 轮  ·  agent 模式', { size: 12.5, fill: t.ink3, mono: true }),
+    rect(928, 68, 52, 26, { rx: 7, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(954, 81, '暂停', { size: 12, weight: 500, fill: t.ink2, anchor: 'middle' }),
+    rect(988, 68, 52, 26, { rx: 7, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(1014, 81, '编辑', { size: 12, weight: 500, fill: t.ink2, anchor: 'middle' }),
+    text(614, 132, '迁移 packages/foo 到新 API', { size: 17, weight: 600, fill: t.ink1 }),
+    text(614, 158, '验收标准：pnpm test 全绿，无类型报错', { size: 13.5, fill: t.ink2 }),
+    // Clean progress track
+    rect(614, 192, 426, 6, { rx: 3, fill: t.bgMuted }),
+    rect(614, 192, 276, 6, { rx: 3, fill: t.goal }),
+    `  <line x1="614" y1="226" x2="1040" y2="226" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    // 3 minimal stat columns evenly spread across 614..1040
+    text(614, 256, '1 个工具', { size: 15, weight: 600, fill: t.ink1 }),
+    text(614, 280, '5 个清晰动作', { size: 12, fill: t.ink3 }),
+    text(766, 256, '防空转', { size: 15, weight: 600, fill: t.ink1 }),
+    text(766, 280, '先等子代理与 job', { size: 12, fill: t.ink3 }),
+    text(928, 256, '可恢复', { size: 15, weight: 600, fill: t.ink1 }),
+    text(928, 280, '重启需显式 resume', { size: 12, fill: t.ink3 }),
   ].join('\n')
 
   return subHero(t, {
     pkg: 'dsh-better-goal',
-    title: '模型自主推进，你握着方向盘和刹车',
-    tagline: '给 DSH 会话装上持久化长期目标：自动跨轮续跑、随时暂停改向、重开可恢复。',
-    accent: t.goal, soft: t.goalSoft, border: t.goalBorder,
-    cmd: 'dsh plugin --profile <profile> add dsh-better-goal',
-    rightCard,
+    ic: 'target',
+    title: '自主推进，随时刹车',
+    sub: '持久化长期目标：自动跨轮续跑、不空转、重开不偷跑。',
+    accent: t.goal, soft: t.goalSoft, ring: t.goalRing,
+    cmd: 'dsh plugin add dsh-better-goal',
+    rightVisual,
   })
 }
 
 function goalLifecycle(t) {
-  return svgDoc(1280, 520, 'dsh-better-goal 跨轮自动推进闭环', '展示目标从创建、执行、等待边界守卫到自动续跑或人类暂停/完成的完整闭环。', t, [
-    headerBlock(t, 'GOAL CONTINUATION LOOP', t.goal, '一次目标如何跨轮推进：自动续跑，但不盲目空转', '目标持久化在会话日志里，在安静边界自动衔接下一轮，遇到后台任务或人类介入会主动让步'),
-    // Main loop 4 boxes
-    box(48, 166, 250, 170, { rx: 12, fill: t.surface, stroke: t.goalBorder }),
-    pill(66, 184, 86, 24, '① 创建', { fill: t.goalSoft, stroke: t.goalBorder, textFill: t.goal, size: 12, weight: 600 }),
-    txt(66, 232, '下达清晰目标', { size: 16.5, weight: 600, fill: t.ink1 }),
-    txt(66, 264, '/goal <目标与验收标准>', { size: 12.5, fill: t.goal, mono: true }),
-    txt(66, 294, '或模型调用 goal set', { size: 13, fill: t.ink2 }),
-    txt(66, 316, '立即激活，轮数从 0 开始', { size: 12.5, fill: t.ink3 }),
+  const steps = [
+    { x: 56, num: '01', title: '下达目标', sub: '/goal 或 goal set', active: true },
+    { x: 316, num: '02', title: '执行本轮', sub: '改代码 · 跑测试 · 派子代理', active: false },
+    { x: 576, num: '03', title: '边界守卫', sub: '等子代理与后台 job · 防空转', active: false },
+    { x: 836, num: '04', title: '自动续跑', sub: '空闲边界无缝排入下一轮', active: true },
+  ]
 
-    `  <line x1="298" y1="251" x2="342" y2="251" stroke="${t.goal}" stroke-width="1.5" marker-end="url(#arrGoal)"/>`,
+  const cards = steps.map((s, i) => {
+    const arrow = i < 3
+      ? `  <line x1="${s.x + 228}" y1="212" x2="${s.x + 254}" y2="212" stroke="${t.goal}" stroke-width="1.6" marker-end="url(#arrowGoal)"/>`
+      : ''
+    return [
+      rect(s.x, 152, 228, 120, { rx: 14, fill: t.surface, stroke: s.active ? t.goalRing : t.border, filter: 'softShadow' }),
+      text(s.x + 20, 178, s.num, { size: 11.5, weight: 600, fill: s.active ? t.goal : t.ink3, mono: true }),
+      text(s.x + 20, 210, s.title, { size: 16.5, weight: 600, fill: t.ink1 }),
+      text(s.x + 20, 240, s.sub, { size: 12.5, fill: t.ink2 }),
+      arrow,
+    ].join('\n')
+  }).join('\n')
 
-    box(348, 166, 250, 170, { rx: 12, fill: t.surface, stroke: t.border }),
-    pill(366, 184, 86, 24, '② 推进', { fill: t.subtle, stroke: t.border, textFill: t.ink1, size: 12, weight: 600 }),
-    txt(366, 232, '执行当前轮工作', { size: 16.5, weight: 600, fill: t.ink1 }),
-    txt(366, 264, '改代码、跑测试、查日志', { size: 13, fill: t.ink2 }),
-    txt(366, 290, '派发子代理或后台 job', { size: 13, fill: t.ink2 }),
-    txt(366, 316, '本轮输出完整进展证据', { size: 12.5, fill: t.ink3 }),
-
-    `  <line x1="598" y1="251" x2="642" y2="251" stroke="${t.goal}" stroke-width="1.5" marker-end="url(#arrGoal)"/>`,
-
-    box(648, 166, 286, 170, { rx: 12, fill: t.surface, stroke: t.border }),
-    pill(666, 184, 128, 24, '③ 安静边界守卫', { fill: t.compactSoft, stroke: t.compactBorder, textFill: t.compact, size: 12, weight: 600 }),
-    txt(666, 232, '先等待，再决定续跑', { size: 16.5, weight: 600, fill: t.ink1 }),
-    txt(666, 264, '• 先等运行中的子代理结束', { size: 13, fill: t.ink2 }),
-    txt(666, 290, '• 等后台 job（默认上限 40 分钟）', { size: 13, fill: t.ink2 }),
-    txt(666, 316, '• 轮次 < 120s 时附带防空转提示', { size: 12.5, fill: t.ink3 }),
-
-    `  <line x1="934" y1="251" x2="978" y2="251" stroke="${t.goal}" stroke-width="1.5" marker-end="url(#arrGoal)"/>`,
-
-    box(984, 166, 248, 170, { rx: 12, fill: t.surface, stroke: t.goalBorder }),
-    pill(1002, 184, 104, 24, '④ 自动续跑', { fill: t.goalSoft, stroke: t.goalBorder, textFill: t.goal, size: 12, weight: 600 }),
-    txt(1002, 232, '自动排入下一轮', { size: 16.5, weight: 600, fill: t.ink1 }),
-    txt(1002, 264, '不在 plan mode 抢跑', { size: 13, fill: t.ink2 }),
-    txt(1002, 290, '不与人工排队消息冲突', { size: 13, fill: t.ink2 }),
-    txt(1002, 316, '未达轮数上限则循环 ②→④', { size: 12.5, fill: t.goal }),
-
-    // Loopback arc
-    `  <path d="M1108 336 V374 H473 V342" fill="none" stroke="${t.goal}" stroke-width="1.5" marker-end="url(#arrGoal)"/>`,
-    pill(700, 361, 184, 26, '目标未完成，自动进入下一轮', { fill: t.goalSoft, stroke: t.goalBorder, textFill: t.goal, size: 12, weight: 600 }),
-
-    // Bottom exit/control row
-    box(48, 412, 376, 76, { rx: 10, fill: t.surface, stroke: t.border }),
-    txt(68, 438, '随时刹车与改向（人类控制）', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(68, 464, '/goal pause · edit · resume · fail · clear', { size: 12.5, fill: t.ink2, mono: true }),
-
-    box(452, 412, 376, 76, { rx: 10, fill: t.surface, stroke: t.border }),
-    txt(472, 438, '遇到需要拍板的问题', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(472, 464, '模型调用 goal pause 停下说明，绝不瞎猜', { size: 12.5, fill: t.ink2 }),
-
-    box(856, 412, 376, 76, { rx: 10, fill: t.surface, stroke: t.border }),
-    txt(876, 438, '重启 / 重开 / Fork 安全恢复', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(876, 464, '从会话日志恢复进度，需显式 resume 才继续', { size: 12.5, fill: t.ink2 }),
+  return doc(1120, 424, 'dsh-better-goal 跨轮推进闭环', '展示目标创建、执行、等待守卫与自动续跑的完整闭环。', t, [
+    sectionHeader(t, 'CONTINUATION LOOP', '自主推进，但不盲目空转', '在会话空闲边界自动衔接下一轮，遇到后台任务或人类指令立即礼让'),
+    cards,
+    // Clean return arc from 04 back to 02
+    `  <path d="M950 272 V308 Q950 318 940 318 H440 Q430 318 430 308 V278" fill="none" stroke="${t.goal}" stroke-width="1.6" marker-end="url(#arrowGoal)"/>`,
+    pill(614, 305, 152, 26, '未完成 · 自动下一轮', { fill: t.goalSoft, stroke: t.goalRing, textFill: t.goal, size: 11.5, weight: 600 }),
+    // Minimal 3-item bottom exit strip evenly distributed across 56..1064
+    rect(56, 352, 1008, 44, { rx: 10, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    icon('pause', 84, 366, 15, t.ink2),
+    text(108, 374, '随时 /goal pause 或 edit 介入', { size: 13, fill: t.ink2 }),
+    `  <line x1="392" y1="364" x2="392" y2="384" stroke="${t.border}" stroke-width="1"/>`,
+    icon('shield', 420, 366, 15, t.ink2),
+    text(444, 374, '需人决策时模型主动 pause 说明', { size: 13, fill: t.ink2 }),
+    `  <line x1="728" y1="364" x2="728" y2="384" stroke="${t.border}" stroke-width="1"/>`,
+    icon('check', 756, 366, 15, t.goal),
+    text(780, 374, '重启 / Fork 后需显式 resume 才继续', { size: 13, fill: t.ink2 }),
   ].join('\n'))
 }
 
 // ── 2b. dsh-better-subagent ─────────────────────────────────────────────────
 
 function subagentHero(t) {
-  const rightCard = [
-    box(648, 44, 584, 332, { rx: 14, fill: t.surface, stroke: t.border }),
-    txt(674, 78, '多后端子代理协同视图', { size: 14, weight: 600, fill: t.ink3 }),
-    box(674, 108, 254, 114, { rx: 10, fill: t.subagentSoft, stroke: t.subagentBorder }),
-    pill(690, 124, 102, 24, '模型分档路由', { fill: t.surface, stroke: t.subagentBorder, textFill: t.subagent, size: 11.5, weight: 600 }),
-    txt(690, 168, 'fast · 速查探索与批量读', { size: 13.5, weight: 600, fill: t.ink1 }),
-    txt(690, 196, 'quality · 复杂重构与评审', { size: 13.5, weight: 600, fill: t.ink1 }),
+  const targets = [
+    { y: 74, title: 'fast 分档', sub: '速查探索 · 降本提速', accent: t.brand, soft: t.brandSoft, ring: t.brandRing, ic: 'zap' },
+    { y: 142, title: 'quality 分档', sub: '复杂排障 · 深度评审', accent: t.subagent, soft: t.subagentSoft, ring: t.subagentRing, ic: 'sparkles' },
+    { y: 210, title: 'Codex CLI', sub: '可续接 · 沙箱权限可控', accent: t.subagent, soft: t.subagentSoft, ring: t.subagentRing, ic: 'terminal' },
+    { y: 278, title: 'Claude CLI', sub: '可续接 · 独立权限档位', accent: t.subagent, soft: t.subagentSoft, ring: t.subagentRing, ic: 'terminal' },
+  ]
 
-    box(944, 108, 262, 114, { rx: 10, fill: t.subtle, stroke: t.border }),
-    pill(960, 124, 126, 24, 'CLI 外部专才接入', { fill: t.surface, stroke: t.border, textFill: t.ink1, size: 11.5, weight: 600 }),
-    txt(960, 168, 'Codex CLI · 沙箱权限可控', { size: 13.5, weight: 500, fill: t.ink1 }),
-    txt(960, 196, 'Claude CLI · 独立权限档位', { size: 13.5, weight: 500, fill: t.ink1 }),
+  const curves = targets.map((tg) => {
+    const midY = tg.y + 24
+    return `  <path d="M726 196 C762 196, 762 ${midY}, 802 ${midY}" fill="none" stroke="${t.borderStrong}" stroke-width="1.5"/>`
+  }).join('\n')
 
-    box(674, 240, 532, 110, { rx: 10, fill: t.subtle, stroke: t.border }),
-    txt(692, 268, '原生体验无缝融合', { size: 14.5, weight: 600, fill: t.ink1 }),
-    txt(692, 298, '• 直接复用 DSH 原生 subagent / send_message / wait_agent 工具', { size: 13, fill: t.ink2 }),
-    txt(692, 326, '• CLI 子代理支持多轮续接（send_message 继续追问），支持运行中退场守卫', { size: 13, fill: t.ink2 }),
+  const cards = targets.map((tg) => [
+    rect(804, tg.y, 240, 48, { rx: 11, fill: t.surface, stroke: t.border, filter: 'softShadow' }),
+    iconBadge(tg.ic, 816, tg.y + 9, 30, tg.accent, tg.soft, tg.ring),
+    text(858, tg.y + 18, tg.title, { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(858, tg.y + 35, tg.sub, { size: 11.5, fill: t.ink3 }),
+  ].join('\n')).join('\n')
+
+  const rightVisual = [
+    rect(588, 44, 476, 292, { rx: 16, fill: t.bgSubtle, stroke: t.border }),
+    curves,
+    // Parent node with crisp anchor dot on right edge
+    rect(610, 152, 116, 88, { rx: 14, fill: t.surface, stroke: t.subagentRing, filter: 'cardShadow' }),
+    iconBadge('branch', 651, 166, 34, t.subagent, t.subagentSoft, t.subagentRing),
+    text(668, 220, '主会话', { size: 13.5, weight: 600, fill: t.ink1, anchor: 'middle' }),
+    `  <circle cx="726" cy="196" r="4" fill="${t.subagent}"/>`,
+    cards,
   ].join('\n')
 
   return subHero(t, {
     pkg: '@oh-my-dsh/dsh-better-subagent',
-    title: '把 Codex / Claude CLI 接成可续接子代理',
-    tagline: '统一模型分档、外部 CLI 路由、官方 wait_agent 超时豁免与运行中子代理守卫。',
-    accent: t.subagent, soft: t.subagentSoft, border: t.subagentBorder,
-    cmd: 'dsh plugin --profile <profile> add @oh-my-dsh/dsh-better-subagent',
-    rightCard,
+    ic: 'branch',
+    title: '多模型分档 + CLI 子代理',
+    sub: '把 Codex / Claude CLI 接成可续接子代理，原生工具无缝路由。',
+    accent: t.subagent, soft: t.subagentSoft, ring: t.subagentRing,
+    cmd: 'dsh plugin add @oh-my-dsh/dsh-better-subagent',
+    rightVisual,
   })
 }
 
 function subagentRouting(t) {
-  return svgDoc(1280, 520, 'dsh-better-subagent 路由、分档与协同架构', '展示主会话如何按模型分档与 CLI 后端委派任务，并由 wait_agent 豁免与 childExitGuard 保障回收。', t, [
-    headerBlock(t, 'DELEGATION & ROUTING', t.subagent, '主会话如何分档路由与管理 CLI 子代理', '不造第二套子代理系统——直接增强 DSH 原生子代理调度，按需开启外部 CLI 后端'),
-    // Col 1: Parent Agent
-    box(48, 164, 276, 308, { rx: 12, fill: t.surface, stroke: t.subagentBorder }),
-    pill(68, 184, 116, 24, '主会话 Agent', { fill: t.subagentSoft, stroke: t.subagentBorder, textFill: t.subagent, size: 12, weight: 600 }),
-    txt(68, 232, '自动感知可用能力', { size: 16.5, weight: 600, fill: t.ink1 }),
-    txt(68, 264, '创建会话时自动注入：', { size: 13, fill: t.ink2 }),
-    txt(68, 294, '• 委派纪律提示词（可关闭）', { size: 13, fill: t.ink2 }),
-    txt(68, 322, '• 当前配置的 fast/quality 分档', { size: 13, fill: t.ink2 }),
-    txt(68, 350, '• 已启用的 CLI 后端目录', { size: 13, fill: t.ink2 }),
-    box(64, 392, 244, 56, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(76, 412, '原生工具零学习成本', { size: 12.5, weight: 600, fill: t.ink1 }),
-    txt(76, 432, 'subagent / wait_agent / send_message', { size: 9.5, fill: t.subagent, mono: true }),
+  return doc(1120, 424, 'dsh-better-subagent 委派路由与保障机制', '展示主会话如何路由到分档模型与可续接 CLI 后端，并获得 wait_agent 豁免与退出守卫。', t, [
+    sectionHeader(t, 'ROUTING & GUARDRAILS', '不造第二套系统，直接增强原生子代理', '复用 subagent / send_message / wait_agent，全部配置热更新生效'),
+    // Bezier links
+    `  <path d="M296 258 C340 258, 340 202, 384 202" fill="none" stroke="${t.subagent}" stroke-width="1.6" marker-end="url(#arrowSub)"/>`,
+    `  <path d="M296 258 C340 258, 340 318, 384 318" fill="none" stroke="${t.subagent}" stroke-width="1.6" marker-end="url(#arrowSub)"/>`,
+    `  <path d="M724 202 C768 202, 768 258, 812 258" fill="none" stroke="${t.borderStrong}" stroke-width="1.5" marker-end="url(#arrowMuted)"/>`,
+    `  <path d="M724 318 C768 318, 768 258, 812 258" fill="none" stroke="${t.borderStrong}" stroke-width="1.5" marker-end="url(#arrowMuted)"/>`,
 
-    `  <line x1="324" y1="244" x2="386" y2="244" stroke="${t.subagent}" stroke-width="1.5" marker-end="url(#arrSub)"/>`,
-    `  <line x1="324" y1="392" x2="386" y2="392" stroke="${t.subagent}" stroke-width="1.5" marker-end="url(#arrSub)"/>`,
+    // Left: Parent Agent
+    rect(56, 174, 240, 168, { rx: 14, fill: t.surface, stroke: t.subagentRing, filter: 'softShadow' }),
+    iconBadge('branch', 76, 194, 34, t.subagent, t.subagentSoft, t.subagentRing),
+    text(122, 211, '主会话 Agent', { size: 15.5, weight: 600, fill: t.ink1 }),
+    text(76, 256, '自动注入委派纪律与可用目录', { size: 13, fill: t.ink2 }),
+    text(76, 282, '按复杂度与工具需求发派任务', { size: 13, fill: t.ink2 }),
+    pill(76, 304, 152, 22, '原生工具零学习成本', { fill: t.bgMuted, stroke: t.borderSubtle, textFill: t.ink2, size: 11 }),
 
-    // Col 2: Two routing targets
-    box(392, 164, 430, 146, { rx: 12, fill: t.surface, stroke: t.border }),
-    pill(412, 182, 128, 24, '原生子代理 · 分档', { fill: t.brandSoft, stroke: t.brandBorder, textFill: t.brand, size: 12, weight: 600 }),
-    txt(412, 224, 'tiers.fast / tiers.quality', { size: 15, weight: 600, fill: t.ink1, mono: true }),
-    txt(412, 254, '• 简单搜索/总结走 fast 档，省钱提速', { size: 13, fill: t.ink2 }),
-    txt(412, 282, '• 疑难排查/代码评审走 quality 档，保证上限', { size: 13, fill: t.ink2 }),
+    // Middle Top: Model Tiers
+    rect(388, 148, 336, 108, { rx: 14, fill: t.surface, stroke: t.border, filter: 'softShadow' }),
+    iconBadge('sparkles', 408, 166, 32, t.brand, t.brandSoft, t.brandRing),
+    text(452, 182, '模型分档（tiers）', { size: 15, weight: 600, fill: t.ink1 }),
+    text(408, 220, 'fast 速查探索  ·  quality 深度攻坚', { size: 13, fill: t.ink2 }),
+    text(408, 240, '未配置时自动沿用父会话路由', { size: 12, fill: t.ink3 }),
 
-    box(392, 326, 430, 146, { rx: 12, fill: t.surface, stroke: t.border }),
-    pill(412, 344, 152, 24, 'CLI 后端 · 可续接', { fill: t.subagentSoft, stroke: t.subagentBorder, textFill: t.subagent, size: 12, weight: 600 }),
-    txt(412, 386, 'Codex CLI  /  Claude Code CLI', { size: 15, weight: 600, fill: t.ink1 }),
-    txt(412, 416, '• 默认关闭，按需在设置页勾选开启与配置权限档', { size: 13, fill: t.ink2 }),
-    txt(412, 444, '• 记住外部会话 ID，后续 send_message 可连续追问', { size: 13, fill: t.ink2 }),
+    // Middle Bottom: CLI Backends
+    rect(388, 270, 336, 114, { rx: 14, fill: t.surface, stroke: t.border, filter: 'softShadow' }),
+    iconBadge('terminal', 408, 288, 32, t.subagent, t.subagentSoft, t.subagentRing),
+    text(452, 304, 'Codex / Claude CLI 后端', { size: 15, weight: 600, fill: t.ink1 }),
+    text(408, 342, '默认关闭，按需开启并设置最小权限档', { size: 13, fill: t.ink2 }),
+    text(408, 362, '记住外部会话 ID，支持 send_message 续接', { size: 12, fill: t.ink3 }),
 
-    `  <line x1="822" y1="244" x2="884" y2="244" stroke="${t.borderStrong}" stroke-width="1.5" marker-end="url(#arr)"/>`,
-    `  <line x1="822" y1="392" x2="884" y2="392" stroke="${t.borderStrong}" stroke-width="1.5" marker-end="url(#arr)"/>`,
-
-    // Col 3: Safety & Wait guarantees
-    box(890, 164, 342, 308, { rx: 12, fill: t.surface, stroke: t.border }),
-    pill(910, 184, 128, 24, '运行期协同保障', { fill: t.successSoft, stroke: t.successBorder, textFill: t.success, size: 12, weight: 600 }),
-
-    box(910, 224, 302, 70, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(926, 248, 'wait_agent PTC 豁免', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(926, 272, '在 PTC 里等子代理完成，不消耗超时预算', { size: 12.5, fill: t.ink2 }),
-
-    box(910, 306, 302, 70, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(926, 330, '运行中子代理退出守卫', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(926, 354, '开启 childExitGuard 防主会话遗忘回收', { size: 12.5, fill: t.ink2 }),
-
-    box(910, 388, 302, 66, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(926, 412, '热更新配置，无需重启', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(926, 434, '权限每轮读取；模型与分档创建时固定', { size: 12.5, fill: t.ink2 }),
+    // Right: Runtime Guardrails
+    rect(816, 148, 248, 236, { rx: 14, fill: t.bgSubtle, stroke: t.border }),
+    text(836, 178, '运行期协同保障', { size: 14.5, weight: 600, fill: t.ink1 }),
+    `  <line x1="836" y1="198" x2="1044" y2="198" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    icon('pauseTimer', 836, 214, 16, t.ptc),
+    text(862, 222, 'wait_agent PTC 豁免', { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(862, 244, '脚本内等待不消耗超时', { size: 12, fill: t.ink3 }),
+    icon('shield', 836, 278, 16, t.subagent),
+    text(862, 286, 'childExitGuard 守卫', { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(862, 308, '防止遗忘回收活跃子代理', { size: 12, fill: t.ink3 }),
+    icon('sliders', 836, 340, 16, t.goal),
+    text(862, 348, '全部开关热更新生效', { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(862, 368, '保存即生效，无需重载 profile', { size: 12, fill: t.ink3 }),
   ].join('\n'))
 }
 
 // ── 2c. dsh-better-compact ──────────────────────────────────────────────────
 
 function compactHero(t) {
-  const rightCard = [
-    box(648, 44, 584, 332, { rx: 14, fill: t.surface, stroke: t.border }),
-    txt(674, 78, '可视化容量预算条（设置页支持拖拽调节）', { size: 14, weight: 600, fill: t.ink3 }),
-    // Capacity bar mockup
-    box(674, 108, 532, 38, { rx: 8, fill: t.subtle, stroke: t.border }),
-    box(675, 109, 340, 36, { rx: 7, fill: t.compactSoft, stroke: t.compactBorder }),
-    txt(845, 127, '待压缩区域 64%', { size: 12.5, weight: 600, fill: t.compact, anchor: 'middle' }),
-    box(1017, 109, 86, 36, { rx: 0, fill: t.brandSoft, stroke: t.brandBorder }),
-    txt(1060, 127, '保留 16%', { size: 12, weight: 600, fill: t.brand, anchor: 'middle' }),
-    txt(1154, 127, '余量 20%', { size: 12, weight: 500, fill: t.ink3, anchor: 'middle' }),
-    `  <line x1="1104" y1="98" x2="1104" y2="156" stroke="${t.ink1}" stroke-width="2"/>`,
-    txt(1104, 170, '触发压缩点 80%', { size: 11.5, weight: 600, fill: t.ink1, anchor: 'middle' }),
+  const rightVisual = [
+    rect(588, 44, 476, 292, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
+    text(614, 76, '上下文容量预算（支持拖拽调节）', { size: 13.5, weight: 600, fill: t.ink1 }),
+    pill(940, 64, 100, 24, '触发点 80%', { fill: t.compactSoft, stroke: t.compactRing, textFill: t.compact, size: 11.5, weight: 600, mono: true }),
 
-    // 4 mode badges
-    pill(674, 198, 124, 32, 'goal（默认）', { fill: t.compactSoft, stroke: t.compactBorder, textFill: t.compact, size: 12.5, weight: 600 }),
-    pill(810, 198, 118, 32, 'native 原生', { fill: t.subtle, stroke: t.border, textFill: t.ink2, size: 12.5, weight: 500 }),
-    pill(940, 198, 132, 32, 'file-handoff', { fill: t.subtle, stroke: t.border, textFill: t.ink2, size: 12.5, weight: 500 }),
-    pill(1084, 198, 122, 32, 'custom 自定义', { fill: t.subtle, stroke: t.border, textFill: t.ink2, size: 12.5, weight: 500 }),
+    // Sleek capacity bar (clean 3px gap before 80% trigger cut line)
+    rect(614, 114, 426, 32, { rx: 8, fill: t.bgMuted }),
+    rect(614, 114, 272, 32, { rx: 8, fill: t.compactSoft, stroke: t.compactRing }),
+    text(750, 130, '待压缩 64%', { size: 12.5, weight: 600, fill: t.compact, anchor: 'middle' }),
+    rect(888, 114, 65, 32, { rx: 4, fill: t.brandSoft, stroke: t.brandRing }),
+    text(920, 130, '保留', { size: 12, weight: 600, fill: t.brand, anchor: 'middle' }),
+    text(999, 130, '余量', { size: 12, fill: t.ink3, anchor: 'middle' }),
+    `  <line x1="958" y1="106" x2="958" y2="154" stroke="${t.ink1}" stroke-width="2" stroke-linecap="round"/>`,
 
-    // Feature highlight
-    box(674, 248, 532, 102, { rx: 10, fill: t.subtle, stroke: t.border }),
-    txt(692, 276, '可选：检查点摘要图片（summaryImage）', { size: 14.5, weight: 600, fill: t.ink1 }),
-    txt(692, 304, '将长摘要渲染为 Noto Sans SC 排版图片附着进上下文，字号/行高/边距可调。', { size: 12.5, fill: t.ink2 }),
-    txt(692, 328, '设置页一键下载字体 · 附带只读诊断接口 /better-compact/api/inspect', { size: 12.5, fill: t.ink3 }),
+    // Segmented mode selector (4 equal quarters across 614..1040)
+    rect(614, 174, 426, 36, { rx: 10, fill: t.bgMuted }),
+    rect(618, 178, 100, 28, { rx: 7, fill: t.surface, stroke: t.border, filter: 'softShadow' }),
+    text(668, 192, 'goal', { size: 12.5, weight: 600, fill: t.ink1, mono: true, anchor: 'middle' }),
+    text(774, 192, 'file-handoff', { size: 12, fill: t.ink2, mono: true, anchor: 'middle' }),
+    text(880, 192, 'native', { size: 12, fill: t.ink2, mono: true, anchor: 'middle' }),
+    text(987, 192, 'custom', { size: 12, fill: t.ink2, mono: true, anchor: 'middle' }),
+
+    `  <line x1="614" y1="234" x2="1040" y2="234" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    iconBadge('image', 614, 254, 38, t.compact, t.compactSoft, t.compactRing),
+    text(666, 266, '可选：summaryImage 图片检查点', { size: 14, weight: 600, fill: t.ink1 }),
+    text(666, 288, '固定 Noto Sans SC 字体渲染摘要图片 · 附只读诊断接口', { size: 12.5, fill: t.ink2 }),
   ].join('\n')
 
   return subHero(t, {
     pkg: 'dsh-better-compact',
-    title: '把上下文压缩从黑盒变成透明可控的过程',
-    tagline: '四种压缩策略、实时预算条、独立摘要模型路由、图片检查点与只读诊断。',
-    accent: t.compact, soft: t.compactSoft, border: t.compactBorder,
-    cmd: 'dsh plugin --profile <profile> add dsh-better-compact',
-    rightCard,
+    ic: 'layers',
+    title: '压缩透明可控，长聊不失忆',
+    sub: '4 种策略、拖拽调预算、独立摘要路由与可选图片检查点。',
+    accent: t.compact, soft: t.compactSoft, ring: t.compactRing,
+    cmd: 'dsh plugin add dsh-better-compact',
+    rightVisual,
   })
 }
 
 function compactModes(t) {
   const modes = [
-    { id: 'goal', badge: '默认推荐', title: '目标导向压缩', desc1: '围绕当前目标与关键决策提炼摘要', desc2: '长程工程任务不丢主线与验收标准', accent: t.compact, soft: t.compactSoft, border: t.compactBorder },
-    { id: 'file-handoff', badge: '超长任务', title: '文件交接检查点', desc1: '把详细上下文沉淀到交接文件', desc2: '对话里只留精简索引，需要时再按文件读', accent: t.brand, soft: t.brandSoft, border: t.brandBorder },
-    { id: 'native', badge: '兼容上游', title: '原生基础摘要', desc1: '沿用 DSH 原生压缩提示与行为', desc2: '叠加本插件的预算控制、摘要路由与诊断', accent: t.ink2, soft: t.subtle, border: t.border },
-    { id: 'custom', badge: '高度定制', title: '自定义压缩提示词', desc1: '默认预填 goal 模板，按团队习惯自由改写', desc2: '适合特定审计规范或固定交接格式', accent: t.subagent, soft: t.subagentSoft, border: t.subagentBorder },
+    { x: 56, y: 148, ic: 'target', id: 'goal', badge: '默认', title: '目标导向摘要', sub: '紧扣当前目标与验收约束，不丢主线', active: true },
+    { x: 396, y: 148, ic: 'file', id: 'file-handoff', badge: '超长会话', title: '文件交接检查点', sub: '细节写进本地交接文件，对话只留精简索引', active: false },
+    { x: 56, y: 278, ic: 'layers', id: 'native', badge: '上游兼容', title: '原生基础摘要', sub: '沿用 DSH 原生提示，叠加预算与诊断增强', active: false },
+    { x: 396, y: 278, ic: 'sliders', id: 'custom', badge: '自由定制', title: '自定义模板', sub: '默认预填 goal 指令模板，按团队规范改写', active: false },
   ]
-  const modeCards = modes.map((m, i) => {
-    const col = i % 2
-    const row = Math.floor(i / 2)
-    const x = 48 + col * 412
-    const y = 166 + row * 158
-    return [
-      box(x, y, 396, 142, { rx: 12, fill: t.surface, stroke: i === 0 ? m.border : t.border }),
-      pill(x + 16, y + 16, 114, 24, m.id, { fill: m.soft, stroke: m.border, textFill: m.accent, mono: true, size: 12, weight: 600 }),
-      pill(x + 300, y + 16, 80, 24, m.badge, { fill: t.subtle, stroke: t.border, textFill: t.ink2, size: 11.5, weight: 500 }),
-      txt(x + 16, y + 66, m.title, { size: 16.5, weight: 600, fill: t.ink1 }),
-      txt(x + 16, y + 96, m.desc1, { size: 13, fill: t.ink2 }),
-      txt(x + 16, y + 118, m.desc2, { size: 13, fill: t.ink3 }),
-    ].join('\n')
-  }).join('\n')
 
-  return svgDoc(1280, 520, 'dsh-better-compact 四种压缩模式与高级控制', '展示 goal、file-handoff、native、custom 四种模式，以及摘要路由、模型覆盖和图片检查点能力。', t, [
-    headerBlock(t, 'COMPACTION MODES & CONTROLS', t.compact, '四种模式按需切换，叠加独立摘要路由与图片检查点', '所有参数在设置页实时反映到容量过程图；按模型粒度可单独覆盖阈值与保留比例'),
-    modeCards,
-    // Right side companion capabilities panel
-    box(876, 166, 356, 300, { rx: 12, fill: t.surface, stroke: t.border }),
-    pill(896, 184, 134, 24, '配套增强能力', { fill: t.compactSoft, stroke: t.compactBorder, textFill: t.compact, size: 12, weight: 600 }),
-    box(896, 224, 316, 70, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(912, 248, '独立摘要模型路由', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(912, 272, '指定专用 provider / model 与 reasoningEffort', { size: 12.5, fill: t.ink2 }),
-    box(896, 306, 316, 70, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(912, 330, '按模型精细覆盖（modelPolicies）', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(912, 354, '不同上下文窗口的模型配置各自阈值与余量', { size: 12.5, fill: t.ink2 }),
-    box(896, 388, 316, 62, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(912, 412, 'summaryImage 图片检查点', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(912, 434, '固定 Noto Sans SC 字体 · 跨设备一致', { size: 12.5, fill: t.ink2 }),
+  const modeSvg = modes.map((m) => [
+    rect(m.x, m.y, 322, 112, { rx: 14, fill: t.surface, stroke: m.active ? t.compactRing : t.border, filter: 'softShadow' }),
+    iconBadge(m.ic, m.x + 18, m.y + 18, 32, m.active ? t.compact : t.ink2, m.active ? t.compactSoft : t.bgMuted, m.active ? t.compactRing : t.borderSubtle),
+    text(m.x + 62, m.y + 34, m.id, { size: 14, weight: 600, fill: t.ink1, mono: true }),
+    pill(m.x + 244, m.y + 23, 62, 22, m.badge, { fill: m.active ? t.compactSoft : t.bgMuted, stroke: m.active ? t.compactRing : t.borderSubtle, textFill: m.active ? t.compact : t.ink3, size: 11, weight: 600 }),
+    text(m.x + 18, m.y + 72, m.title, { size: 14.5, weight: 600, fill: t.ink1 }),
+    text(m.x + 18, m.y + 94, m.sub, { size: 12.5, fill: t.ink2 }),
+  ].join('\n')).join('\n')
+
+  return doc(1120, 424, 'dsh-better-compact 四种策略与增强能力', '展示四种压缩模式以及独立摘要路由、按模型覆盖和图片检查点能力。', t, [
+    sectionHeader(t, 'MODES & CONTROLS', '四种压缩模式，按任务长度自由切换', '支持按模型单独覆盖阈值，配合只读诊断随时核对生效参数'),
+    modeSvg,
+    // Right vertical companion panel
+    rect(742, 148, 322, 242, { rx: 14, fill: t.bgSubtle, stroke: t.border }),
+    text(764, 178, '配套增强', { size: 14.5, weight: 600, fill: t.ink1 }),
+    `  <line x1="764" y1="198" x2="1042" y2="198" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    icon('sparkles', 764, 214, 16, t.compact),
+    text(790, 222, '独立摘要模型路由', { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(790, 244, '指定专用模型与 reasoningEffort', { size: 12, fill: t.ink3 }),
+    icon('sliders', 764, 280, 16, t.brand),
+    text(790, 288, '按模型精细覆盖', { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(790, 310, '不同上下文窗口配各自阈值', { size: 12, fill: t.ink3 }),
+    icon('image', 764, 344, 16, t.compact),
+    text(790, 352, 'summaryImage 图片检查点', { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(790, 374, 'Noto Sans SC 一键下载 · 排版一致', { size: 12, fill: t.ink3 }),
   ].join('\n'))
 }
 
 // ── 2d. dsh-better-ask-user ─────────────────────────────────────────────────
 
 function askUserHero(t) {
-  const rightCard = [
-    box(648, 44, 584, 332, { rx: 14, fill: t.surface, stroke: t.border }),
-    // Card header + countdown pill
-    txt(674, 78, 'Agent 正在等待你的确认', { size: 15, weight: 600, fill: t.ink1 }),
-    pill(1014, 65, 192, 26, '剩余 01:48 · 输入已续期', { fill: t.askSoft, stroke: t.askBorder, textFill: t.ask, dot: t.ask, size: 12, weight: 600 }),
-    `  <line x1="674" y1="106" x2="1206" y2="106" stroke="${t.border}" stroke-width="1"/>`,
-    txt(674, 134, '数据库迁移发现 2 张历史表，希望如何处理？', { size: 15, weight: 600, fill: t.ink1 }),
-    // Option 1 (selected)
-    box(674, 158, 532, 54, { rx: 8, fill: t.askSoft, stroke: t.askBorder }),
-    `  <circle cx="698" cy="185" r="7" fill="none" stroke="${t.ask}" stroke-width="1.5"/>`,
-    `  <circle cx="698" cy="185" r="3.5" fill="${t.ask}"/>`,
-    txt(718, 177, '保留历史表并新增只读视图（推荐）', { size: 13.5, weight: 600, fill: t.ink1 }),
-    txt(718, 197, '支持 Markdown 排版与内联代码，零破坏性变更', { size: 12, fill: t.ink2 }),
+  const rightVisual = [
+    rect(588, 44, 476, 292, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
+    // Card top row
+    text(614, 76, '需要你的确认', { size: 13.5, weight: 600, fill: t.ink1 }),
+    pill(886, 64, 154, 24, '01:48 · 输入已续期', { fill: t.askSoft, stroke: t.askRing, textFill: t.ask, dot: t.ask, size: 11.5, weight: 600, mono: true }),
+    `  <line x1="614" y1="102" x2="1040" y2="102" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    text(614, 128, '发现 2 张历史表，迁移时如何处理？', { size: 15, weight: 600, fill: t.ink1 }),
+    // Option 1 selected
+    rect(614, 150, 426, 46, { rx: 10, fill: t.askSoft, stroke: t.askRing }),
+    `  <circle cx="636" cy="173" r="6.5" fill="none" stroke="${t.ask}" stroke-width="1.6"/>`,
+    `  <circle cx="636" cy="173" r="3" fill="${t.ask}"/>`,
+    text(654, 173, '保留历史表并新增只读视图（推荐）', { size: 13.5, weight: 600, fill: t.ink1 }),
     // Option 2
-    box(674, 222, 532, 48, { rx: 8, fill: t.subtle, stroke: t.border }),
-    `  <circle cx="698" cy="246" r="7" fill="none" stroke="${t.borderStrong}" stroke-width="1.5"/>`,
-    txt(718, 246, '先导出备份再直接归档旧表', { size: 13.5, fill: t.ink2 }),
-    // Progress bar + action bar
-    box(674, 288, 532, 6, { rx: 3, fill: t.subtle }),
-    box(674, 288, 390, 6, { rx: 3, fill: t.ask }),
-    txt(674, 326, '支持键盘快捷键 · 窄屏移动端自动重排 · 历史回答可回看', { size: 12.5, fill: t.ink3 }),
-    box(1110, 310, 96, 32, { rx: 8, fill: t.ask }),
-    txt(1158, 326, '提交回复', { size: 13, weight: 600, fill: '#FFFFFF', anchor: 'middle' }),
+    rect(614, 206, 426, 44, { rx: 10, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    `  <circle cx="636" cy="228" r="6.5" fill="none" stroke="${t.borderStrong}" stroke-width="1.5"/>`,
+    text(654, 228, '先导出备份，再归档旧表', { size: 13.5, fill: t.ink2 }),
+    // Progress line + submit
+    rect(614, 268, 426, 4, { rx: 2, fill: t.bgMuted }),
+    rect(614, 268, 312, 4, { rx: 2, fill: t.ask }),
+    text(614, 302, '支持 Markdown · 键盘导航 · 移动端适配', { size: 12, fill: t.ink3 }),
+    rect(960, 286, 80, 30, { rx: 8, fill: t.ink1 }),
+    text(1000, 301, '提交回复', { size: 12.5, weight: 600, fill: t.bg, anchor: 'middle' }),
   ].join('\n')
 
   return subHero(t, {
     pkg: 'dsh-better-ask-user',
-    title: '清晰、可控、不催命的交互式提问体验',
-    tagline: '倒计时可视化、输入自动续期、Markdown 与移动端卡片，并守住人工审批底线。',
-    accent: t.ask, soft: t.askSoft, border: t.askBorder,
-    cmd: 'dsh plugin --profile <profile> add dsh-better-ask-user',
-    rightCard,
+    ic: 'message',
+    title: '清晰、不催命的提问卡片',
+    sub: '输入自动续期、Markdown 与移动端适配，并死守审批底线。',
+    accent: t.ask, soft: t.askSoft, ring: t.askRing,
+    cmd: 'dsh plugin add dsh-better-ask-user',
+    rightVisual,
   })
 }
 
 function askUserFlow(t) {
-  return svgDoc(1280, 500, 'dsh-better-ask-user 普通提问与计划审批两套安全边界', '展示普通提问的倒计时、输入续期与超时策略，以及计划审批永不自动通过的安全底线。', t, [
-    headerBlock(t, 'WAIT & SAFETY BOUNDARIES', t.ask, '两类提问，两套清晰的等待与超时边界', '既支持无人值守长任务自动采用默认选项继续推进，也死守必须由人拍板的关键审批'),
-    // Left card: Normal Questions
-    box(48, 162, 626, 300, { rx: 12, fill: t.surface, stroke: t.askBorder }),
-    pill(68, 182, 162, 24, '普通提问 · 可配置超时', { fill: t.askSoft, stroke: t.askBorder, textFill: t.ask, size: 12, weight: 600 }),
-    txt(68, 226, 'ask_user_question 等待与续期', { size: 17, weight: 600, fill: t.ink1 }),
-    txt(68, 256, '• 可选「限时等待」（默认 120s，支持 30s/2m/5m/10m 快捷档）或「无期限等待」', { size: 13, fill: t.ink2 }),
-    txt(68, 284, '• 只要你在卡片里正在输入或选选项，倒计时自动续期，不会被突然打断', { size: 13, fill: t.ink2 }),
-    // Two timeout behavior boxes
-    box(68, 314, 286, 126, { rx: 10, fill: t.subtle, stroke: t.border }),
-    txt(84, 340, '超时策略 A：原生挂起（默认）', { size: 13.5, weight: 600, fill: t.ink1 }),
-    txt(84, 368, '超时后转入 pending 卡片；', { size: 12.5, fill: t.ink2 }),
-    txt(84, 390, '你随时回来补答，回复会继续', { size: 12.5, fill: t.ink2 }),
-    txt(84, 412, '送回会话，不替你做决定。', { size: 12.5, fill: t.ink2 }),
+  return doc(1120, 412, 'dsh-better-ask-user 普通提问与计划审批边界', '清晰区分普通提问的可配置超时策略与计划审批永不自动通过的安全底线。', t, [
+    sectionHeader(t, 'SAFETY BOUNDARIES', '两类交互，两套清晰的等待边界', '日常提问可按需提速，关键计划审批永远留给人拍板'),
+    // Left Card: Normal question
+    rect(56, 148, 512, 232, { rx: 16, fill: t.surface, stroke: t.border, filter: 'softShadow' }),
+    iconBadge('clock', 78, 170, 36, t.ask, t.askSoft, t.askRing),
+    text(128, 182, '普通提问', { size: 16.5, weight: 600, fill: t.ink1 }),
+    text(128, 202, 'ask_user_question', { size: 12, fill: t.ink3, mono: true }),
+    text(78, 240, '限时（默认 120s）或无期限等待；正在输入时自动续期', { size: 13, fill: t.ink2 }),
+    rect(78, 268, 226, 90, { rx: 10, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    text(94, 294, '原生挂起（默认）', { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(94, 320, '超时后转入 pending 卡片，', { size: 12, fill: t.ink2 }),
+    text(94, 340, '随时回来补答，绝不代做决定', { size: 12, fill: t.ink2 }),
+    rect(318, 268, 228, 90, { rx: 10, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    text(334, 294, '默认项继续（可选）', { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(334, 320, '普通会话与 Goal 目标可分别', { size: 12, fill: t.ink2 }),
+    text(334, 340, '配置超时后采用推荐项推进', { size: 12, fill: t.ink2 }),
 
-    box(368, 314, 286, 126, { rx: 10, fill: t.subtle, stroke: t.border }),
-    txt(384, 340, '超时策略 B：选默认项继续', { size: 13.5, weight: 600, fill: t.ink1 }),
-    txt(384, 368, '超时后自动采用推荐默认选项，', { size: 12.5, fill: t.ink2 }),
-    txt(384, 390, '可对「普通会话」与「Goal 长期', { size: 12.5, fill: t.ink2 }),
-    txt(384, 412, '目标」分别独立设置。', { size: 12.5, fill: t.ink2 }),
-
-    // Right card: Plan Review
-    box(702, 162, 530, 300, { rx: 12, fill: t.surface, stroke: t.successBorder }),
-    pill(722, 182, 186, 24, '计划审批 · 绝对人工底线', { fill: t.successSoft, stroke: t.successBorder, textFill: t.success, size: 12, weight: 600 }),
-    txt(722, 226, 'plan-review / exit_plan_mode', { size: 17, weight: 600, fill: t.ink1 }),
-    box(722, 260, 490, 86, { rx: 10, fill: t.successSoft, stroke: t.successBorder }),
-    txt(740, 288, '永远无限期等待人工决策，绝不自动批准', { size: 15, weight: 600, fill: t.success }),
-    txt(740, 318, '不受普通提问超时时间、也不受「默认选择」策略影响', { size: 13, fill: t.ink2 }),
-    txt(722, 376, '• 在 PTC 模式下同样通过 dsh-better-ptc 豁免脚本超时', { size: 13, fill: t.ink2 }),
-    txt(722, 404, '• 保留独立审批面板与操作按钮，历史决策记录可随时查阅', { size: 13, fill: t.ink2 }),
-    txt(722, 432, '• 主动取消、会话中断或插件卸载依然立刻生效', { size: 13, fill: t.ink2 }),
+    // Right Card: Plan review
+    rect(592, 148, 472, 232, { rx: 16, fill: t.surface, stroke: t.successRing, filter: 'softShadow' }),
+    iconBadge('shield', 614, 170, 36, t.success, t.successSoft, t.successRing),
+    text(664, 182, '计划审批', { size: 16.5, weight: 600, fill: t.ink1 }),
+    text(664, 202, 'plan-review / exit_plan_mode', { size: 12, fill: t.ink3, mono: true }),
+    rect(614, 232, 428, 66, { rx: 10, fill: t.successSoft, stroke: t.successRing }),
+    text(634, 256, '永远无限期等待人工决策，绝不自动批准', { size: 14.5, weight: 600, fill: t.success }),
+    text(634, 280, '不受普通超时秒数或默认选择策略影响', { size: 12.5, fill: t.ink2 }),
+    text(614, 326, '• 在 PTC 模式下自动豁免 run_code 脚本超时', { size: 13, fill: t.ink2 }),
+    text(614, 352, '• 主动取消、会话中断与插件卸载依然即时生效', { size: 13, fill: t.ink2 }),
   ].join('\n'))
 }
 
 // ── 2e. dsh-better-ptc ──────────────────────────────────────────────────────
 
 function ptcHero(t) {
-  const rightCard = [
-    box(648, 44, 584, 332, { rx: 14, fill: t.surface, stroke: t.border }),
-    txt(674, 78, 'run_code 耗时计时器状态示意', { size: 14, weight: 600, fill: t.ink3 }),
-    // 3 states
-    box(674, 110, 532, 68, { rx: 10, fill: t.subtle, stroke: t.border }),
-    pill(692, 132, 92, 24, '▶ 计时中', { fill: t.surface, stroke: t.borderStrong, textFill: t.ink1, size: 12, weight: 600 }),
-    txt(802, 134, '普通脚本逻辑与常规工具调用', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(802, 156, '照常扣除 run_code 耗时预算，不放松安全上限', { size: 12.5, fill: t.ink2 }),
+  const rightVisual = [
+    rect(588, 44, 476, 292, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
+    text(614, 76, 'run_code 耗时计时器', { size: 13.5, weight: 600, fill: t.ink1 }),
+    pill(948, 64, 92, 24, '零配置单例', { fill: t.ptcSoft, stroke: t.ptcRing, textFill: t.ptc, size: 11.5, weight: 600 }),
 
-    box(674, 192, 532, 74, { rx: 10, fill: t.ptcSoft, stroke: t.ptcBorder }),
-    pill(692, 217, 92, 24, '⏸ 已冻结', { fill: t.surface, stroke: t.ptcBorder, textFill: t.ptc, size: 12, weight: 600 }),
-    txt(800, 218, 'wait_agent / ask_user_question / exit_plan_mode', { size: 12.2, weight: 600, fill: t.ptc, mono: true }),
-    txt(800, 244, '阻塞等待人类或子代理期间暂停计时，返还完整剩余预算', { size: 12.5, fill: t.ink1 }),
+    // Iconic 3-segment visual stopwatch bar
+    rect(614, 114, 108, 44, { rx: 10, fill: t.bgMuted, stroke: t.border }),
+    icon('play', 628, 129, 14, t.ink2),
+    text(648, 136, '执行中', { size: 13, weight: 500, fill: t.ink1 }),
 
-    box(674, 280, 532, 70, { rx: 10, fill: t.subtle, stroke: t.border }),
-    pill(692, 303, 92, 24, '● 单例共享', { fill: t.successSoft, stroke: t.successBorder, textFill: t.success, size: 12, weight: 600 }),
-    txt(802, 304, '零配置 · 自动由 ask-user 与 subagent 共用', { size: 14, weight: 600, fill: t.ink1 }),
-    txt(802, 328, '避免多插件重复包装 PTC 运行时，卸载即无痕还原', { size: 12.5, fill: t.ink2 }),
+    rect(730, 114, 194, 44, { rx: 10, fill: t.ptcSoft, stroke: t.ptcRing }),
+    icon('pause', 746, 128, 16, t.ptc),
+    text(770, 136, '阻塞等待 · 已冻结', { size: 13, weight: 600, fill: t.ptc }),
+
+    rect(932, 114, 108, 44, { rx: 10, fill: t.bgMuted, stroke: t.border }),
+    icon('play', 946, 129, 14, t.ink2),
+    text(966, 136, '恢复计时', { size: 13, weight: 500, fill: t.ink1 }),
+
+    `  <line x1="614" y1="184" x2="1040" y2="184" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    text(614, 210, '默认豁免的三类阻塞等待工具', { size: 12, weight: 600, fill: t.ink3 }),
+    pill(614, 232, 108, 28, 'wait_agent', { fill: t.bgSubtle, stroke: t.border, textFill: t.ink1, size: 12, mono: true }),
+    pill(730, 232, 164, 28, 'ask_user_question', { fill: t.bgSubtle, stroke: t.border, textFill: t.ink1, size: 12, mono: true }),
+    pill(902, 232, 138, 28, 'exit_plan_mode', { fill: t.bgSubtle, stroke: t.border, textFill: t.ink1, size: 12, mono: true }),
+    text(614, 294, '普通嵌套工具照常计时，不放松脚本安全上限', { size: 12.5, fill: t.ink3 }),
   ].join('\n')
 
   return subHero(t, {
     pkg: 'dsh-better-ptc',
-    title: '让 PTC 脚本等子代理、等人工时不再超时挂掉',
-    tagline: '共享的 PTC deadline 豁免服务：阻塞等待期间暂停计时，普通嵌套调用照常限流。',
-    accent: t.ptc, soft: t.ptcSoft, border: t.ptcBorder,
-    cmd: 'dsh plugin --profile <profile> add dsh-better-ptc',
-    rightCard,
+    ic: 'pauseTimer',
+    title: '阻塞等待，不再耗光超时',
+    sub: '共享 PTC 计时豁免服务：等人、等子代理期间自动冻结耗时。',
+    accent: t.ptc, soft: t.ptcSoft, ring: t.ptcRing,
+    cmd: 'dsh plugin add dsh-better-ptc',
+    rightVisual,
   })
 }
 
 function ptcExemption(t) {
-  return svgDoc(1280, 500, 'dsh-better-ptc 超时计时前后对比', '对比安装 dsh-better-ptc 前后，PTC 脚本调用阻塞等待工具时的时间线差异。', t, [
-    headerBlock(t, 'TIMELINE COMPARISON', t.ptc, 'PTC 耗时对比：未安装 vs 安装 dsh-better-ptc', '假设 run_code 预算为 60 秒，脚本中途调用 wait_agent 或 ask_user_question 等待 90 秒'),
-    // Track 1: Without plugin
-    box(48, 162, 1184, 134, { rx: 12, fill: t.surface, stroke: t.dangerBorder }),
-    pill(68, 180, 170, 24, '未安装 dsh-better-ptc', { fill: t.dangerSoft, stroke: t.dangerBorder, textFill: t.danger, size: 12, weight: 600 }),
-    txt(254, 192, '等待时间也算进脚本执行超时，任务中途被强杀', { size: 13.5, fill: t.ink2 }),
-    // Timeline bar 1
-    box(68, 224, 150, 48, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(143, 248, '脚本准备 · 3s', { size: 13, weight: 500, fill: t.ink1, anchor: 'middle' }),
-    box(224, 224, 610, 48, { rx: 8, fill: t.dangerSoft, stroke: t.dangerBorder }),
-    txt(529, 248, '调用 wait_agent / ask_user_question 等待中（计时器仍在狂走 → 耗尽 60s）', { size: 13, weight: 600, fill: t.danger, anchor: 'middle' }),
-    box(846, 224, 366, 48, { rx: 8, fill: t.dangerSoft, stroke: t.danger }),
-    txt(1029, 248, '✕ execution deadline reached (60000ms)', { size: 13, weight: 600, fill: t.danger, mono: true, anchor: 'middle' }),
+  return doc(1120, 412, 'dsh-better-ptc 超时计时前后对比', '对比安装 dsh-better-ptc 前后，PTC 脚本调用阻塞等待工具时的时间线差异。', t, [
+    sectionHeader(t, 'TIMELINE COMPARISON', '安装前后耗时对比', '以 60s 预算的 run_code 中途等待子代理或人工 90s 为例'),
+    // Time axis guide cleanly clipped above Track 2 bars
+    `  <line x1="760" y1="146" x2="760" y2="274" stroke="${t.borderStrong}" stroke-width="1" stroke-dasharray="4 4"/>`,
+    text(760, 136, '60s 预算上限', { size: 11.5, weight: 600, fill: t.ink2, anchor: 'middle', mono: true }),
 
-    // Track 2: With plugin
-    box(48, 318, 1184, 144, { rx: 12, fill: t.surface, stroke: t.ptcBorder }),
-    pill(68, 336, 170, 24, '安装 dsh-better-ptc 后', { fill: t.ptcSoft, stroke: t.ptcBorder, textFill: t.ptc, size: 12, weight: 600 }),
-    txt(254, 348, '阻塞等待期间自动暂停计时，返回后继续享用剩余 57s 预算', { size: 13.5, fill: t.ink1 }),
-    // Timeline bar 2
-    box(68, 380, 150, 48, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(143, 404, '脚本准备 · 3s', { size: 13, weight: 500, fill: t.ink1, anchor: 'middle' }),
-    box(224, 380, 560, 48, { rx: 8, fill: t.ptcSoft, stroke: t.ptcBorder }),
-    txt(504, 404, '⏸ 计时已冻结：等待 90s（不计入 run_code 耗时预算）', { size: 13, weight: 600, fill: t.ptc, anchor: 'middle' }),
-    box(790, 380, 234, 48, { rx: 8, fill: t.subtle, stroke: t.border }),
-    txt(907, 404, '▶ 恢复计时 · 汇总 4s', { size: 13, weight: 500, fill: t.ink1, anchor: 'middle' }),
-    box(1030, 380, 182, 48, { rx: 8, fill: t.successSoft, stroke: t.successBorder }),
-    txt(1121, 404, '✓ 顺利完成（共耗 7s）', { size: 13, weight: 600, fill: t.success, anchor: 'middle' }),
+    // Track 1: Without
+    rect(56, 156, 1008, 100, { rx: 14, fill: t.surface, stroke: t.border }),
+    text(80, 182, '未安装 dsh-better-ptc', { size: 13.5, weight: 600, fill: t.danger }),
+    rect(80, 204, 84, 34, { rx: 7, fill: t.bgMuted }),
+    text(122, 221, '执行 3s', { size: 12, fill: t.ink2, anchor: 'middle' }),
+    rect(170, 204, 590, 34, { rx: 7, fill: t.dangerSoft, stroke: t.dangerRing }),
+    text(465, 221, '等待中，计时器持续累加直至耗尽 60s', { size: 12.5, weight: 500, fill: t.danger, anchor: 'middle' }),
+    rect(768, 204, 272, 34, { rx: 7, fill: t.dangerSoft, stroke: t.danger }),
+    icon('x', 790, 214, 14, t.danger),
+    text(812, 221, 'execution deadline reached', { size: 12, weight: 600, fill: t.danger, mono: true }),
+
+    // Track 2: With
+    rect(56, 276, 1008, 104, { rx: 14, fill: t.surface, stroke: t.ptcRing, filter: 'softShadow' }),
+    text(80, 302, '安装 dsh-better-ptc 后', { size: 13.5, weight: 600, fill: t.ptc }),
+    rect(80, 324, 84, 34, { rx: 7, fill: t.bgMuted }),
+    text(122, 341, '执行 3s', { size: 12, fill: t.ink2, anchor: 'middle' }),
+    rect(170, 324, 560, 34, { rx: 7, fill: t.ptcSoft, stroke: t.ptcRing }),
+    icon('pause', 314, 333, 16, t.ptc),
+    text(338, 341, '计时冻结：等待 90s 不计入预算', { size: 12.5, weight: 600, fill: t.ptc }),
+    rect(736, 324, 106, 34, { rx: 7, fill: t.bgMuted }),
+    text(789, 341, '汇总 4s', { size: 12, fill: t.ink2, anchor: 'middle' }),
+    rect(848, 324, 192, 34, { rx: 7, fill: t.successSoft, stroke: t.successRing }),
+    icon('check', 868, 334, 14, t.success),
+    text(888, 341, '顺利完成（净耗 7s）', { size: 12.5, weight: 600, fill: t.success }),
   ].join('\n'))
 }
 
 // ── 2f. dsh-lazy-session-list ───────────────────────────────────────────────
 
 function lazyHero(t) {
-  const rightCard = [
-    box(648, 44, 584, 332, { rx: 14, fill: t.surface, stroke: t.border }),
-    txt(674, 78, '真实实例样本实测（1,272 个会话）', { size: 14, weight: 600, fill: t.ink3 }),
-    // Big stat pair
-    box(674, 108, 256, 130, { rx: 12, fill: t.lazySoft, stroke: t.lazyBorder }),
-    txt(694, 144, '列表响应体积缩减', { size: 13, weight: 600, fill: t.lazy }),
-    txt(694, 194, '-92.3%', { size: 42, weight: 700, fill: t.lazy }),
-    txt(694, 224, '9.33 MB → 0.72 MB（解压 JSON）', { size: 12, fill: t.ink2 }),
+  const rightVisual = [
+    rect(588, 44, 476, 292, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
+    text(616, 76, '1,272 个真实会话列表响应实测', { size: 13, weight: 500, fill: t.ink3 }),
+    text(616, 134, '-92.3%', { size: 54, weight: 700, fill: t.lazy, spacing: -1.5 }),
+    text(818, 126, '9.33 MB  →  0.72 MB', { size: 16, weight: 600, fill: t.ink1, mono: true }),
+    text(818, 150, '解压 JSON 体积大幅减重', { size: 12.5, fill: t.ink2 }),
 
-    box(946, 108, 260, 130, { rx: 12, fill: t.subtle, stroke: t.border }),
-    txt(966, 144, '默认保留 4 个原生索引键', { size: 13, weight: 600, fill: t.ink1 }),
-    txt(966, 174, 'title · sessionListMetadata', { size: 12, fill: t.ink2, mono: true }),
-    txt(966, 196, 'subagentCatalog · agentPreset', { size: 12, fill: t.ink2, mono: true }),
-    txt(966, 224, '其余所有字段打开会话时按需加载', { size: 12, fill: t.ink3 }),
+    // Minimal proportional comparison bar
+    rect(616, 184, 422, 10, { rx: 5, fill: t.bgMuted }),
+    rect(616, 184, 34, 10, { rx: 5, fill: t.lazy }),
 
-    box(674, 254, 532, 96, { rx: 10, fill: t.subtle, stroke: t.border }),
-    txt(692, 282, '自带 UI 设置页 · 勾选开关即刻热更新', { size: 14.5, weight: 600, fill: t.ink1 }),
-    txt(692, 310, '在 DSH 插件设置页直接勾选原生索引或增删自定义保留键，保存即对下次列表生效。', { size: 12.5, fill: t.ink2 }),
-    txt(692, 332, '独立宿主插件（不绑定 Better DSH）· 完整保留原生授权与权限隔离', { size: 12.5, fill: t.ink3 }),
+    `  <line x1="616" y1="218" x2="1038" y2="218" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    iconBadge('sliders', 616, 238, 36, t.lazy, t.lazySoft, t.lazyRing),
+    text(666, 250, '默认仅留 4 键 · 自带 UI 设置页热更新', { size: 14, weight: 600, fill: t.ink1 }),
+    text(666, 272, '其余字段点开会话按需加载，不改动原生权限过滤', { size: 12.5, fill: t.ink2 }),
   ].join('\n')
 
   return subHero(t, {
     pkg: 'dsh-lazy-session-list',
-    title: '会话再多，侧栏列表照样轻盈秒开',
-    tagline: '列表只留核心索引，详情打开会话时按需加载，支持 UI 热配置。',
-    accent: t.lazy, soft: t.lazySoft, border: t.lazyBorder,
+    ic: 'zap',
+    title: '会话再多，列表照样秒开',
+    sub: '列表只留核心原生索引，完整详情点开会话按需加载。',
+    accent: t.lazy, soft: t.lazySoft, ring: t.lazyRing,
     cmd: 'dsh plugin add github:omdsh-dev/dsh-lazy-session-list',
-    rightCard,
+    rightVisual,
   })
 }
 
 function lazyComparison(t) {
-  return svgDoc(1280, 540, 'dsh-lazy-session-list 按需加载流程与实测体积对比', '展示列表只保留索引键、打开单会话按需加载的流程，以及 1,272 个会话样本 92.3% 的体积缩减对比。', t, [
-    headerBlock(t, 'LAZY LOADING & MEASURED IMPACT', t.lazy, '列表只拉轻量索引，点开会话再取完整详情', '独立于任意插件组合，不猜测第三方字段——未知与未来新增的 projection 默认全部延迟加载'),
-    // Top 3-step flow
-    box(48, 158, 366, 134, { rx: 12, fill: t.surface, stroke: t.lazyBorder }),
-    pill(66, 176, 134, 24, '01 · 浏览会话列表', { fill: t.lazySoft, stroke: t.lazyBorder, textFill: t.lazy, size: 12, weight: 600 }),
-    txt(66, 220, 'POST /api/session/list', { size: 15, weight: 600, fill: t.ink1, mono: true }),
-    txt(66, 248, '仅保留白名单里的索引键（默认 4 个）', { size: 13, fill: t.ink2 }),
-    txt(66, 270, '不向列表内每个会话扇出详情请求', { size: 12.5, fill: t.ink3 }),
+  const steps = [
+    { x: 56, ic: 'list', title: '01 · 轻量列表', sub: '默认只保留 4 个原生索引键' },
+    { x: 400, ic: 'file', title: '02 · 按需补全', sub: '点开单个会话再拉完整 projection' },
+    { x: 744, ic: 'sliders', title: '03 · UI 热配置', sub: '可视化增删白名单，保存即生效' },
+  ]
 
-    `  <line x1="414" y1="225" x2="450" y2="225" stroke="${t.lazy}" stroke-width="1.5" marker-end="url(#arrBrand)"/>`,
+  const flowSvg = steps.map((s, i) => [
+    rect(s.x, 144, 320, 86, { rx: 14, fill: t.surface, stroke: t.border, filter: 'softShadow' }),
+    iconBadge(s.ic, s.x + 18, 170, 34, i === 0 ? t.lazy : t.ink2, i === 0 ? t.lazySoft : t.bgMuted, i === 0 ? t.lazyRing : t.borderSubtle),
+    text(s.x + 64, 176, s.title, { size: 14.5, weight: 600, fill: t.ink1 }),
+    text(s.x + 64, 200, s.sub, { size: 12.5, fill: t.ink2 }),
+    i < 2 ? `  <line x1="${s.x + 322}" y1="187" x2="${s.x + 342}" y2="187" stroke="${t.ink3}" stroke-width="1.6" marker-end="url(#arrowMuted)"/>` : '',
+  ].join('\n')).join('\n')
 
-    box(456, 158, 366, 134, { rx: 12, fill: t.surface, stroke: t.border }),
-    pill(474, 176, 134, 24, '02 · 点开单个会话', { fill: t.subtle, stroke: t.border, textFill: t.ink1, size: 12, weight: 600 }),
-    txt(474, 220, '原生接口按需补齐', { size: 15.5, weight: 600, fill: t.ink1 }),
-    txt(474, 248, '由宿主原生 history baseline 或单会话', { size: 13, fill: t.ink2 }),
-    txt(474, 270, 'session/projections 提供全部完整字段', { size: 12.5, fill: t.ink3 }),
+  return doc(1120, 444, 'dsh-lazy-session-list 按需加载流程与体积对比', '展示懒加载三步机制与 1,272 个真实会话的响应体积对比。', t, [
+    sectionHeader(t, 'HOW IT WORKS & BENCHMARK', '只拉列表索引，按需补全详情', '独立宿主插件，面向任意插件组合，不猜测也不硬编码第三方字段'),
+    flowSvg,
+    // Clean benchmark card
+    rect(56, 254, 1008, 158, { rx: 16, fill: t.bgSubtle, stroke: t.border }),
+    text(82, 284, '真实样本响应体积对比（1,272 个会话，隔离重放默认策略）', { size: 14.5, weight: 600, fill: t.ink1 }),
+    pill(924, 272, 114, 24, '体积减少 92.3%', { fill: t.successSoft, stroke: t.successRing, textFill: t.success, size: 11.5, weight: 600 }),
 
-    `  <line x1="822" y1="225" x2="858" y2="225" stroke="${t.lazy}" stroke-width="1.5" marker-end="url(#arrBrand)"/>`,
+    text(82, 328, '未启用（全量）', { size: 13, fill: t.ink2 }),
+    rect(210, 315, 646, 26, { rx: 6, fill: t.dangerSoft, stroke: t.dangerRing }),
+    text(1038, 328, '9.33 MB', { size: 14, weight: 600, fill: t.danger, mono: true, anchor: 'end' }),
 
-    box(864, 158, 368, 134, { rx: 12, fill: t.surface, stroke: t.border }),
-    pill(882, 176, 146, 24, '03 · UI 设置页热更新', { fill: t.successSoft, stroke: t.successBorder, textFill: t.success, size: 12, weight: 600 }),
-    txt(882, 220, '随时增删保留键', { size: 15.5, weight: 600, fill: t.ink1 }),
-    txt(882, 248, '勾选原生键或添加自定义索引键，', { size: 13, fill: t.ink2 }),
-    txt(882, 270, '保存后对下次列表请求即时生效，无需重启', { size: 12.5, fill: t.ink3 }),
-
-    // Bottom real payload comparison chart
-    box(48, 316, 1184, 192, { rx: 12, fill: t.surface, stroke: t.border }),
-    txt(72, 348, '真实实例列表响应体积对比（1,272 个会话样本，隔离重放默认策略）', { size: 15.5, weight: 600, fill: t.ink1 }),
-    pill(1058, 335, 150, 26, '解压 JSON -92.3%', { fill: t.successSoft, stroke: t.successBorder, textFill: t.success, size: 12, weight: 600 }),
-
-    // Bar 1: Before
-    txt(72, 396, '未启用插件（全量返回）', { size: 13.5, weight: 500, fill: t.ink2 }),
-    box(254, 380, 770, 32, { rx: 6, fill: t.dangerSoft, stroke: t.dangerBorder }),
-    txt(1040, 396, '9.33 MB（9,329,237 字节）', { size: 13.5, weight: 600, fill: t.danger }),
-
-    // Bar 2: After (7.7% of 770 ≈ 60px)
-    txt(72, 444, '启用默认 4 键索引', { size: 13.5, weight: 600, fill: t.ink1 }),
-    box(254, 428, 770, 32, { rx: 6, fill: t.subtle, stroke: t.border }),
-    box(254, 428, 60, 32, { rx: 6, fill: t.lazy }),
-    txt(328, 444, '0.72 MB（715,991 字节）', { size: 13.5, weight: 600, fill: t.lazy }),
-
-    txt(72, 486, '另在 2,700 个会话的 DSH 实例上实测：列表 projection 键从 17 个缩至 4 个，解压 JSON 从 4.00 MB 降至 1.48 MB（-63%）；实际收益随会话数与插件数变化。', { size: 12, fill: t.ink3 }),
+    text(82, 368, '默认 4 键索引', { size: 13, weight: 600, fill: t.ink1 }),
+    rect(210, 355, 646, 26, { rx: 6, fill: t.surface, stroke: t.border }),
+    rect(210, 355, 50, 26, { rx: 6, fill: t.lazy }),
+    text(274, 368, '0.72 MB', { size: 14, weight: 700, fill: t.lazy, mono: true }),
+    text(1038, 368, '另有 2,700 会话实测 -63%', { size: 12, fill: t.ink3, anchor: 'end' }),
   ].join('\n'))
 }
 
-// ── Manifest of all generated assets & stale files to clean up ──────────────
+// ── Manifest ────────────────────────────────────────────────────────────────
 
 const ASSETS = [
-  // Root: dsh-better-dsh
   ['docs/assets/hero', rootHero],
   ['docs/assets/workflow', rootWorkflow],
   ['docs/assets/capabilities', rootCapabilities],
   ['docs/assets/settings', rootSettings],
-  // Subpackages
   ['packages/dsh-better-goal/docs/assets/hero', goalHero],
   ['packages/dsh-better-goal/docs/assets/lifecycle', goalLifecycle],
   ['packages/dsh-better-subagent/docs/assets/hero', subagentHero],
@@ -854,41 +879,6 @@ const ASSETS = [
   ['packages/dsh-lazy-session-list/docs/assets/comparison', lazyComparison],
 ]
 
-const STALE = [
-  'docs/assets/quickstart-light.svg',
-  'docs/assets/quickstart-dark.svg',
-  'docs/assets/architecture-light.svg',
-  'docs/assets/architecture-dark.svg',
-  'docs/assets/plugins-light.svg',
-  'docs/assets/plugins-dark.svg',
-  'packages/dsh-better-goal/docs/assets/banner-light.svg',
-  'packages/dsh-better-goal/docs/assets/banner-dark.svg',
-  'packages/dsh-better-goal/docs/assets/ownership-light.svg',
-  'packages/dsh-better-goal/docs/assets/ownership-dark.svg',
-  'packages/dsh-better-subagent/docs/assets/banner-light.svg',
-  'packages/dsh-better-subagent/docs/assets/banner-dark.svg',
-  'packages/dsh-better-subagent/docs/assets/ownership-light.svg',
-  'packages/dsh-better-subagent/docs/assets/ownership-dark.svg',
-  'packages/dsh-better-compact/docs/assets/banner-light.svg',
-  'packages/dsh-better-compact/docs/assets/banner-dark.svg',
-  'packages/dsh-better-compact/docs/assets/ownership-light.svg',
-  'packages/dsh-better-compact/docs/assets/ownership-dark.svg',
-  'packages/dsh-better-ask-user/docs/assets/banner-light.svg',
-  'packages/dsh-better-ask-user/docs/assets/banner-dark.svg',
-  'packages/dsh-better-ask-user/docs/assets/ownership-light.svg',
-  'packages/dsh-better-ask-user/docs/assets/ownership-dark.svg',
-  'packages/dsh-better-ptc/docs/assets/banner-light.svg',
-  'packages/dsh-better-ptc/docs/assets/banner-dark.svg',
-  'packages/dsh-better-ptc/docs/assets/ownership-light.svg',
-  'packages/dsh-better-ptc/docs/assets/ownership-dark.svg',
-  'packages/dsh-lazy-session-list/docs/assets/loading-flow.svg',
-  'packages/dsh-lazy-session-list/docs/assets/payload-comparison.svg',
-]
-
-for (const rel of STALE) {
-  await rm(join(ROOT, rel), { force: true })
-}
-
 let count = 0
 for (const [base, render] of ASSETS) {
   for (const mode of ['light', 'dark']) {
@@ -899,4 +889,4 @@ for (const [base, render] of ASSETS) {
   }
 }
 
-console.log(`Generated ${count} SVGs across 7 repositories and removed ${STALE.length} stale assets.`)
+console.log(`Generated ${count} modern minimalist SVGs across 7 repositories.`)

@@ -1,62 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520" role="img" aria-labelledby="title desc">
-  <title id="title">Better DSH — DeepSeek Harness 增强插件全家桶</title>
-  <desc id="desc">一次安装，为 DeepSeek Harness 装配五个协同工作的独立增强插件与工程预设。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="440" viewBox="0 0 1120 440" role="img" aria-labelledby="title desc">
+  <title id="title">Better DSH — DeepSeek Harness 增强插件套件</title>
+  <desc id="desc">装一次，让 DeepSeek Harness 扛得住长任务工程开发。</desc>
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#C5D0DE"/></marker>
-    <marker id="arrBrand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#246FA3"/></marker>
-    <marker id="arrGoal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#15805B"/></marker>
-    <marker id="arrSub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#6D4AFF"/></marker>
-    <marker id="arrPtc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#0E7490"/></marker>
+    <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="122%">
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="rgba(9, 9, 11, 0.06)"/>
+    </filter>
+    <filter id="softShadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="rgba(9, 9, 11, 0.06)"/>
+    </filter>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#D4D4D8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#0284C7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrowGoal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#059669" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrowSub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#7C3AED" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
   </defs>
-  <rect x="0.5" y="0.5" width="1279" height="519" rx="16" fill="#F8FAFC" stroke="#DCE3EC" stroke-width="1"/>
-  <rect x="48" y="48" width="268" height="30" rx="15" fill="#EAF4FB" stroke="#B9DAF0" stroke-width="1"/>
-  <circle cx="62" cy="63" r="4" fill="#246FA3"/>
-  <text x="74" y="63" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" font-weight="600" fill="#246FA3" text-anchor="start" dominant-baseline="central">omdsh-dev · DeepSeek Harness</text>
-  <text x="48" y="126" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="52" font-weight="700" fill="#0F172A" text-anchor="start" dominant-baseline="central" letter-spacing="-0.8">Better DSH</text>
-  <text x="48" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="20" font-weight="500" fill="#246FA3" text-anchor="start" dominant-baseline="central">dsh-better-dsh</text>
-  <text x="48" y="228" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="22" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">装一次，让 DSH 扛得住长任务工程开发</text>
-  <text x="48" y="262" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">五个独立插件 + 两套工程预设 + 统一集成设置台，开箱即用。</text>
-  <rect x="48" y="304" width="168" height="72" rx="10" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
-  <text x="64" y="330" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">长任务不断档</text>
-  <text x="64" y="354" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">自动续跑 · 随时刹车</text>
-  <rect x="230" y="304" width="168" height="72" rx="10" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
-  <text x="246" y="330" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">多模型齐发力</text>
-  <text x="246" y="354" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">Codex / Claude CLI</text>
-  <rect x="412" y="304" width="168" height="72" rx="10" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
-  <text x="428" y="330" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">长会话不失忆</text>
-  <text x="428" y="354" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start" dominant-baseline="central">按目标压缩 · 可视化</text>
-  <rect x="48" y="404" width="532" height="40" rx="9" fill="#0F172A" stroke="#1E293B" stroke-width="1"/>
-  <text x="64" y="424" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600" fill="#94A3B8" text-anchor="start" dominant-baseline="central">$</text>
-  <text x="78" y="424" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="500" fill="#7DD3FC" text-anchor="start" dominant-baseline="central">dsh plugin --profile &lt;profile&gt; add dsh-better-dsh</text>
-  <text x="48" y="474" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="13" font-weight="400" fill="#64748B" text-anchor="start" dominant-baseline="central">DSH 0.3.0-rc.1 · Apache-2.0 · 每个插件均支持单独安装</text>
-  <rect x="632" y="48" width="596" height="424" rx="14" fill="#FFFFFF" stroke="#DCE3EC" stroke-width="1"/>
-  <text x="656" y="82" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="16" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">一次安装获得的 5 项核心能力</text>
-  <rect x="1078" y="68" width="122" height="26" rx="13" fill="#EAF4FB" stroke="#B9DAF0" stroke-width="1"/>
-  <text x="1139" y="81" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12" font-weight="600" fill="#246FA3" text-anchor="middle" dominant-baseline="central">统一集成设置</text>
-  <line x1="656" y1="112" x2="1200" y2="112" stroke="#DCE3EC" stroke-width="1"/>
-  <rect x="656" y="132" width="544" height="52" rx="10" fill="#F1F5F9" stroke="#DCE3EC" stroke-width="1"/>
-  <circle cx="678" cy="158" r="5" fill="#15805B"/>
-  <text x="694" y="158" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">Goal</text>
-  <text x="786" y="158" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="600" fill="#15805B" text-anchor="start" dominant-baseline="central">长期目标自动推进</text>
-  <text x="1184" y="158" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="end" dominant-baseline="central">跨轮续跑 · 随时暂停 · 防空转</text>
-  <rect x="656" y="196" width="544" height="52" rx="10" fill="#F1F5F9" stroke="#DCE3EC" stroke-width="1"/>
-  <circle cx="678" cy="222" r="5" fill="#6D4AFF"/>
-  <text x="694" y="222" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">Subagent</text>
-  <text x="786" y="222" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="600" fill="#6D4AFF" text-anchor="start" dominant-baseline="central">CLI 子代理与分档</text>
-  <text x="1184" y="222" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="end" dominant-baseline="central">Codex / Claude 可续接 · fast / quality</text>
-  <rect x="656" y="260" width="544" height="52" rx="10" fill="#F1F5F9" stroke="#DCE3EC" stroke-width="1"/>
-  <circle cx="678" cy="286" r="5" fill="#B86207"/>
-  <text x="694" y="286" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">Compact</text>
-  <text x="786" y="286" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="600" fill="#B86207" text-anchor="start" dominant-baseline="central">可视化上下文压缩</text>
-  <text x="1184" y="286" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="end" dominant-baseline="central">4 种模式 · 拖拽预算 · 图片检查点</text>
-  <rect x="656" y="324" width="544" height="52" rx="10" fill="#F1F5F9" stroke="#DCE3EC" stroke-width="1"/>
-  <circle cx="678" cy="350" r="5" fill="#246FA3"/>
-  <text x="694" y="350" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">Ask User</text>
-  <text x="786" y="350" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="600" fill="#246FA3" text-anchor="start" dominant-baseline="central">交互式提问卡片</text>
-  <text x="1184" y="350" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="end" dominant-baseline="central">输入自动续期 · 移动端 · 审批不越权</text>
-  <rect x="656" y="388" width="544" height="52" rx="10" fill="#F1F5F9" stroke="#DCE3EC" stroke-width="1"/>
-  <circle cx="678" cy="414" r="5" fill="#0E7490"/>
-  <text x="694" y="414" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start" dominant-baseline="central">PTC</text>
-  <text x="786" y="414" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="14" font-weight="600" fill="#0E7490" text-anchor="start" dominant-baseline="central">脚本超时豁免</text>
-  <text x="1184" y="414" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="end" dominant-baseline="central">等待人类/子代理时冻结 run_code 计时</text>
+  <rect x="0.5" y="0.5" width="1119" height="439" rx="20" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
+  <rect x="56" y="52" width="188" height="28" rx="14" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="1"/>
+  <circle cx="69" cy="66" r="3.5" fill="#0284C7"/>
+  <text x="80" y="66" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600" fill="#0284C7" text-anchor="start" dominant-baseline="central">DEEPSEEK HARNESS SUITE</text>
+  <text x="56" y="126" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="48" font-weight="700" fill="#09090B" text-anchor="start" dominant-baseline="central" letter-spacing="-1.2">Better DSH</text>
+  <text x="56" y="180" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="20" font-weight="600" fill="#09090B" text-anchor="start" dominant-baseline="central">让 DSH 真正扛得住长任务工程开发</text>
+  <text x="56" y="214" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="14.5" font-weight="400" fill="#52525B" text-anchor="start" dominant-baseline="central">五个独立增强插件 · 两套工程预设 · 统一集成设置台</text>
+  <rect x="56" y="266" width="283" height="40" rx="10" fill="#18181B" stroke="#E4E4E7" stroke-width="1"/>
+  <text x="72" y="286" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="600" fill="#71717A" text-anchor="start" dominant-baseline="central">$</text>
+  <text x="87" y="286" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="500" fill="#F4F4F5" text-anchor="start" dominant-baseline="central">dsh plugin add dsh-better-dsh</text>
+  <text x="56" y="342" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#71717A" text-anchor="start" dominant-baseline="central">DSH 0.3.0-rc.1  ·  Apache-2.0  ·  支持整套装配或独立安装</text>
+  <rect x="588" y="44" width="476" height="352" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1" filter="url(#cardShadow)"/>
+  <text x="612" y="66" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12" font-weight="600" fill="#71717A" text-anchor="start" dominant-baseline="central">开箱即得的 5 项核心增强</text>
+
+  <rect x="612" y="96" width="34" height="34" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <g transform="translate(620,104) scale(0.750)" fill="none" stroke="#059669" color="#059669" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></g>
+  <text x="660" y="106" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="14.5" font-weight="600" fill="#09090B" text-anchor="start" dominant-baseline="central">Goal</text>
+  <text x="660" y="125" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#52525B" text-anchor="start" dominant-baseline="central">长期目标自动推进</text>
+  <rect x="962" y="101" width="78" height="24" rx="12" fill="#F4F4F6" stroke="#EFEFF1" stroke-width="1"/>
+  <text x="1001" y="113" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11.5" font-weight="500" fill="#52525B" text-anchor="middle" dominant-baseline="central">跨轮续跑</text>
+  <line x1="612" y1="142" x2="1040" y2="142" stroke="#EFEFF1" stroke-width="1"/>
+  <rect x="612" y="154" width="34" height="34" rx="10" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
+  <g transform="translate(620,162) scale(0.750)" fill="none" stroke="#7C3AED" color="#7C3AED" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7"/><path d="M18 10.5c0 4-3.5 5-9.5 5"/></g>
+  <text x="660" y="164" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="14.5" font-weight="600" fill="#09090B" text-anchor="start" dominant-baseline="central">Subagent</text>
+  <text x="660" y="183" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#52525B" text-anchor="start" dominant-baseline="central">Codex / Claude CLI 分档路由</text>
+  <rect x="962" y="159" width="78" height="24" rx="12" fill="#F4F4F6" stroke="#EFEFF1" stroke-width="1"/>
+  <text x="1001" y="171" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11.5" font-weight="500" fill="#52525B" text-anchor="middle" dominant-baseline="central">多模型</text>
+  <line x1="612" y1="200" x2="1040" y2="200" stroke="#EFEFF1" stroke-width="1"/>
+  <rect x="612" y="212" width="34" height="34" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+  <g transform="translate(620,220) scale(0.750)" fill="none" stroke="#D97706" color="#D97706" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 4.5 9-4.5"/></g>
+  <text x="660" y="222" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="14.5" font-weight="600" fill="#09090B" text-anchor="start" dominant-baseline="central">Compact</text>
+  <text x="660" y="241" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#52525B" text-anchor="start" dominant-baseline="central">4 种模式与可视化预算</text>
+  <rect x="962" y="217" width="78" height="24" rx="12" fill="#F4F4F6" stroke="#EFEFF1" stroke-width="1"/>
+  <text x="1001" y="229" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11.5" font-weight="500" fill="#52525B" text-anchor="middle" dominant-baseline="central">不丢主线</text>
+  <line x1="612" y1="258" x2="1040" y2="258" stroke="#EFEFF1" stroke-width="1"/>
+  <rect x="612" y="270" width="34" height="34" rx="10" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="1"/>
+  <g transform="translate(620,278) scale(0.750)" fill="none" stroke="#0284C7" color="#0284C7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4.5"/></g>
+  <text x="660" y="280" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="14.5" font-weight="600" fill="#09090B" text-anchor="start" dominant-baseline="central">Ask User</text>
+  <text x="660" y="299" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#52525B" text-anchor="start" dominant-baseline="central">Markdown 卡片与输入续期</text>
+  <rect x="962" y="275" width="78" height="24" rx="12" fill="#F4F4F6" stroke="#EFEFF1" stroke-width="1"/>
+  <text x="1001" y="287" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11.5" font-weight="500" fill="#52525B" text-anchor="middle" dominant-baseline="central">守住审批</text>
+  <line x1="612" y1="316" x2="1040" y2="316" stroke="#EFEFF1" stroke-width="1"/>
+  <rect x="612" y="328" width="34" height="34" rx="10" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1"/>
+  <g transform="translate(620,336) scale(0.750)" fill="none" stroke="#0891B2" color="#0891B2" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M10 2h4"/><path d="M10 10.5v5"/><path d="M14 10.5v5"/></g>
+  <text x="660" y="338" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="14.5" font-weight="600" fill="#09090B" text-anchor="start" dominant-baseline="central">PTC</text>
+  <text x="660" y="357" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#52525B" text-anchor="start" dominant-baseline="central">阻塞等待自动冻结计时</text>
+  <rect x="962" y="333" width="78" height="24" rx="12" fill="#F4F4F6" stroke="#EFEFF1" stroke-width="1"/>
+  <text x="1001" y="345" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="11.5" font-weight="500" fill="#52525B" text-anchor="middle" dominant-baseline="central">零超时</text>
 </svg>
