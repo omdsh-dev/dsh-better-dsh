@@ -3,55 +3,55 @@
   <desc id="desc">五个插件在一次复杂长程工程任务中的顺畅接力。</desc>
   <defs>
     <filter id="cardShadow" x="-8%" y="-8%" width="116%" height="122%">
-      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="rgba(9, 9, 11, 0.06)"/>
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="rgba(17, 19, 24, 0.055)"/>
     </filter>
     <filter id="softShadow" x="-6%" y="-6%" width="112%" height="118%">
-      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="rgba(9, 9, 11, 0.06)"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="rgba(17, 19, 24, 0.055)"/>
     </filter>
-    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#D4D4D8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
-    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#0284C7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#CFD4DE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrowAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#4176E6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
     <marker id="arrowGoal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#059669" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
-    <marker id="arrowSub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#7C3AED" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrowSub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,2 L8,5 L1,8" fill="none" stroke="#6D28D9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
   </defs>
-  <rect x="0.5" y="0.5" width="1119" height="411" rx="20" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1"/>
-  <text x="56" y="44" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#71717A" text-anchor="start" dominant-baseline="central" letter-spacing="1.4">WORKFLOW</text>
-  <text x="56" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="26" font-weight="700" fill="#09090B" text-anchor="start" dominant-baseline="central" letter-spacing="-0.4">一次长任务，五个插件无缝接力</text>
-  <text x="56" y="108" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="14.5" font-weight="400" fill="#52525B" text-anchor="start" dominant-baseline="central">从下达目标到最终交付，全程无需人工盯梢</text>
-  <rect x="46" y="150" width="172" height="178" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1" filter="url(#softShadow)"/>
-  <text x="132" y="172" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#71717A" text-anchor="middle" dominant-baseline="central">01</text>
+  <rect x="0.5" y="0.5" width="1119" height="411" rx="20" fill="#FFFFFF" stroke="#E4E6EC" stroke-width="1"/>
+  <text x="56" y="44" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#6E7485" text-anchor="start" dominant-baseline="central" letter-spacing="1.4">WORKFLOW</text>
+  <text x="56" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="26" font-weight="700" fill="#111318" text-anchor="start" dominant-baseline="central" letter-spacing="-0.4">一次长任务，五个插件无缝接力</text>
+  <text x="56" y="108" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="14.5" font-weight="400" fill="#4B5160" text-anchor="start" dominant-baseline="central">从下达目标到最终交付，全程无需人工盯梢</text>
+  <rect x="46" y="150" width="172" height="178" rx="16" fill="#FFFFFF" stroke="#E4E6EC" stroke-width="1" filter="url(#softShadow)"/>
+  <text x="132" y="172" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#6E7485" text-anchor="middle" dominant-baseline="central">01</text>
   <rect x="110" y="192" width="44" height="44" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
   <g transform="translate(121,203) scale(0.958)" fill="none" stroke="#059669" color="#059669" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></g>
-  <text x="132" y="264" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15.5" font-weight="600" fill="#09090B" text-anchor="middle" dominant-baseline="central">下达目标</text>
-  <text x="132" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#52525B" text-anchor="middle" dominant-baseline="central">/goal 跨轮推进</text>
-  <rect x="260" y="150" width="172" height="178" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1" filter="url(#softShadow)"/>
-  <text x="346" y="172" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#71717A" text-anchor="middle" dominant-baseline="central">02</text>
+  <text x="132" y="264" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15.5" font-weight="600" fill="#111318" text-anchor="middle" dominant-baseline="central">下达目标</text>
+  <text x="132" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#4B5160" text-anchor="middle" dominant-baseline="central">/goal 跨轮推进</text>
+  <rect x="260" y="150" width="172" height="178" rx="16" fill="#FFFFFF" stroke="#E4E6EC" stroke-width="1" filter="url(#softShadow)"/>
+  <text x="346" y="172" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#6E7485" text-anchor="middle" dominant-baseline="central">02</text>
   <rect x="324" y="192" width="44" height="44" rx="12" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1"/>
-  <g transform="translate(335,203) scale(0.958)" fill="none" stroke="#7C3AED" color="#7C3AED" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7"/><path d="M18 10.5c0 4-3.5 5-9.5 5"/></g>
-  <text x="346" y="264" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15.5" font-weight="600" fill="#09090B" text-anchor="middle" dominant-baseline="central">分档委派</text>
-  <text x="346" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#52525B" text-anchor="middle" dominant-baseline="central">CLI 子代理协同</text>
-  <rect x="474" y="150" width="172" height="178" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1" filter="url(#softShadow)"/>
-  <text x="560" y="172" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#71717A" text-anchor="middle" dominant-baseline="central">03</text>
+  <g transform="translate(335,203) scale(0.958)" fill="none" stroke="#6D28D9" color="#6D28D9" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7"/><path d="M18 10.5c0 4-3.5 5-9.5 5"/></g>
+  <text x="346" y="264" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15.5" font-weight="600" fill="#111318" text-anchor="middle" dominant-baseline="central">分档委派</text>
+  <text x="346" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#4B5160" text-anchor="middle" dominant-baseline="central">CLI 子代理协同</text>
+  <rect x="474" y="150" width="172" height="178" rx="16" fill="#FFFFFF" stroke="#E4E6EC" stroke-width="1" filter="url(#softShadow)"/>
+  <text x="560" y="172" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#6E7485" text-anchor="middle" dominant-baseline="central">03</text>
   <rect x="538" y="192" width="44" height="44" rx="12" fill="#ECFEFF" stroke="#A5F3FC" stroke-width="1"/>
   <g transform="translate(549,203) scale(0.958)" fill="none" stroke="#0891B2" color="#0891B2" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M10 2h4"/><path d="M10 10.5v5"/><path d="M14 10.5v5"/></g>
-  <text x="560" y="264" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15.5" font-weight="600" fill="#09090B" text-anchor="middle" dominant-baseline="central">等待免超时</text>
-  <text x="560" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#52525B" text-anchor="middle" dominant-baseline="central">冻结 run_code 计时</text>
-  <rect x="688" y="150" width="172" height="178" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1" filter="url(#softShadow)"/>
-  <text x="774" y="172" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#71717A" text-anchor="middle" dominant-baseline="central">04</text>
-  <rect x="752" y="192" width="44" height="44" rx="12" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="1"/>
-  <g transform="translate(763,203) scale(0.958)" fill="none" stroke="#0284C7" color="#0284C7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4.5"/></g>
-  <text x="774" y="264" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15.5" font-weight="600" fill="#09090B" text-anchor="middle" dominant-baseline="central">关键拍板</text>
-  <text x="774" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#52525B" text-anchor="middle" dominant-baseline="central">卡片续期 · 守审批</text>
-  <rect x="902" y="150" width="172" height="178" rx="16" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1" filter="url(#softShadow)"/>
-  <text x="988" y="172" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#71717A" text-anchor="middle" dominant-baseline="central">05</text>
+  <text x="560" y="264" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15.5" font-weight="600" fill="#111318" text-anchor="middle" dominant-baseline="central">等待免超时</text>
+  <text x="560" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#4B5160" text-anchor="middle" dominant-baseline="central">冻结 run_code 计时</text>
+  <rect x="688" y="150" width="172" height="178" rx="16" fill="#FFFFFF" stroke="#E4E6EC" stroke-width="1" filter="url(#softShadow)"/>
+  <text x="774" y="172" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#6E7485" text-anchor="middle" dominant-baseline="central">04</text>
+  <rect x="752" y="192" width="44" height="44" rx="12" fill="#EEF4FF" stroke="#C2D6FC" stroke-width="1"/>
+  <g transform="translate(763,203) scale(0.958)" fill="none" stroke="#4176E6" color="#4176E6" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 14a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4.5"/></g>
+  <text x="774" y="264" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15.5" font-weight="600" fill="#111318" text-anchor="middle" dominant-baseline="central">关键拍板</text>
+  <text x="774" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#4B5160" text-anchor="middle" dominant-baseline="central">卡片续期 · 守审批</text>
+  <rect x="902" y="150" width="172" height="178" rx="16" fill="#FFFFFF" stroke="#E4E6EC" stroke-width="1" filter="url(#softShadow)"/>
+  <text x="988" y="172" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#6E7485" text-anchor="middle" dominant-baseline="central">05</text>
   <rect x="966" y="192" width="44" height="44" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
   <g transform="translate(977,203) scale(0.958)" fill="none" stroke="#D97706" color="#D97706" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 4.5 9-4.5"/></g>
-  <text x="988" y="264" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15.5" font-weight="600" fill="#09090B" text-anchor="middle" dominant-baseline="central">轻装续跑</text>
-  <text x="988" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#52525B" text-anchor="middle" dominant-baseline="central">按目标精准压缩</text>
-  <line x1="222" y1="239" x2="254" y2="239" stroke="#D4D4D8" stroke-width="1.6" marker-end="url(#arrowMuted)"/>
-  <line x1="436" y1="239" x2="468" y2="239" stroke="#D4D4D8" stroke-width="1.6" marker-end="url(#arrowMuted)"/>
-  <line x1="650" y1="239" x2="682" y2="239" stroke="#D4D4D8" stroke-width="1.6" marker-end="url(#arrowMuted)"/>
-  <line x1="864" y1="239" x2="896" y2="239" stroke="#D4D4D8" stroke-width="1.6" marker-end="url(#arrowMuted)"/>
-  <rect x="56" y="350" width="1008" height="38" rx="10" fill="#FAFAFB" stroke="#EFEFF1" stroke-width="1"/>
-  <g transform="translate(72,361) scale(0.667)" fill="none" stroke="#0284C7" color="#0284C7" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8 3.7-3.8"/></g>
-  <text x="98" y="369" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="13" font-weight="400" fill="#52525B" text-anchor="start" dominant-baseline="central">内置工程预设（eng-ptc / eng）与限时后台任务退出守卫，防止测试或构建尚未跑完就被提前收尾</text>
+  <text x="988" y="264" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="15.5" font-weight="600" fill="#111318" text-anchor="middle" dominant-baseline="central">轻装续跑</text>
+  <text x="988" y="290" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="12.5" font-weight="400" fill="#4B5160" text-anchor="middle" dominant-baseline="central">交接摘要 · 保 KV 缓存</text>
+  <line x1="222" y1="239" x2="254" y2="239" stroke="#CFD4DE" stroke-width="1.6" marker-end="url(#arrowMuted)"/>
+  <line x1="436" y1="239" x2="468" y2="239" stroke="#CFD4DE" stroke-width="1.6" marker-end="url(#arrowMuted)"/>
+  <line x1="650" y1="239" x2="682" y2="239" stroke="#CFD4DE" stroke-width="1.6" marker-end="url(#arrowMuted)"/>
+  <line x1="864" y1="239" x2="896" y2="239" stroke="#CFD4DE" stroke-width="1.6" marker-end="url(#arrowMuted)"/>
+  <rect x="56" y="350" width="1008" height="38" rx="10" fill="#F6F7F9" stroke="#ECEEF2" stroke-width="1"/>
+  <g transform="translate(72,361) scale(0.667)" fill="none" stroke="#4176E6" color="#4176E6" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8 3.7-3.8"/></g>
+  <text x="98" y="369" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif" font-size="13" font-weight="400" fill="#4B5160" text-anchor="start" dominant-baseline="central">内置工程预设（eng-ptc / eng）与限时后台任务退出守卫，防止测试或构建尚未跑完就被提前收尾</text>
 </svg>

@@ -20,93 +20,93 @@ const MONO = "'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 
 const THEMES = {
   light: {
     bg: '#FFFFFF',
-    bgSubtle: '#FAFAFB',
-    bgMuted: '#F4F4F6',
+    bgSubtle: '#F6F7F9',
+    bgMuted: '#EFEFF3',
     surface: '#FFFFFF',
-    border: '#E4E4E7',
-    borderSubtle: '#EFEFF1',
-    borderStrong: '#D4D4D8',
-    ink1: '#09090B',
-    ink2: '#52525B',
-    ink3: '#71717A',
-    ink4: '#A1A1AA',
-    shadow: 'rgba(9, 9, 11, 0.06)',
-    codeBg: '#18181B',
-    codeText: '#F4F4F5',
-    codeAccent: '#7DD3FC',
-    codeDim: '#71717A',
-    brand: '#0284C7',
-    brandSoft: '#F0F9FF',
-    brandRing: '#BAE6FD',
+    border: '#E4E6EC',
+    borderSubtle: '#ECEEF2',
+    borderStrong: '#CFD4DE',
+    ink1: '#111318',
+    ink2: '#4B5160',
+    ink3: '#6E7485',
+    ink4: '#9AA0AE',
+    shadow: 'rgba(17, 19, 24, 0.055)',
+    codeBg: '#17181B',
+    codeText: '#ECEEF2',
+    codeAccent: '#7AAAFF',
+    codeDim: '#7C8292',
+    brand: '#4176E6',
+    brandSoft: '#EEF4FF',
+    brandRing: '#C2D6FC',
     goal: '#059669',
     goalSoft: '#ECFDF5',
     goalRing: '#A7F3D0',
-    subagent: '#7C3AED',
+    subagent: '#6D28D9',
     subagentSoft: '#F5F3FF',
     subagentRing: '#DDD6FE',
     compact: '#D97706',
     compactSoft: '#FFFBEB',
     compactRing: '#FDE68A',
-    ask: '#0284C7',
-    askSoft: '#F0F9FF',
-    askRing: '#BAE6FD',
+    ask: '#4176E6',
+    askSoft: '#EEF4FF',
+    askRing: '#C2D6FC',
     ptc: '#0891B2',
     ptcSoft: '#ECFEFF',
     ptcRing: '#A5F3FC',
-    lazy: '#0284C7',
-    lazySoft: '#F0F9FF',
-    lazyRing: '#BAE6FD',
-    danger: '#E11D48',
-    dangerSoft: '#FFF1F2',
-    dangerRing: '#FECDD3',
+    lazy: '#4176E6',
+    lazySoft: '#EEF4FF',
+    lazyRing: '#C2D6FC',
+    danger: '#DC2626',
+    dangerSoft: '#FEF2F2',
+    dangerRing: '#FECACA',
     success: '#059669',
     successSoft: '#ECFDF5',
     successRing: '#A7F3D0',
   },
   dark: {
-    bg: '#09090B',
-    bgSubtle: '#111114',
-    bgMuted: '#18181B',
-    surface: '#111114',
-    border: '#27272A',
-    borderSubtle: '#1F1F23',
-    borderStrong: '#52525B',
-    ink1: '#FAFAFA',
-    ink2: '#B4B4BE',
-    ink3: '#8E8E98',
-    ink4: '#63636E',
-    shadow: 'rgba(0, 0, 0, 0.45)',
-    codeBg: '#141418',
-    codeText: '#E4E4E7',
-    codeAccent: '#38BDF8',
-    codeDim: '#71717A',
-    brand: '#38BDF8',
-    brandSoft: '#0B1F2E',
-    brandRing: '#164E63',
+    bg: '#111214',
+    bgSubtle: '#17181B',
+    bgMuted: '#1E2024',
+    surface: '#17181B',
+    border: '#2A2D34',
+    borderSubtle: '#22252B',
+    borderStrong: '#4A4F5C',
+    ink1: '#ECEEF2',
+    ink2: '#B0B5C2',
+    ink3: '#878D9C',
+    ink4: '#606674',
+    shadow: 'rgba(0, 0, 0, 0.36)',
+    codeBg: '#0D0E10',
+    codeText: '#E4E6EB',
+    codeAccent: '#7AAAFF',
+    codeDim: '#737988',
+    brand: '#7AAAFF',
+    brandSoft: '#152238',
+    brandRing: '#284574',
     goal: '#34D399',
-    goalSoft: '#09231B',
-    goalRing: '#14533F',
+    goalSoft: '#0D261F',
+    goalRing: '#175440',
     subagent: '#A78BFA',
-    subagentSoft: '#1B142E',
-    subagentRing: '#3B2870',
+    subagentSoft: '#1E1633',
+    subagentRing: '#3D2B73',
     compact: '#FBBF24',
-    compactSoft: '#251B0A',
-    compactRing: '#5C3F12',
-    ask: '#38BDF8',
-    askSoft: '#0B1F2E',
-    askRing: '#164E63',
+    compactSoft: '#291E0B',
+    compactRing: '#5E4213',
+    ask: '#7AAAFF',
+    askSoft: '#152238',
+    askRing: '#284574',
     ptc: '#22D3EE',
-    ptcSoft: '#08232A',
-    ptcRing: '#15515E',
-    lazy: '#38BDF8',
-    lazySoft: '#0B1F2E',
-    lazyRing: '#164E63',
+    ptcSoft: '#0B242B',
+    ptcRing: '#165260',
+    lazy: '#7AAAFF',
+    lazySoft: '#152238',
+    lazyRing: '#284574',
     danger: '#FB7185',
-    dangerSoft: '#281118',
-    dangerRing: '#5F1D2E',
+    dangerSoft: '#2B131A',
+    dangerRing: '#612031',
     success: '#34D399',
-    successSoft: '#09231B',
-    successRing: '#14533F',
+    successSoft: '#0D261F',
+    successRing: '#175440',
   },
 }
 
@@ -230,33 +230,34 @@ function sectionHeader(t, eyebrow, title, subtitle) {
 
 function rootHero(t) {
   const modules = [
-    { ic: 'target', name: 'Goal', desc: '长期目标自动推进', tag: '跨轮续跑', color: t.goal, soft: t.goalSoft, ring: t.goalRing },
-    { ic: 'branch', name: 'Subagent', desc: 'Codex / Claude CLI 分档路由', tag: '多模型', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
-    { ic: 'layers', name: 'Compact', desc: '6 种模式与 KV 缓存复用', tag: '不丢主线', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
-    { ic: 'message', name: 'Ask User', desc: 'Markdown 卡片与输入续期', tag: '守住审批', color: t.ask, soft: t.askSoft, ring: t.askRing },
-    { ic: 'pauseTimer', name: 'PTC', desc: '阻塞等待自动冻结计时', tag: '零超时', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
+    { ic: 'target', name: 'Goal', desc: '长期目标跨轮推进与随时刹车', tag: '跨轮续跑', color: t.goal, soft: t.goalSoft, ring: t.goalRing },
+    { ic: 'branch', name: 'Subagent', desc: 'Codex / Claude CLI 分档委派', tag: '多模型', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
+    { ic: 'layers', name: 'Compact', desc: '6 种模式 · 默认 handoff 保缓存', tag: '保 KV 缓存', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
+    { ic: 'message', name: 'Ask User', desc: 'Markdown 卡片与输入自动续期', tag: '守住审批', color: t.ask, soft: t.askSoft, ring: t.askRing },
+    { ic: 'pauseTimer', name: 'PTC', desc: '阻塞等待期间自动冻结计时', tag: '零超时', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
   ]
 
   const listSvg = modules.map((m, i) => {
     const y = 84 + i * 58
     const sep = i > 0 ? `  <line x1="612" y1="${y}" x2="1040" y2="${y}" stroke="${t.borderSubtle}" stroke-width="1"/>` : ''
+    const tagW = m.tag.length > 4 ? 86 : 76
     return [
       sep,
       iconBadge(m.ic, 612, y + 12, 34, m.color, m.soft, m.ring),
       text(660, y + 22, m.name, { size: 14.5, weight: 600, fill: t.ink1 }),
       text(660, y + 41, m.desc, { size: 12.5, fill: t.ink2 }),
-      pill(962, y + 17, 78, 24, m.tag, { fill: t.bgMuted, stroke: t.borderSubtle, textFill: t.ink2, size: 11.5 }),
+      pill(1040 - tagW, y + 17, tagW, 24, m.tag, { fill: t.bgMuted, stroke: t.borderSubtle, textFill: t.ink2, size: 11.5 }),
     ].join('\n')
   }).join('\n')
 
   return doc(1120, 440, 'Better DSH — DeepSeek Harness 增强插件套件', '装一次，让 DeepSeek Harness 扛得住长任务工程开发。', t, [
     // Left Hero Lockup
-    pill(56, 52, 188, 28, 'DEEPSEEK HARNESS SUITE', { fill: t.brandSoft, stroke: t.brandRing, textFill: t.brand, size: 11, weight: 600, mono: true, dot: t.brand }),
+    pill(56, 52, 194, 28, 'DEEPSEEK HARNESS SUITE', { fill: t.brandSoft, stroke: t.brandRing, textFill: t.brand, size: 11, weight: 600, mono: true, dot: t.brand }),
     text(56, 126, 'Better DSH', { size: 48, weight: 700, fill: t.ink1, spacing: -1.2 }),
     text(56, 180, '让 DSH 真正扛得住长任务工程开发', { size: 20, weight: 600, fill: t.ink1 }),
     text(56, 214, '五个独立增强插件 · 两套工程预设 · 统一集成设置台', { size: 14.5, fill: t.ink2 }),
     cmdPill(56, 266, 476, 'dsh plugin add dsh-better-dsh', t),
-    text(56, 342, 'DSH 0.3.0-rc.1  ·  Apache-2.0  ·  支持整套装配或独立安装', { size: 12.5, fill: t.ink3 }),
+    text(56, 342, 'DSH 0.3.x  ·  Apache-2.0  ·  推荐整套安装，也支持按需单装', { size: 12.5, fill: t.ink3 }),
 
     // Right sleek floating module stack
     rect(588, 44, 476, 352, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
@@ -269,7 +270,7 @@ function rootCapabilities(t) {
   const rows = [
     { ic: 'target', name: 'Goal', before: '每轮手动催进度，关页面就断', after: '持久化自动推进，随时暂停改向', color: t.goal, soft: t.goalSoft, ring: t.goalRing },
     { ic: 'branch', name: 'Subagent', before: '所有子任务挤在同一个模型', after: 'fast / quality 分档 + Codex / Claude CLI', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
-    { ic: 'layers', name: 'Compact', before: '压缩像黑盒，一压就丢 KV 缓存', after: '6 种模式 + 拖拽预算条 + 图片检查点', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
+    { ic: 'layers', name: 'Compact', before: '压缩像黑盒，一压就丢 KV 缓存', after: '默认 handoff 保缓存 · 6 种模式 + 拖拽预算条', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
     { ic: 'message', name: 'Ask User', before: '写一半超时，选项复杂难读', after: 'Markdown 卡片 + 输入续期 + 审批保底', color: t.ask, soft: t.askSoft, ring: t.askRing },
     { ic: 'pauseTimer', name: 'PTC', before: '脚本等子代理或等人直接耗超时', after: '阻塞等待冻结计时，普通调用照常限流', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
   ]
@@ -305,7 +306,7 @@ function rootWorkflow(t) {
     { num: '02', ic: 'branch', title: '分档委派', sub: 'CLI 子代理协同', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
     { num: '03', ic: 'pauseTimer', title: '等待免超时', sub: '冻结 run_code 计时', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
     { num: '04', ic: 'message', title: '关键拍板', sub: '卡片续期 · 守审批', color: t.ask, soft: t.askSoft, ring: t.askRing },
-    { num: '05', ic: 'layers', title: '轻装续跑', sub: '按目标精准压缩', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
+    { num: '05', ic: 'layers', title: '轻装续跑', sub: '交接摘要 · 保 KV 缓存', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
   ]
 
   const xs = [132, 346, 560, 774, 988]
@@ -390,14 +391,15 @@ function rootSettings(t) {
 
 // ── 2. Subpackage Hero Template ─────────────────────────────────────────────
 
-function subHero(t, { pkg, ic, title, sub, accent, soft, ring, cmd, rightVisual }) {
+function subHero(t, { pkg, ic, title, sub, accent, soft, ring, cmd, footerNote, rightVisual }) {
+  const note = footerNote ?? 'DSH 0.3.x  ·  Apache-2.0  ·  Better DSH 套装成员（推荐整套安装）'
   return doc(1120, 380, `${pkg} — ${title}`, sub, t, [
     iconBadge(ic, 56, 48, 38, accent, soft, ring),
     text(108, 67, pkg, { size: 15, weight: 600, fill: t.ink2, mono: true }),
     text(56, 134, title, { size: 32, weight: 700, fill: t.ink1, spacing: -0.6 }),
     text(56, 178, sub, { size: 15, fill: t.ink2 }),
     cmdPill(56, 228, 496, cmd, t),
-    text(56, 304, 'DSH 0.3.0-rc.1  ·  支持独立安装或随 Better DSH 装配', { size: 12.5, fill: t.ink3 }),
+    text(56, 304, note, { size: 12.5, fill: t.ink3 }),
     rightVisual,
   ].join('\n'))
 }
@@ -623,70 +625,74 @@ function compactHero(t) {
 }
 
 function compactModes(t) {
+  // 3×2 grid across 56..1064 (width 1008): 3 cards × 320 + 2 gaps × 24 = 1008
   const modes = [
-    { x: 56, y: 146, ic: 'sparkles', id: 'handoff', badge: '默认', title: '整段读入 · 末尾追加', sub: 'recent → SUMMARY_PREFIX，命中 KV 缓存', active: true },
-    { x: 396, y: 146, ic: 'layers', id: 'pre-handoff', badge: '前置摘要', title: '前段读入 · 摘要在前', sub: 'SUMMARY_PREFIX → recent 原文紧随', active: false },
-    { x: 56, y: 254, ic: 'terminal', id: 'agentic-handoff', badge: 'Sidechat', title: '内存 fork · 末尾追加', sub: '写 handoff_v{n}.md，10/12步催促降级', active: false },
-    { x: 396, y: 254, ic: 'terminal', id: 'agentic-pre-handoff', badge: 'Sidechat', title: '前段 fork · 摘要在前', sub: '工具 schema 不变，未写回退 pre-handoff', active: false },
-    { x: 56, y: 362, ic: 'shield', id: 'native', badge: '上游兼容', title: '宿主原生单次摘要', sub: '原样透传，沿用预算控制与只读诊断', active: false },
-    { x: 396, y: 362, ic: 'sliders', id: 'custom', badge: '自由定制', title: '正交组合与前缀覆盖', sub: '自选位置/生成方式，支持 {{handoffPath}}', active: false },
+    { col: 0, row: 0, ic: 'sparkles', id: 'handoff', badge: '默认', title: '整段读入 · 末尾追加', sub: '100% 命中 KV 缓存 · 兼容旧 goal', active: true },
+    { col: 1, row: 0, ic: 'layers', id: 'pre-handoff', badge: '前置摘要', title: '前段读入 · 摘要前置', sub: '摘要替换较早消息 · 原文紧随其后', active: false },
+    { col: 2, row: 0, ic: 'shield', id: 'native', badge: '上游兼容', title: '宿主原生单次摘要', sub: '零改动透传 · 共享预算与只读诊断', active: false },
+    { col: 0, row: 1, ic: 'terminal', id: 'agentic-handoff', badge: 'Sidechat', title: '内存 fork 整段 · 写文件', sub: '10/12 步催促 · 未写降级 handoff', active: false },
+    { col: 1, row: 1, ic: 'terminal', id: 'agentic-pre-handoff', badge: 'Sidechat', title: '前段 fork · 摘要前置', sub: '工具 schema 不变 · 未写降级前置', active: false },
+    { col: 2, row: 1, ic: 'sliders', id: 'custom', badge: '自由定制', title: '位置 / 生成 / 前缀正交组合', sub: '支持 {{handoffPath}} 等 12 个变量', active: false },
   ]
 
   const modeSvg = modes.map((m) => {
-    const idSize = m.id.length > 15 ? 12.5 : 13.5
-    const badgeW = m.badge.length > 4 ? 66 : 58
-    const badgeX = m.x + 322 - 16 - badgeW
+    const x = 56 + m.col * 344
+    const y = 142 + m.row * 112
+    const idSize = m.id.length > 16 ? 12.5 : 13.5
+    const badgeW = m.badge.length > 4 ? 66 : 56
+    const badgeX = x + 320 - 16 - badgeW
     return [
-      rect(m.x, m.y, 322, 94, { rx: 14, fill: t.surface, stroke: m.active ? t.compactRing : t.border, filter: 'softShadow' }),
-      iconBadge(m.ic, m.x + 16, m.y + 14, 28, m.active ? t.compact : t.ink2, m.active ? t.compactSoft : t.bgMuted, m.active ? t.compactRing : t.borderSubtle),
-      text(m.x + 54, m.y + 28, m.id, { size: idSize, weight: 600, fill: t.ink1, mono: true }),
-      pill(badgeX, m.y + 17, badgeW, 22, m.badge, { fill: m.active ? t.compactSoft : t.bgMuted, stroke: m.active ? t.compactRing : t.borderSubtle, textFill: m.active ? t.compact : t.ink3, size: 10.5, weight: 600 }),
-      text(m.x + 16, m.y + 58, m.title, { size: 13.5, weight: 600, fill: t.ink1 }),
-      text(m.x + 16, m.y + 78, m.sub, { size: 11.5, fill: t.ink2 }),
+      rect(x, y, 320, 98, { rx: 14, fill: t.surface, stroke: m.active ? t.compactRing : t.border, filter: 'softShadow' }),
+      iconBadge(m.ic, x + 16, y + 14, 28, m.active ? t.compact : t.ink2, m.active ? t.compactSoft : t.bgMuted, m.active ? t.compactRing : t.borderSubtle),
+      text(x + 54, y + 28, m.id, { size: idSize, weight: 600, fill: t.ink1, mono: true }),
+      pill(badgeX, y + 17, badgeW, 22, m.badge, { fill: m.active ? t.compactSoft : t.bgMuted, stroke: m.active ? t.compactRing : t.borderSubtle, textFill: m.active ? t.compact : t.ink3, size: 10.5, weight: 600 }),
+      text(x + 16, y + 60, m.title, { size: 13.5, weight: 600, fill: t.ink1 }),
+      text(x + 16, y + 81, m.sub, { size: 12, fill: t.ink2 }),
     ].join('\n')
   }).join('\n')
 
-  return doc(1120, 524, 'dsh-better-compact 六种压缩模式与增强能力', '展示六种压缩模式、handoff 与 pre-handoff 的消息顺序对比、Sidechat 写锁以及思考等级继承能力。', t, [
-    sectionHeader(t, 'MODES & ORTHOGONAL FLOW', '六种压缩模式，默认 handoff 复用 KV 缓存', '读入范围（整段 / 前段）与生成方式（单次 / Sidechat）正交组合，旧 goal 配置自动兼容'),
+  return doc(1120, 566, 'dsh-better-compact 六种压缩模式与增强能力', '展示六种压缩模式、handoff 与 pre-handoff 的压缩后消息顺序对比、Sidechat 写锁与思考等级继承能力。', t, [
+    sectionHeader(t, 'MODES & 3-STAGE ORDER', '六种压缩模式，默认 handoff 复用 KV 缓存', '读入范围（整段 / 前段）与生成方式（单次 / Sidechat）正交组合，压缩后顺序一目了然'),
     modeSvg,
 
-    // Right vertical companion panel: Message order diff + Key guarantees
-    rect(742, 146, 322, 310, { rx: 14, fill: t.bgSubtle, stroke: t.border }),
-    text(762, 172, '压缩后消息顺序对比', { size: 13.5, weight: 600, fill: t.ink1 }),
+    // Bottom Left Card: Clean horizontal before/after order comparison (x=56..644, w=588, h=172)
+    rect(56, 370, 588, 172, { rx: 16, fill: t.bgSubtle, stroke: t.border }),
+    text(78, 396, '压缩后会话顺序对比（下轮发送给模型）', { size: 13.5, weight: 600, fill: t.ink1 }),
+    pill(466, 384, 156, 24, '旧 goal 自动迁 handoff', { fill: t.bgMuted, stroke: t.borderSubtle, textFill: t.ink2, size: 11 }),
 
-    // handoff order strip
-    text(762, 198, 'handoff / agentic-handoff（末尾追加）', { size: 11, weight: 600, fill: t.compact, mono: true }),
-    rect(762, 210, 62, 24, { rx: 6, fill: t.bgMuted, stroke: t.borderSubtle }),
-    text(793, 222, '前缀', { size: 10.5, fill: t.ink3, anchor: 'middle' }),
-    rect(829, 210, 96, 24, { rx: 6, fill: t.surface, stroke: t.borderStrong }),
-    text(877, 222, '近期原文', { size: 10.5, weight: 500, fill: t.ink1, anchor: 'middle' }),
-    rect(930, 210, 114, 24, { rx: 6, fill: t.compactSoft, stroke: t.compactRing }),
-    text(987, 222, '交接摘要', { size: 10.5, weight: 600, fill: t.compact, anchor: 'middle' }),
+    // Track A: handoff / agentic-handoff (post-tail append)
+    text(78, 426, 'handoff / agentic-handoff', { size: 11.5, weight: 600, fill: t.compact, mono: true }),
+    text(622, 426, '读入整段 · 100% 命中 KV 缓存', { size: 11.5, weight: 500, fill: t.compact, anchor: 'end' }),
+    rect(78, 438, 96, 28, { rx: 7, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(126, 452, '固定前缀', { size: 11.5, fill: t.ink3, anchor: 'middle' }),
+    rect(180, 438, 186, 28, { rx: 7, fill: t.surface, stroke: t.borderStrong }),
+    text(273, 452, '近期原文（原样保留）', { size: 11.5, weight: 500, fill: t.ink1, anchor: 'middle' }),
+    rect(372, 438, 250, 28, { rx: 7, fill: t.compactSoft, stroke: t.compactRing }),
+    text(497, 452, 'SUMMARY_PREFIX + 交接摘要', { size: 11.5, weight: 600, fill: t.compact, anchor: 'middle' }),
 
-    // pre-handoff order strip
-    text(762, 254, 'pre-handoff / agentic-pre-handoff', { size: 11, weight: 600, fill: t.ink2, mono: true }),
-    rect(762, 266, 62, 24, { rx: 6, fill: t.bgMuted, stroke: t.borderSubtle }),
-    text(793, 278, '前缀', { size: 10.5, fill: t.ink3, anchor: 'middle' }),
-    rect(829, 266, 114, 24, { rx: 6, fill: t.brandSoft, stroke: t.brandRing }),
-    text(886, 278, '交接摘要', { size: 10.5, weight: 600, fill: t.brand, anchor: 'middle' }),
-    rect(948, 266, 96, 24, { rx: 6, fill: t.surface, stroke: t.borderStrong }),
-    text(996, 278, '近期原文', { size: 10.5, weight: 500, fill: t.ink1, anchor: 'middle' }),
+    // Track B: pre-handoff / agentic-pre-handoff (leading summary)
+    text(78, 486, 'pre-handoff / agentic-pre-handoff', { size: 11.5, weight: 600, fill: t.ink2, mono: true }),
+    text(622, 486, '仅读前段 · 摘要在前原文在后', { size: 11.5, fill: t.ink3, anchor: 'end' }),
+    rect(78, 498, 96, 28, { rx: 7, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(126, 512, '固定前缀', { size: 11.5, fill: t.ink3, anchor: 'middle' }),
+    rect(180, 498, 250, 28, { rx: 7, fill: t.brandSoft, stroke: t.brandRing }),
+    text(305, 512, 'SUMMARY_PREFIX + 交接摘要', { size: 11.5, weight: 600, fill: t.brand, anchor: 'middle' }),
+    rect(436, 498, 186, 28, { rx: 7, fill: t.surface, stroke: t.borderStrong }),
+    text(529, 512, '近期原文（原样保留）', { size: 11.5, weight: 500, fill: t.ink1, anchor: 'middle' }),
 
-    `  <line x1="762" y1="308" x2="1044" y2="308" stroke="${t.borderSubtle}" stroke-width="1"/>`,
-    icon('sparkles', 762, 326, 15, t.compact),
-    text(786, 333, '思考等级自动继承', { size: 13, weight: 600, fill: t.ink1 }),
-    text(786, 352, '沿用会话模型时继承 reasoningEffort', { size: 11.5, fill: t.ink3 }),
-    icon('shield', 762, 372, 15, t.brand),
-    text(786, 379, 'tools.guard 精确写锁', { size: 13, weight: 600, fill: t.ink1 }),
-    text(786, 398, '仅放行 $DSH_HOME/.../handoff_v{n}.md', { size: 11.5, fill: t.ink3 }),
-    icon('image', 762, 418, 15, t.compact),
-    text(786, 425, 'summaryImage 全增强可用', { size: 13, weight: 600, fill: t.ink1 }),
-    text(786, 444, '5 种增强模式支持 · 固定 Noto Sans SC', { size: 11.5, fill: t.ink3 }),
-
-    // Bottom suite notice strip
-    rect(56, 474, 1008, 30, { rx: 8, fill: t.bgSubtle, stroke: t.borderSubtle }),
-    icon('check', 74, 482, 14, t.brand),
-    text(96, 489, 'Better DSH 套装成员  ·  支持独立安装，更推荐安装完整套装 dsh-better-dsh（附工程预设与统一集成设置台）', { size: 12, fill: t.ink2 }),
+    // Bottom Right Card: Key Runtime Guarantees (x=664..1064, w=400, h=172)
+    rect(664, 370, 400, 172, { rx: 16, fill: t.surface, stroke: t.border, filter: 'softShadow' }),
+    text(686, 396, '核心运行期保障', { size: 13.5, weight: 600, fill: t.ink1 }),
+    `  <line x1="686" y1="414" x2="1042" y2="414" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    icon('sparkles', 686, 428, 15, t.compact),
+    text(712, 435, '思考等级自动继承', { size: 13, weight: 600, fill: t.ink1 }),
+    text(846, 435, '跟随会话模型时保缓存', { size: 12, fill: t.ink3 }),
+    icon('shield', 686, 466, 15, t.brand),
+    text(712, 473, 'tools.guard 写锁', { size: 13, weight: 600, fill: t.ink1 }),
+    text(846, 473, '仅放行 handoff_v{n}.md', { size: 12, fill: t.ink3 }),
+    icon('image', 686, 504, 15, t.compact),
+    text(712, 511, 'summaryImage', { size: 13, weight: 600, fill: t.ink1 }),
+    text(846, 511, '全部 5 种增强模式可用', { size: 12, fill: t.ink3 }),
   ].join('\n'))
 }
 
@@ -839,9 +845,9 @@ function lazyHero(t) {
   const rightVisual = [
     rect(588, 44, 476, 292, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
     text(616, 76, '1,272 个真实会话列表响应实测', { size: 13, weight: 500, fill: t.ink3 }),
-    text(616, 134, '-92.3%', { size: 54, weight: 700, fill: t.lazy, spacing: -1.5 }),
-    text(818, 126, '9.33 MB  →  0.72 MB', { size: 16, weight: 600, fill: t.ink1, mono: true }),
-    text(818, 150, '解压 JSON 体积大幅减重', { size: 12.5, fill: t.ink2 }),
+    text(616, 134, '-92.3%', { size: 50, weight: 700, fill: t.lazy, spacing: -1.4 }),
+    text(826, 126, '9.33 MB  →  0.72 MB', { size: 15.5, weight: 600, fill: t.ink1, mono: true }),
+    text(826, 150, '解压 JSON 体积大幅减重', { size: 12.5, fill: t.ink2 }),
 
     // Minimal proportional comparison bar
     rect(616, 184, 422, 10, { rx: 5, fill: t.bgMuted }),
@@ -860,6 +866,7 @@ function lazyHero(t) {
     sub: '列表只留核心原生索引，完整详情点开会话按需加载。',
     accent: t.lazy, soft: t.lazySoft, ring: t.lazyRing,
     cmd: 'dsh plugin add github:omdsh-dev/dsh-lazy-session-list',
+    footerNote: 'DSH 0.3.x  ·  Apache-2.0  ·  omdsh-dev 生态独立可选插件',
     rightVisual,
   })
 }
