@@ -232,7 +232,7 @@ function rootHero(t) {
   const modules = [
     { ic: 'target', name: 'Goal', desc: '长期目标自动推进', tag: '跨轮续跑', color: t.goal, soft: t.goalSoft, ring: t.goalRing },
     { ic: 'branch', name: 'Subagent', desc: 'Codex / Claude CLI 分档路由', tag: '多模型', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
-    { ic: 'layers', name: 'Compact', desc: '4 种模式与可视化预算', tag: '不丢主线', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
+    { ic: 'layers', name: 'Compact', desc: '6 种模式与 KV 缓存复用', tag: '不丢主线', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
     { ic: 'message', name: 'Ask User', desc: 'Markdown 卡片与输入续期', tag: '守住审批', color: t.ask, soft: t.askSoft, ring: t.askRing },
     { ic: 'pauseTimer', name: 'PTC', desc: '阻塞等待自动冻结计时', tag: '零超时', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
   ]
@@ -269,7 +269,7 @@ function rootCapabilities(t) {
   const rows = [
     { ic: 'target', name: 'Goal', before: '每轮手动催进度，关页面就断', after: '持久化自动推进，随时暂停改向', color: t.goal, soft: t.goalSoft, ring: t.goalRing },
     { ic: 'branch', name: 'Subagent', before: '所有子任务挤在同一个模型', after: 'fast / quality 分档 + Codex / Claude CLI', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
-    { ic: 'layers', name: 'Compact', before: '压缩像黑盒，一压就忘掉原目标', after: '4 种策略 + 拖拽预算条 + 图片检查点', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
+    { ic: 'layers', name: 'Compact', before: '压缩像黑盒，一压就丢 KV 缓存', after: '6 种模式 + 拖拽预算条 + 图片检查点', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
     { ic: 'message', name: 'Ask User', before: '写一半超时，选项复杂难读', after: 'Markdown 卡片 + 输入续期 + 审批保底', color: t.ask, soft: t.askSoft, ring: t.askRing },
     { ic: 'pauseTimer', name: 'PTC', before: '脚本等子代理或等人直接耗超时', after: '阻塞等待冻结计时，普通调用照常限流', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
   ]
@@ -580,33 +580,42 @@ function compactHero(t) {
     pill(940, 64, 100, 24, '触发点 80%', { fill: t.compactSoft, stroke: t.compactRing, textFill: t.compact, size: 11.5, weight: 600, mono: true }),
 
     // Sleek capacity bar (clean 3px gap before 80% trigger cut line)
-    rect(614, 114, 426, 32, { rx: 8, fill: t.bgMuted }),
-    rect(614, 114, 272, 32, { rx: 8, fill: t.compactSoft, stroke: t.compactRing }),
-    text(750, 130, '待压缩 64%', { size: 12.5, weight: 600, fill: t.compact, anchor: 'middle' }),
-    rect(888, 114, 65, 32, { rx: 4, fill: t.brandSoft, stroke: t.brandRing }),
-    text(920, 130, '保留', { size: 12, weight: 600, fill: t.brand, anchor: 'middle' }),
-    text(999, 130, '余量', { size: 12, fill: t.ink3, anchor: 'middle' }),
-    `  <line x1="958" y1="106" x2="958" y2="154" stroke="${t.ink1}" stroke-width="2" stroke-linecap="round"/>`,
+    rect(614, 108, 426, 28, { rx: 8, fill: t.bgMuted }),
+    rect(614, 108, 272, 28, { rx: 8, fill: t.compactSoft, stroke: t.compactRing }),
+    text(750, 122, '待压缩 64%', { size: 12, weight: 600, fill: t.compact, anchor: 'middle' }),
+    rect(888, 108, 65, 28, { rx: 4, fill: t.brandSoft, stroke: t.brandRing }),
+    text(920, 122, '保留', { size: 11.5, weight: 600, fill: t.brand, anchor: 'middle' }),
+    text(999, 122, '余量', { size: 11.5, fill: t.ink3, anchor: 'middle' }),
+    `  <line x1="958" y1="101" x2="958" y2="143" stroke="${t.ink1}" stroke-width="2" stroke-linecap="round"/>`,
 
-    // Segmented mode selector (4 equal quarters across 614..1040)
-    rect(614, 174, 426, 36, { rx: 10, fill: t.bgMuted }),
-    rect(618, 178, 100, 28, { rx: 7, fill: t.surface, stroke: t.border, filter: 'softShadow' }),
-    text(668, 192, 'goal', { size: 12.5, weight: 600, fill: t.ink1, mono: true, anchor: 'middle' }),
-    text(774, 192, 'file-handoff', { size: 12, fill: t.ink2, mono: true, anchor: 'middle' }),
-    text(880, 192, 'native', { size: 12, fill: t.ink2, mono: true, anchor: 'middle' }),
-    text(987, 192, 'custom', { size: 12, fill: t.ink2, mono: true, anchor: 'middle' }),
+    // 6-mode chip grid (2 balanced rows across 614..1040 = 426px)
+    // Row 1: handoff (138) + gap(6) + pre-handoff (148) + gap(6) + native (128) = 426
+    rect(614, 154, 138, 28, { rx: 8, fill: t.compactSoft, stroke: t.compactRing, filter: 'softShadow' }),
+    text(683, 168, 'handoff · 默认', { size: 11, weight: 600, fill: t.compact, mono: true, anchor: 'middle' }),
+    rect(758, 154, 148, 28, { rx: 8, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(832, 168, 'pre-handoff', { size: 11, fill: t.ink2, mono: true, anchor: 'middle' }),
+    rect(912, 154, 128, 28, { rx: 8, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(976, 168, 'native', { size: 11, fill: t.ink2, mono: true, anchor: 'middle' }),
 
-    `  <line x1="614" y1="234" x2="1040" y2="234" stroke="${t.borderSubtle}" stroke-width="1"/>`,
-    iconBadge('image', 614, 254, 38, t.compact, t.compactSoft, t.compactRing),
-    text(666, 266, '可选：summaryImage 图片检查点', { size: 14, weight: 600, fill: t.ink1 }),
-    text(666, 288, '固定 Noto Sans SC 字体渲染摘要图片 · 附只读诊断接口', { size: 12.5, fill: t.ink2 }),
+    // Row 2: agentic-handoff (146) + gap(6) + agentic-pre-handoff (172) + gap(6) + custom (96) = 426
+    rect(614, 190, 146, 28, { rx: 8, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(687, 204, 'agentic-handoff', { size: 11, fill: t.ink2, mono: true, anchor: 'middle' }),
+    rect(766, 190, 172, 28, { rx: 8, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(852, 204, 'agentic-pre-handoff', { size: 11, fill: t.ink2, mono: true, anchor: 'middle' }),
+    rect(944, 190, 96, 28, { rx: 8, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(992, 204, 'custom', { size: 11, fill: t.ink2, mono: true, anchor: 'middle' }),
+
+    `  <line x1="614" y1="238" x2="1040" y2="238" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    iconBadge('image', 614, 258, 38, t.compact, t.compactSoft, t.compactRing),
+    text(666, 270, '全 5 种增强模式支持 summaryImage', { size: 13.5, weight: 600, fill: t.ink1 }),
+    text(666, 292, '默认继承会话模型与思考等级 · 附只读诊断接口', { size: 12, fill: t.ink2 }),
   ].join('\n')
 
   return subHero(t, {
     pkg: 'dsh-better-compact',
     ic: 'layers',
-    title: '压缩透明可控，长聊不失忆',
-    sub: '4 种策略、拖拽调预算、独立摘要路由与可选图片检查点。',
+    title: '压缩透明可控，复用 KV 缓存',
+    sub: '6 种模式、拖拽调预算、思考等级继承与全增强图片检查点。',
     accent: t.compact, soft: t.compactSoft, ring: t.compactRing,
     cmd: 'dsh plugin add dsh-better-compact',
     rightVisual,
@@ -615,37 +624,69 @@ function compactHero(t) {
 
 function compactModes(t) {
   const modes = [
-    { x: 56, y: 148, ic: 'target', id: 'goal', badge: '默认', title: '目标导向摘要', sub: '紧扣当前目标与验收约束，不丢主线', active: true },
-    { x: 396, y: 148, ic: 'file', id: 'file-handoff', badge: '超长会话', title: '文件交接检查点', sub: '细节写进本地交接文件，对话只留精简索引', active: false },
-    { x: 56, y: 278, ic: 'layers', id: 'native', badge: '上游兼容', title: '原生基础摘要', sub: '沿用 DSH 原生提示，叠加预算与诊断增强', active: false },
-    { x: 396, y: 278, ic: 'sliders', id: 'custom', badge: '自由定制', title: '自定义模板', sub: '默认预填 goal 指令模板，按团队规范改写', active: false },
+    { x: 56, y: 146, ic: 'sparkles', id: 'handoff', badge: '默认', title: '整段读入 · 末尾追加', sub: 'recent → SUMMARY_PREFIX，命中 KV 缓存', active: true },
+    { x: 396, y: 146, ic: 'layers', id: 'pre-handoff', badge: '前置摘要', title: '前段读入 · 摘要在前', sub: 'SUMMARY_PREFIX → recent 原文紧随', active: false },
+    { x: 56, y: 254, ic: 'terminal', id: 'agentic-handoff', badge: 'Sidechat', title: '内存 fork · 末尾追加', sub: '写 handoff_v{n}.md，10/12步催促降级', active: false },
+    { x: 396, y: 254, ic: 'terminal', id: 'agentic-pre-handoff', badge: 'Sidechat', title: '前段 fork · 摘要在前', sub: '工具 schema 不变，未写回退 pre-handoff', active: false },
+    { x: 56, y: 362, ic: 'shield', id: 'native', badge: '上游兼容', title: '宿主原生单次摘要', sub: '原样透传，沿用预算控制与只读诊断', active: false },
+    { x: 396, y: 362, ic: 'sliders', id: 'custom', badge: '自由定制', title: '正交组合与前缀覆盖', sub: '自选位置/生成方式，支持 {{handoffPath}}', active: false },
   ]
 
-  const modeSvg = modes.map((m) => [
-    rect(m.x, m.y, 322, 112, { rx: 14, fill: t.surface, stroke: m.active ? t.compactRing : t.border, filter: 'softShadow' }),
-    iconBadge(m.ic, m.x + 18, m.y + 18, 32, m.active ? t.compact : t.ink2, m.active ? t.compactSoft : t.bgMuted, m.active ? t.compactRing : t.borderSubtle),
-    text(m.x + 62, m.y + 34, m.id, { size: 14, weight: 600, fill: t.ink1, mono: true }),
-    pill(m.x + 244, m.y + 23, 62, 22, m.badge, { fill: m.active ? t.compactSoft : t.bgMuted, stroke: m.active ? t.compactRing : t.borderSubtle, textFill: m.active ? t.compact : t.ink3, size: 11, weight: 600 }),
-    text(m.x + 18, m.y + 72, m.title, { size: 14.5, weight: 600, fill: t.ink1 }),
-    text(m.x + 18, m.y + 94, m.sub, { size: 12.5, fill: t.ink2 }),
-  ].join('\n')).join('\n')
+  const modeSvg = modes.map((m) => {
+    const idSize = m.id.length > 15 ? 12.5 : 13.5
+    const badgeW = m.badge.length > 4 ? 66 : 58
+    const badgeX = m.x + 322 - 16 - badgeW
+    return [
+      rect(m.x, m.y, 322, 94, { rx: 14, fill: t.surface, stroke: m.active ? t.compactRing : t.border, filter: 'softShadow' }),
+      iconBadge(m.ic, m.x + 16, m.y + 14, 28, m.active ? t.compact : t.ink2, m.active ? t.compactSoft : t.bgMuted, m.active ? t.compactRing : t.borderSubtle),
+      text(m.x + 54, m.y + 28, m.id, { size: idSize, weight: 600, fill: t.ink1, mono: true }),
+      pill(badgeX, m.y + 17, badgeW, 22, m.badge, { fill: m.active ? t.compactSoft : t.bgMuted, stroke: m.active ? t.compactRing : t.borderSubtle, textFill: m.active ? t.compact : t.ink3, size: 10.5, weight: 600 }),
+      text(m.x + 16, m.y + 58, m.title, { size: 13.5, weight: 600, fill: t.ink1 }),
+      text(m.x + 16, m.y + 78, m.sub, { size: 11.5, fill: t.ink2 }),
+    ].join('\n')
+  }).join('\n')
 
-  return doc(1120, 424, 'dsh-better-compact 四种策略与增强能力', '展示四种压缩模式以及独立摘要路由、按模型覆盖和图片检查点能力。', t, [
-    sectionHeader(t, 'MODES & CONTROLS', '四种压缩模式，按任务长度自由切换', '支持按模型单独覆盖阈值，配合只读诊断随时核对生效参数'),
+  return doc(1120, 524, 'dsh-better-compact 六种压缩模式与增强能力', '展示六种压缩模式、handoff 与 pre-handoff 的消息顺序对比、Sidechat 写锁以及思考等级继承能力。', t, [
+    sectionHeader(t, 'MODES & ORTHOGONAL FLOW', '六种压缩模式，默认 handoff 复用 KV 缓存', '读入范围（整段 / 前段）与生成方式（单次 / Sidechat）正交组合，旧 goal 配置自动兼容'),
     modeSvg,
-    // Right vertical companion panel
-    rect(742, 148, 322, 242, { rx: 14, fill: t.bgSubtle, stroke: t.border }),
-    text(764, 178, '配套增强', { size: 14.5, weight: 600, fill: t.ink1 }),
-    `  <line x1="764" y1="198" x2="1042" y2="198" stroke="${t.borderSubtle}" stroke-width="1"/>`,
-    icon('sparkles', 764, 214, 16, t.compact),
-    text(790, 222, '独立摘要模型路由', { size: 13.5, weight: 600, fill: t.ink1 }),
-    text(790, 244, '指定专用模型与 reasoningEffort', { size: 12, fill: t.ink3 }),
-    icon('sliders', 764, 280, 16, t.brand),
-    text(790, 288, '按模型精细覆盖', { size: 13.5, weight: 600, fill: t.ink1 }),
-    text(790, 310, '不同上下文窗口配各自阈值', { size: 12, fill: t.ink3 }),
-    icon('image', 764, 344, 16, t.compact),
-    text(790, 352, 'summaryImage 图片检查点', { size: 13.5, weight: 600, fill: t.ink1 }),
-    text(790, 374, 'Noto Sans SC 一键下载 · 排版一致', { size: 12, fill: t.ink3 }),
+
+    // Right vertical companion panel: Message order diff + Key guarantees
+    rect(742, 146, 322, 310, { rx: 14, fill: t.bgSubtle, stroke: t.border }),
+    text(762, 172, '压缩后消息顺序对比', { size: 13.5, weight: 600, fill: t.ink1 }),
+
+    // handoff order strip
+    text(762, 198, 'handoff / agentic-handoff（末尾追加）', { size: 11, weight: 600, fill: t.compact, mono: true }),
+    rect(762, 210, 62, 24, { rx: 6, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(793, 222, '前缀', { size: 10.5, fill: t.ink3, anchor: 'middle' }),
+    rect(829, 210, 96, 24, { rx: 6, fill: t.surface, stroke: t.borderStrong }),
+    text(877, 222, '近期原文', { size: 10.5, weight: 500, fill: t.ink1, anchor: 'middle' }),
+    rect(930, 210, 114, 24, { rx: 6, fill: t.compactSoft, stroke: t.compactRing }),
+    text(987, 222, '交接摘要', { size: 10.5, weight: 600, fill: t.compact, anchor: 'middle' }),
+
+    // pre-handoff order strip
+    text(762, 254, 'pre-handoff / agentic-pre-handoff', { size: 11, weight: 600, fill: t.ink2, mono: true }),
+    rect(762, 266, 62, 24, { rx: 6, fill: t.bgMuted, stroke: t.borderSubtle }),
+    text(793, 278, '前缀', { size: 10.5, fill: t.ink3, anchor: 'middle' }),
+    rect(829, 266, 114, 24, { rx: 6, fill: t.brandSoft, stroke: t.brandRing }),
+    text(886, 278, '交接摘要', { size: 10.5, weight: 600, fill: t.brand, anchor: 'middle' }),
+    rect(948, 266, 96, 24, { rx: 6, fill: t.surface, stroke: t.borderStrong }),
+    text(996, 278, '近期原文', { size: 10.5, weight: 500, fill: t.ink1, anchor: 'middle' }),
+
+    `  <line x1="762" y1="308" x2="1044" y2="308" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    icon('sparkles', 762, 326, 15, t.compact),
+    text(786, 333, '思考等级自动继承', { size: 13, weight: 600, fill: t.ink1 }),
+    text(786, 352, '沿用会话模型时继承 reasoningEffort', { size: 11.5, fill: t.ink3 }),
+    icon('shield', 762, 372, 15, t.brand),
+    text(786, 379, 'tools.guard 精确写锁', { size: 13, weight: 600, fill: t.ink1 }),
+    text(786, 398, '仅放行 $DSH_HOME/.../handoff_v{n}.md', { size: 11.5, fill: t.ink3 }),
+    icon('image', 762, 418, 15, t.compact),
+    text(786, 425, 'summaryImage 全增强可用', { size: 13, weight: 600, fill: t.ink1 }),
+    text(786, 444, '5 种增强模式支持 · 固定 Noto Sans SC', { size: 11.5, fill: t.ink3 }),
+
+    // Bottom suite notice strip
+    rect(56, 474, 1008, 30, { rx: 8, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    icon('check', 74, 482, 14, t.brand),
+    text(96, 489, 'Better DSH 套装成员  ·  支持独立安装，更推荐安装完整套装 dsh-better-dsh（附工程预设与统一集成设置台）', { size: 12, fill: t.ink2 }),
   ].join('\n'))
 }
 

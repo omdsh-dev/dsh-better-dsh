@@ -51,7 +51,7 @@ const TARGET_SUBAGENT = {
   subagents: { global: true, codex: { models: [] } },
 }
 
-const TARGET_COMPACT = { mode: 'goal', auto: false, thresholdRatio: 0.55 }
+const TARGET_COMPACT = { mode: 'handoff', auto: false, thresholdRatio: 0.55 }
 
 const OLD_PRESET_PTC = {
   id: 'eng-ptc',
@@ -134,7 +134,7 @@ test('真实 temp profile：旧 Apollo 子代理/压缩配置迁移到独立行'
     assert.deepEqual(entry.options.config.trustedHosts, ['proxy.local'])
 
     // Compact: source explicit native config carried; target explicit values win.
-    assert.equal(compact.value.mode, 'goal')
+    assert.equal(compact.value.mode, 'handoff')
     assert.equal(compact.value.auto, false, 'target explicit auto wins')
     assert.equal(compact.value.thresholdRatio, 0.55, 'target explicit threshold wins')
     assert.equal(compact.value.retainTokens, 1234)

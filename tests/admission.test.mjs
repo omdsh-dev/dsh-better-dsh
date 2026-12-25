@@ -46,7 +46,7 @@ test('admission: pending, blocked and failed reports stay closed; verified compl
 
 test('admission: migrated load-time values require reload; ordinary later saves do not close admission', () => {
   const listeners = new Map()
-  let saved = { mode: 'goal', thresholdRatio: 0.8 }
+  let saved = { mode: 'handoff', thresholdRatio: 0.8 }
   const snapshot = { ...saved }
   const companion = { snapshot: () => snapshot, current: () => saved }
   const complete = mountMigrationAdmission({ on: (name, fn) => listeners.set(name, fn), get: () => companion })

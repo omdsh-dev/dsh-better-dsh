@@ -91,7 +91,7 @@ Better DSH 是一站式装配入口；底层的五个能力依然保持为**完�
 | --- | --- | --- |
 | **[dsh-better-goal](https://github.com/omdsh-dev/dsh-better-goal)** | 给会话装上持久化长期目标，自动跨轮推进，随时可暂停改向 | 跨多轮改代码、持续修测试直到全绿、重启后接着干 |
 | **[@oh-my-dsh/dsh-better-subagent](https://github.com/omdsh-dev/dsh-better-subagent)** | 接入可续接的 Codex / Claude CLI 子代理，并支持 `fast` / `quality` 模型分档 | 轻活快查、重活精算，把外部 CLI 专才纳入原生子代理协作 |
-| **[dsh-better-compact](https://github.com/omdsh-dev/dsh-better-compact)** | 让上下文压缩透明可控：4 种模式、拖拽预算条、摘要图片检查点与诊断 | 超长会话反复压缩后依然记住原目标与关键约束 |
+| **[dsh-better-compact](https://github.com/omdsh-dev/dsh-better-compact)** | 让上下文压缩透明可控：6 种模式（默认 `handoff`）、拖拽预算条、思考等级继承、图片检查点与诊断 | 整段读入复用 KV 缓存，或用 Sidechat 核查生成交接文档 |
 | **[dsh-better-ask-user](https://github.com/omdsh-dev/dsh-better-ask-user)** | 更清晰的 Markdown / 移动端提问卡片、输入自动续期与审批底线保护 | 复杂多选提问更好读、打字不催命、Plan 审批永不自动通过 |
 | **[dsh-better-ptc](https://github.com/omdsh-dev/dsh-better-ptc)** | 共享 PTC 计时豁免服务，阻塞等待期间自动冻结 `run_code` 耗时 | 在 PTC 脚本里安心调用 `wait_agent`、`ask_user_question` 与计划审批 |
 

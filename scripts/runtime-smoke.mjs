@@ -58,19 +58,11 @@ const checks = []
 const check = (name) => { checks.push(name); console.log('CHECK', name) }
 const results = { mode, dsh: JSON.parse(await readFile(join(dsh, 'package.json'), 'utf8')).version, checks, passed: false }
 
-const GOAL_TEMPLATE = [
-  '# Goal checkpoint',
-  '## Goal & Requests',
-  '- smoke goal',
-  '## Constraints & Decisions',
-  '- constraints and decisions',
-  '## Progress & Status',
-  '- [done/verified] verified turn output',
-  '- [in-progress] smoke',
-  '## Files & Codebase Context',
-  '- [read] package.json — package manifest',
-  '## Next Actions',
-  '- finish the smoke',
+const HANDOFF_TEMPLATE = [
+  '# Context Checkpoint',
+  '- Current progress: verified turn output',
+  '- Constraints & decisions: smoke constraints',
+  '- Next steps: finish the smoke',
 ].join('\n')
 
 /** Last user text block, matching how the scripted provider inspects a request. */
@@ -94,7 +86,7 @@ function* toolCall(name, args) {
   yield { type: 'finish', reason: { kind: 'tool-calls' } }
 }
 
-/** Scripted provider: normal turns echo a fixed text, compaction returns the goal structure. */
+/** Scripted provider: normal turns echo a fixed text, compaction returns the handoff summary. */
 function makeAdapter(state) {
   const info = { provider: 'it-noop', id: 'noop', name: 'Noop', inputModalities: ['text'] }
   const adapter = {
@@ -114,7 +106,7 @@ function makeAdapter(state) {
       if (options.purpose === 'compaction') {
         state.compactions += 1
         yield { type: 'block-start', index: 0, blockType: 'text' }
-        yield { type: 'block-end', index: 0, block: { type: 'text', text: state.summaryText ?? GOAL_TEMPLATE } }
+        yield { type: 'block-end', index: 0, block: { type: 'text', text: state.summaryText ?? HANDOFF_TEMPLATE } }
         yield { type: 'finish', reason: { kind: 'stop' } }
         return
       }
@@ -226,7 +218,7 @@ const OLD_APOLLO = {
   trustedHosts: ['proxy.local'],
 }
 const TARGET_SUBAGENT = { tiers: { quality: { provider: 'target-quality', model: 'target-model', reasoningEffort: '' } }, subagents: { global: true, codex: { models: [] } } }
-const TARGET_COMPACT = { mode: 'goal', auto: false, thresholdRatio: 0.55 }
+const TARGET_COMPACT = { mode: 'handoff', auto: false, thresholdRatio: 0.55 }
 const OLD_PRESET_PTC = {
   id: 'eng-ptc', name: '工程(PTC)模式', description: 'legacy native compaction config', order: 11,
   plugins: [{ id: 'compaction', name: 'cordis:group', group: true, isolate: { compaction: true, toolResultPruner: true }, config: [{ id: 'compaction-basic', name: '@deepseek-ai/dsh-compaction-basic', config: { auto: true, thresholdRatio: 0.7, retainTokens: 4321, maxTokens: 256, compactionRetries: 2, maxOverflowRetries: 0 } }] }],
@@ -350,8 +342,8 @@ async function scenarioApollo() {
     assert.equal(inspected.status, 200)
     assert.equal(inspected.body.engine.owner, 'better-compact-preset')
     assert.equal(inspected.body.lastCompaction.status, 'completed')
-    assert.equal(inspected.body.lastCompaction.mode, 'goal')
-    assert.equal(inspected.body.activeConfig.mode, 'goal')
+    assert.equal(inspected.body.lastCompaction.mode, 'handoff')
+    assert.equal(inspected.body.activeConfig.mode, 'handoff')
     assert.equal(inspected.body.requiresReload, false)
     check('manual-compact-and-inspect')
 
@@ -395,7 +387,7 @@ async function scenarioApollo() {
     await ctx.settings.update('dsh-better-compact', { mode: 'native' }, row.revision)
     await waitUntil(async () => (await inspectHttp(ctx, cookie)).body.requiresReload === true, 'requiresReload after save', 5_000)
     const pending = (await inspectHttp(ctx, cookie)).body
-    assert.equal(pending.activeConfig.mode, 'goal', 'a running engine keeps its frozen snapshot')
+    assert.equal(pending.activeConfig.mode, 'handoff', 'a running engine keeps its frozen snapshot')
     recorder.dispose()
     await ctx.fiber.dispose()
     ctx = undefined

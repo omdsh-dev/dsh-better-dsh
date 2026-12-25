@@ -42,7 +42,7 @@ const SUBAGENT_BASE = {
   subagents: { eng: true, global: false, codex: { ...CODEX, models: [] }, claude: { ...CLAUDE, models: [] } },
 }
 const COMPACT_BASE = {
-  mode: 'goal',
+  mode: 'handoff',
   auto: true,
   thresholdRatio: 0.8,
   headroomTokens: 65536,
@@ -239,7 +239,7 @@ test('selectCompactionSource：默认预设权威；非 Apollo 默认时唯一/�
   assert.equal(selectCompactionSource([], undefined).status, 'absent')
 })
 
-test('planCompactMigration：复制原生键、保留互斥保留方式、缺失 mode 补 goal', () => {
+test('planCompactMigration：复制原生键、保留互斥保留方式、缺失 mode 补 handoff', () => {
   const source = {
     auto: false,
     thresholdRatio: 0.7,
@@ -265,7 +265,7 @@ test('planCompactMigration：复制原生键、保留互斥保留方式、缺失
     maxOverflowRetries: 0,
     modelPolicies: [{ provider: 'p', model: 'x', thresholdRatio: 0.6 }],
     retainRatio: 0.2,
-    mode: 'goal',
+    mode: 'handoff',
   })
 
   const tokens = planCompactMigration({ source: { retainTokens: 1234 }, targetUser: {}, targetBase: COMPACT_BASE })
@@ -285,7 +285,7 @@ test('planCompactMigration：来源显式 0/false 生效；等于目标默认不
 test('planCompactMigration：目标显式值优先（含保留方式二选一）', () => {
   const plan = planCompactMigration({
     source: { auto: false, thresholdRatio: 0.7, retainRatio: 0.2, summarizationProvider: 'p', summarizationModel: 'm' },
-    targetUser: { auto: true, thresholdRatio: 0.9, retainTokens: 999, mode: 'handoff' },
+    targetUser: { auto: true, thresholdRatio: 0.9, retainTokens: 999, mode: 'pre-handoff' },
     targetBase: COMPACT_BASE,
   })
   assert.equal(plan.status, 'planned')

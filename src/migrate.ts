@@ -10,7 +10,7 @@
  *     相同路径；`exitGuard` → `childExitGuard`。旧 `exitGuard` 同时保留/恢复到
  *     Apollo 作为 job 守卫开关；两边目标显式配置（含 false）各自优先。
  *   - 旧 `eng` / `eng-ptc` 预设里原生 `compaction-basic` 的显式配置 →
- *     `dsh-better-compact` 同名原生键；目标缺失的 `mode` 采用默认 `goal`。
+ *     `dsh-better-compact` 同名原生键；目标缺失的 `mode` 采用默认 `handoff`。
  *
  * 规则（与 S4 Spec 一致）：
  *   - 目标行的**显式用户值优先**（`settings.describe().user` 的存在性，不是值），
@@ -355,10 +355,10 @@ export function planCompactMigration({ source, targetUser, targetBase }: { sourc
       fill(key, source[key], base[key])
     }
   }
-  // New installs default to goal. Only add it when this migration actually
+  // New installs default to handoff. Only add it when this migration actually
   // carries a source config and the target does not choose another mode.
-  if (fields.length > 0 && !hasOwn(user, 'mode') && base.mode !== 'goal') {
-    patch.mode = 'goal'
+  if (fields.length > 0 && !hasOwn(user, 'mode') && base.mode !== 'handoff') {
+    patch.mode = 'handoff'
     fields.push('mode')
   }
   return fields.length === 0
