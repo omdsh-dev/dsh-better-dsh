@@ -182,6 +182,9 @@ const ICONS = {
   play: '<path d="M7 5l12 7-12 7z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   list: '<path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none"/>',
+  layout: '<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18"/><path d="M9 21V9"/>',
+  expand: '<path d="M15 3h6v6"/><path d="M21 3l-7 7"/><path d="M9 21H3v-6"/><path d="M3 21l7-7"/>',
+  columns: '<rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/>',
 }
 
 function icon(name, x, y, size, color) {
@@ -233,7 +236,7 @@ function rootHero(t) {
     { ic: 'target', name: 'Goal', desc: '长期目标跨轮推进与随时刹车', tag: '跨轮续跑', color: t.goal, soft: t.goalSoft, ring: t.goalRing },
     { ic: 'branch', name: 'Subagent', desc: 'Codex / Claude CLI 分档委派', tag: '多模型', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
     { ic: 'layers', name: 'Compact', desc: '6 种模式 · 默认 handoff 保缓存', tag: '保 KV 缓存', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
-    { ic: 'message', name: 'Ask User', desc: 'Markdown 卡片与输入自动续期', tag: '守住审批', color: t.ask, soft: t.askSoft, ring: t.askRing },
+    { ic: 'message', name: 'Ask User', desc: 'HTML 原型工作台与输入自动续期', tag: '可视化审批', color: t.ask, soft: t.askSoft, ring: t.askRing },
     { ic: 'pauseTimer', name: 'PTC', desc: '阻塞等待期间自动冻结计时', tag: '零超时', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
   ]
 
@@ -271,7 +274,7 @@ function rootCapabilities(t) {
     { ic: 'target', name: 'Goal', before: '每轮手动催进度，关页面就断', after: '持久化自动推进，随时暂停改向', color: t.goal, soft: t.goalSoft, ring: t.goalRing },
     { ic: 'branch', name: 'Subagent', before: '所有子任务挤在同一个模型', after: 'fast / quality 分档 + Codex / Claude CLI', color: t.subagent, soft: t.subagentSoft, ring: t.subagentRing },
     { ic: 'layers', name: 'Compact', before: '压缩像黑盒，一压就丢 KV 缓存', after: '默认 handoff 保缓存 · 6 种模式 + 拖拽预算条', color: t.compact, soft: t.compactSoft, ring: t.compactRing },
-    { ic: 'message', name: 'Ask User', before: '写一半超时，选项复杂难读', after: 'Markdown 卡片 + 输入续期 + 审批保底', color: t.ask, soft: t.askSoft, ring: t.askRing },
+    { ic: 'message', name: 'Ask User', before: '写一半超时，纯文字难比对方案', after: 'HTML 原型工作台 + 输入续期 + 审批保底', color: t.ask, soft: t.askSoft, ring: t.askRing },
     { ic: 'pauseTimer', name: 'PTC', before: '脚本等子代理或等人直接耗超时', after: '阻塞等待冻结计时，普通调用照常限流', color: t.ptc, soft: t.ptcSoft, ring: t.ptcRing },
   ]
 
@@ -702,23 +705,50 @@ function askUserHero(t) {
   const rightVisual = [
     rect(588, 44, 476, 292, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
     // Card top row
-    text(614, 76, '需要你的确认', { size: 13.5, weight: 600, fill: t.ink1 }),
-    pill(886, 64, 154, 24, '01:48 · 输入已续期', { fill: t.askSoft, stroke: t.askRing, textFill: t.ask, dot: t.ask, size: 11.5, weight: 600, mono: true }),
-    `  <line x1="614" y1="102" x2="1040" y2="102" stroke="${t.borderSubtle}" stroke-width="1"/>`,
-    text(614, 128, '发现 2 张历史表，迁移时如何处理？', { size: 15, weight: 600, fill: t.ink1 }),
-    // Option 1 selected
-    rect(614, 150, 426, 46, { rx: 10, fill: t.askSoft, stroke: t.askRing }),
-    `  <circle cx="636" cy="173" r="6.5" fill="none" stroke="${t.ask}" stroke-width="1.6"/>`,
-    `  <circle cx="636" cy="173" r="3" fill="${t.ask}"/>`,
-    text(654, 173, '保留历史表并新增只读视图（推荐）', { size: 13.5, weight: 600, fill: t.ink1 }),
-    // Option 2
-    rect(614, 206, 426, 44, { rx: 10, fill: t.bgSubtle, stroke: t.borderSubtle }),
-    `  <circle cx="636" cy="228" r="6.5" fill="none" stroke="${t.borderStrong}" stroke-width="1.5"/>`,
-    text(654, 228, '先导出备份，再归档旧表', { size: 13.5, fill: t.ink2 }),
+    pill(612, 62, 86, 24, 'HTML 原型', { fill: t.askSoft, stroke: t.askRing, textFill: t.ask, size: 11, weight: 600 }),
+    text(708, 74, '需要你的确认', { size: 13.5, weight: 600, fill: t.ink1 }),
+    pill(890, 62, 150, 24, '01:48 · 输入已续期', { fill: t.bgSubtle, stroke: t.border, textFill: t.ink2, dot: t.ask, size: 11, weight: 500, mono: true }),
+    `  <line x1="612" y1="98" x2="1040" y2="98" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    text(612, 118, '选择新版控制台页面布局方案？', { size: 14.5, weight: 600, fill: t.ink1 }),
+
+    // Option A prototype card (selected)
+    rect(612, 136, 206, 122, { rx: 11, fill: t.askSoft, stroke: t.askRing }),
+    // Mini rendered dashboard wireframe A (sidebar + KPIs + chart)
+    rect(622, 146, 186, 68, { rx: 7, fill: t.surface, stroke: t.askRing }),
+    rect(628, 152, 34, 56, { rx: 4, fill: t.bgMuted }),
+    rect(633, 158, 24, 6, { rx: 2, fill: t.ask }),
+    rect(633, 169, 20, 5, { rx: 2, fill: t.borderStrong }),
+    rect(633, 179, 22, 5, { rx: 2, fill: t.borderStrong }),
+    rect(668, 152, 42, 22, { rx: 4, fill: t.askSoft, stroke: t.askRing }),
+    rect(714, 152, 42, 22, { rx: 4, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    rect(760, 152, 42, 22, { rx: 4, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    rect(668, 179, 134, 29, { rx: 4, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    `  <path d="M676 200 L698 192 L722 195 L752 186 L792 189" fill="none" stroke="${t.ask}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+    // Option A radio footer
+    `  <circle cx="628" cy="233" r="5.5" fill="none" stroke="${t.ask}" stroke-width="1.6"/>`,
+    `  <circle cx="628" cy="233" r="2.6" fill="${t.ask}"/>`,
+    text(640, 233, '方案 A（推荐）', { size: 12, weight: 600, fill: t.ink1 }),
+    text(640, 248, 'layout-a.html', { size: 10.5, fill: t.ink3, mono: true }),
+
+    // Option B prototype card
+    rect(834, 136, 206, 122, { rx: 11, fill: t.bgSubtle, stroke: t.border }),
+    // Mini rendered dashboard wireframe B (top nav + bento grid)
+    rect(844, 146, 186, 68, { rx: 7, fill: t.surface, stroke: t.borderSubtle }),
+    rect(850, 152, 174, 12, { rx: 3, fill: t.bgMuted }),
+    rect(856, 155, 28, 6, { rx: 2, fill: t.borderStrong }),
+    rect(890, 155, 22, 6, { rx: 2, fill: t.border }),
+    rect(850, 169, 84, 39, { rx: 4, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    rect(940, 169, 84, 17, { rx: 4, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    rect(940, 191, 84, 17, { rx: 4, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    // Option B radio footer
+    `  <circle cx="850" cy="233" r="5.5" fill="none" stroke="${t.borderStrong}" stroke-width="1.5"/>`,
+    text(862, 233, '方案 B · 卡片流', { size: 12, weight: 500, fill: t.ink2 }),
+    text(862, 248, 'layout-b.html', { size: 10.5, fill: t.ink3, mono: true }),
+
     // Progress line + submit
-    rect(614, 268, 426, 4, { rx: 2, fill: t.bgMuted }),
-    rect(614, 268, 312, 4, { rx: 2, fill: t.ask }),
-    text(614, 302, '支持 Markdown · 键盘导航 · 移动端适配', { size: 12, fill: t.ink3 }),
+    rect(612, 270, 428, 4, { rx: 2, fill: t.bgMuted }),
+    rect(612, 270, 314, 4, { rx: 2, fill: t.ask }),
+    text(612, 302, '沙盒预览 · 并排对比 · 全屏工作台 · 守审批', { size: 12, fill: t.ink3 }),
     rect(960, 286, 80, 30, { rx: 8, fill: t.ink1 }),
     text(1000, 301, '提交回复', { size: 12.5, weight: 600, fill: t.bg, anchor: 'middle' }),
   ].join('\n')
@@ -726,12 +756,138 @@ function askUserHero(t) {
   return subHero(t, {
     pkg: 'dsh-better-ask-user',
     ic: 'message',
-    title: '清晰、不催命的提问卡片',
-    sub: '输入自动续期、Markdown 与移动端适配，并死守审批底线。',
+    title: '可视化原型 + 清晰提问卡片',
+    sub: 'HTML 原型工作台、输入自动续期与计划审批底线保护。',
     accent: t.ask, soft: t.askSoft, ring: t.askRing,
     cmd: 'dsh plugin add dsh-better-ask-user',
     rightVisual,
   })
+}
+
+function askUserVisual(t) {
+  return doc(1120, 540, 'dsh-better-ask-user HTML 原型可视化工作台', '展示 visualPath 本地 HTML 原型沙盒渲染、缩放适配、并排对比、全屏工作台与同步决策面板。', t, [
+    sectionHeader(t, 'VISUAL PROTOTYPE WORKBENCH', '可视化 HTML 原型工作台，边看效果边拍板', '选项直连本地 .html 原型，在沙盒内实时渲染、1:1 / 适配缩放、并排对比并全屏检视'),
+
+    // Main Workbench Shell (x=56..1064, y=134..456, w=1008, h=322)
+    rect(56, 134, 1008, 322, { rx: 16, fill: t.surface, stroke: t.border, filter: 'cardShadow' }),
+
+    // Top Workbench Toolbar (y=134..182)
+    iconBadge('layout', 74, 145, 26, t.ask, t.askSoft, t.askRing),
+    pill(108, 146, 178, 24, 'prototypes/layout-a.html', { fill: t.bgMuted, stroke: t.borderSubtle, textFill: t.ink1, size: 11, weight: 500, mono: true }),
+    pill(294, 146, 168, 24, 'realpath 防逃逸 · ≤256 KiB', { fill: t.successSoft, stroke: t.successRing, textFill: t.success, size: 10.5, weight: 600 }),
+
+    // Right Toolbar Controls (segmented fit / 1:1 + compare + fullscreen)
+    rect(724, 144, 96, 28, { rx: 8, fill: t.bgMuted, stroke: t.borderSubtle }),
+    rect(727, 147, 45, 22, { rx: 6, fill: t.surface, stroke: t.border }),
+    text(749, 158, '适配', { size: 11.5, weight: 600, fill: t.ask, anchor: 'middle' }),
+    text(796, 158, '1:1', { size: 11.5, weight: 500, fill: t.ink3, mono: true, anchor: 'middle' }),
+    rect(828, 144, 102, 28, { rx: 8, fill: t.askSoft, stroke: t.askRing }),
+    icon('columns', 839, 151, 14, t.ask),
+    text(858, 158, '并排对比', { size: 11.5, weight: 600, fill: t.ask }),
+    rect(938, 144, 108, 28, { rx: 8, fill: t.surface, stroke: t.borderStrong }),
+    icon('expand', 949, 151, 14, t.ink2),
+    text(968, 158, '全屏工作台', { size: 11.5, weight: 500, fill: t.ink1 }),
+    `  <line x1="56" y1="182" x2="1064" y2="182" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+
+    // Left Sunken Preview Canvas (x=57..731, y=183..455, rounded bottom-left matching outer rx=16)
+    `  <path d="M57 183 H731 V455 H72 A15 15 0 0 1 57 440 Z" fill="${t.bgSubtle}"/>`,
+    `  <line x1="732" y1="182" x2="732" y2="456" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+
+    // Left Prototype A (Selected, x=76..394, y=200..438, w=318, h=238)
+    rect(76, 200, 318, 238, { rx: 12, fill: t.surface, stroke: t.ask, sw: 1.5, filter: 'softShadow' }),
+    text(92, 220, '方案 A · 侧栏工程工作台', { size: 12.5, weight: 600, fill: t.ink1 }),
+    pill(330, 209, 50, 22, '已选', { fill: t.askSoft, stroke: t.askRing, textFill: t.ask, size: 10.5, weight: 600 }),
+    `  <line x1="76" y1="238" x2="394" y2="238" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    // Wireframe A content: sidebar + 3 metric cards + sparkline panel + table rows
+    rect(88, 248, 66, 178, { rx: 6, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    rect(96, 258, 50, 14, { rx: 4, fill: t.askSoft, stroke: t.askRing }),
+    rect(96, 280, 42, 8, { rx: 3, fill: t.borderStrong }),
+    rect(96, 296, 46, 8, { rx: 3, fill: t.border }),
+    rect(96, 312, 38, 8, { rx: 3, fill: t.border }),
+    rect(164, 248, 68, 44, { rx: 6, fill: t.askSoft, stroke: t.askRing }),
+    text(198, 266, '98.4%', { size: 12, weight: 700, fill: t.ask, mono: true, anchor: 'middle' }),
+    rect(176, 279, 44, 5, { rx: 2, fill: t.askRing }),
+    rect(239, 248, 68, 44, { rx: 6, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    text(273, 266, '142 ms', { size: 11.5, weight: 600, fill: t.ink1, mono: true, anchor: 'middle' }),
+    rect(251, 279, 44, 5, { rx: 2, fill: t.border }),
+    rect(314, 248, 68, 44, { rx: 6, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    text(348, 266, '6 节点', { size: 11.5, weight: 600, fill: t.ink1, anchor: 'middle' }),
+    rect(326, 279, 44, 5, { rx: 2, fill: t.border }),
+    // Mini chart card in A
+    rect(164, 300, 218, 72, { rx: 6, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    `  <path d="M178 354 L208 338 L240 344 L276 322 L316 328 L368 312" fill="none" stroke="${t.ask}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    `  <circle cx="368" cy="312" r="3.5" fill="${t.ask}"/>`,
+    // Mini list rows in A
+    rect(164, 380, 218, 46, { rx: 6, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    rect(176, 392, 92, 7, { rx: 3, fill: t.borderStrong }),
+    rect(324, 392, 46, 7, { rx: 3, fill: t.successRing }),
+    rect(176, 408, 118, 7, { rx: 3, fill: t.border }),
+    rect(324, 408, 46, 7, { rx: 3, fill: t.border }),
+
+    // Right Prototype B (x=410..712, y=200..438, w=302, h=238)
+    rect(410, 200, 302, 238, { rx: 12, fill: t.surface, stroke: t.border, filter: 'softShadow' }),
+    text(426, 220, '方案 B · 顶栏 Bento 卡片流', { size: 12.5, weight: 600, fill: t.ink2 }),
+    `  <line x1="410" y1="238" x2="712" y2="238" stroke="${t.borderSubtle}" stroke-width="1"/>`,
+    // Wireframe B content: top nav + 2x2 bento cards
+    rect(422, 248, 278, 24, { rx: 6, fill: t.bgMuted }),
+    rect(432, 256, 44, 8, { rx: 3, fill: t.borderStrong }),
+    rect(486, 256, 34, 8, { rx: 3, fill: t.border }),
+    rect(528, 256, 34, 8, { rx: 3, fill: t.border }),
+    rect(646, 254, 44, 12, { rx: 4, fill: t.surface, stroke: t.border }),
+    rect(422, 280, 134, 70, { rx: 6, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    rect(434, 294, 52, 8, { rx: 3, fill: t.borderStrong }),
+    rect(434, 314, 18, 24, { rx: 3, fill: t.border }),
+    rect(458, 306, 18, 32, { rx: 3, fill: t.borderStrong }),
+    rect(482, 318, 18, 20, { rx: 3, fill: t.border }),
+    rect(506, 302, 18, 36, { rx: 3, fill: t.askRing }),
+    rect(566, 280, 134, 70, { rx: 6, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    rect(578, 294, 62, 8, { rx: 3, fill: t.borderStrong }),
+    rect(578, 312, 108, 7, { rx: 3, fill: t.border }),
+    rect(578, 327, 84, 7, { rx: 3, fill: t.border }),
+    rect(422, 358, 278, 68, { rx: 6, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    rect(434, 372, 104, 8, { rx: 3, fill: t.borderStrong }),
+    rect(434, 390, 254, 8, { rx: 3, fill: t.border }),
+    rect(434, 406, 186, 8, { rx: 3, fill: t.border }),
+
+    // Right Synced Decision Panel (x=732..1064, y=182..456)
+    pill(752, 200, 146, 24, '01:48 · 输入已续期', { fill: t.askSoft, stroke: t.askRing, textFill: t.ask, dot: t.ask, size: 11, weight: 600, mono: true }),
+    text(1044, 212, '第 1 / 2 题', { size: 11.5, fill: t.ink3, mono: true, anchor: 'end' }),
+    text(752, 244, '选择新版控制台布局方案', { size: 15, weight: 600, fill: t.ink1 }),
+    text(752, 266, '点击选项即可同步切换预览并选中', { size: 12, fill: t.ink3 }),
+
+    // Option A row (selected)
+    rect(752, 284, 292, 54, { rx: 10, fill: t.askSoft, stroke: t.askRing }),
+    `  <circle cx="770" cy="304" r="6" fill="none" stroke="${t.ask}" stroke-width="1.6"/>`,
+    `  <circle cx="770" cy="304" r="2.8" fill="${t.ask}"/>`,
+    text(786, 304, '方案 A · 侧栏工作台', { size: 13, weight: 600, fill: t.ink1 }),
+    pill(986, 294, 46, 20, '推荐', { fill: t.surface, stroke: t.askRing, textFill: t.ask, size: 10.5, weight: 600 }),
+    text(786, 324, 'prototypes/layout-a.html', { size: 11, fill: t.ink3, mono: true }),
+
+    // Option B row
+    rect(752, 346, 292, 52, { rx: 10, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    `  <circle cx="770" cy="365" r="6" fill="none" stroke="${t.borderStrong}" stroke-width="1.5"/>`,
+    text(786, 365, '方案 B · 顶栏 Bento 流', { size: 13, weight: 500, fill: t.ink2 }),
+    text(786, 385, 'prototypes/layout-b.html', { size: 11, fill: t.ink3, mono: true }),
+
+    // Action row
+    rect(752, 412, 102, 30, { rx: 8, fill: t.surface, stroke: t.borderStrong }),
+    text(803, 427, '由 AI 决定', { size: 12, weight: 500, fill: t.ink2, anchor: 'middle' }),
+    rect(864, 412, 180, 30, { rx: 8, fill: t.ink1 }),
+    text(954, 427, '确认方案并继续', { size: 12.5, weight: 600, fill: t.bg, anchor: 'middle' }),
+
+    // Bottom 3-pill capability strip (x=56..1064, 3 × 324 + 2 × 18 = 1008)
+    rect(56, 474, 324, 44, { rx: 10, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    icon('shield', 74, 488, 16, t.success),
+    text(98, 496, 'HTML 沙盒渲染 · realpath 路径限制', { size: 12.5, weight: 500, fill: t.ink1 }),
+
+    rect(398, 474, 324, 44, { rx: 10, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    icon('expand', 416, 488, 16, t.ask),
+    text(440, 496, '1:1 / 适配缩放 · Top-Layer 全屏对比', { size: 12.5, weight: 500, fill: t.ink1 }),
+
+    rect(740, 474, 324, 44, { rx: 10, fill: t.bgSubtle, stroke: t.borderSubtle }),
+    icon('sparkles', 758, 488, 16, t.brand),
+    text(782, 496, '窄屏自动降级摘要 · visual-mode 强制模式', { size: 12.5, weight: 500, fill: t.ink1 }),
+  ].join('\n'))
 }
 
 function askUserFlow(t) {
@@ -920,6 +1076,7 @@ const ASSETS = [
   ['packages/dsh-better-compact/docs/assets/hero', compactHero],
   ['packages/dsh-better-compact/docs/assets/modes', compactModes],
   ['packages/dsh-better-ask-user/docs/assets/hero', askUserHero],
+  ['packages/dsh-better-ask-user/docs/assets/visual', askUserVisual],
   ['packages/dsh-better-ask-user/docs/assets/flow', askUserFlow],
   ['packages/dsh-better-ptc/docs/assets/hero', ptcHero],
   ['packages/dsh-better-ptc/docs/assets/exemption', ptcExemption],

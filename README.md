@@ -79,7 +79,7 @@ dsh plugin --profile <profile> add dsh-better-dsh
 | **[dsh-better-goal](https://github.com/omdsh-dev/dsh-better-goal)** | 持久化长期目标，自动跨轮推进、可随时暂停改向 | 跨多轮重构、持续修测试直到全绿 |
 | **[@oh-my-dsh/dsh-better-subagent](https://github.com/omdsh-dev/dsh-better-subagent)** | 可续接 Codex / Claude CLI 子代理 + `fast` / `quality` 分档 | 轻活快查、重活精算，CLI 专才无缝协同 |
 | **[dsh-better-compact](https://github.com/omdsh-dev/dsh-better-compact)** | 6 种模式（默认 `handoff`）、拖拽预算条、思考等级继承与诊断 | 整段读入复用 KV 缓存，或 Sidechat 写交接文件 |
-| **[dsh-better-ask-user](https://github.com/omdsh-dev/dsh-better-ask-user)** | Markdown / 移动端提问卡片、输入续期与审批底线 | 打字不催命，Plan 审批永不自动通过 |
+| **[dsh-better-ask-user](https://github.com/omdsh-dev/dsh-better-ask-user)** | HTML 原型可视化工作台（`visualPath` 沙盒预览/全屏对比）、Markdown 卡片、输入续期与审批底线 | 可视化方案选型，打字不催命，Plan 审批永不自动通过 |
 | **[dsh-better-ptc](https://github.com/omdsh-dev/dsh-better-ptc)** | 共享 PTC 计时豁免服务，阻塞等待冻结 `run_code` 耗时 | 脚本内安心等待 `wait_agent` / 提问 / 审批 |
 
 <details>
