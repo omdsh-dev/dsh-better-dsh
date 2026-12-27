@@ -111,7 +111,26 @@ function makeAdapter(state) {
         return
       }
       state.calls += 1
+      const allMessagesText = (options.messages ?? []).map((m) => typeof m.content === 'string'
+        ? m.content
+        : (m.content ?? []).filter((b) => b?.type === 'text').map((b) => b.text).join('\n')).join('\n')
       const userText = lastUserText(options.messages ?? [])
+      // Real-host native subagent create → wait inside one parent turn so the
+      // completion notice lands in nextStep while the parent is active.
+      if (state.subagentSmoke !== undefined
+        && allMessagesText.includes('Spawn one native subagent and wait for it.')
+        && !allMessagesText.includes('Agent lead sent a message:')) {
+        if (state.subagentSmoke.phase === 'spawn') {
+          state.subagentSmoke.phase = 'wait'
+          yield* toolCall('subagent', { description: 'smoke child', prompt: 'Reply once.' })
+          return
+        }
+        if (state.subagentSmoke.phase === 'wait') {
+          state.subagentSmoke.phase = 'done'
+          yield* toolCall('wait_agent', { timeout_ms: 10000 })
+          return
+        }
+      }
       // Real-host job exit guard: start a background job, then react to the
       // injected Apollo notice by killing it so the turn can finish.
       if (state.jobGuard !== undefined) {
@@ -229,14 +248,14 @@ function basePatch(extra = []) {
   return [
     { id: 'headless-startup', disabled: true },
     { id: 'headless-runner', disabled: true },
-    { id: 'workflow-ptc', disabled: true },
-    { id: 'tool-workflow', disabled: true },
     { id: 'credentials', disabled: false, config: { watch: false } },
     ...extra,
     { insert: [
       { id: 'workspace', name: '@deepseek-ai/dsh-workspace' },
       { id: 'webserver', name: '@deepseek-ai/dsh-host-webserver', config: { host: '127.0.0.1', port: 0, compression: 'none' } },
-      { id: 'connection', name: '@deepseek-ai/dsh-client-connection', config: { trustedHosts: [], cookieMaxAgeDays: 30 } },
+      { id: 'connection', name: '@deepseek-ai/dsh-client-connection', config: { trustedHosts: [] } },
+      { id: 'authentication-token', name: '@deepseek-ai/dsh-host-authentication-token' },
+      { id: 'cordis-host-runner', name: '@deepseek-ai/dsh-cordis-host-runner' },
       { id: 'subagent-model-selection-settings', name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings', config: { enabled: true, allowedModels: [{ provider: 'it-noop', model: 'noop' }] } },
     ] },
   ]
@@ -319,12 +338,26 @@ async function scenarioApollo() {
 
     // ── native subagent create → wait ───────────────────────────────────────
     assert.ok(ctx.tools.get('wait_agent', agent), 'the official wait tool is visible')
-    const activation = await call(ctx, agent, 'subagent', { description: 'smoke child', prompt: 'Reply once.' })
-    assert.equal(activation.kind, 'activation')
-    assert.equal(typeof activation.name, 'string', 'rc.2 native subagent returns the tree name')
-    const waited = await call(ctx, agent, 'wait_agent', { timeout_ms: 30000 })
-    assert.equal(waited.timedOut, false, 'the completion notice ends the wait')
-    await agent.whenIdle()
+    const subagentStartIndex = recorder.events.length
+    state.subagentSmoke = { phase: 'spawn' }
+    try {
+      await runTurn(agent, recorder, 'Spawn one native subagent and wait for it.')
+    } finally {
+      state.subagentSmoke = undefined
+    }
+    const subagentEvents = recorder.events.slice(subagentStartIndex)
+    const toolResults = subagentEvents.filter((event) => event.type === 'tool/result')
+    const subagentResult = toolResults.find((event) => event.data?.meta?.kind === 'activation')
+    assert.ok(subagentResult, `expected activation tool/result; saw ${JSON.stringify(toolResults.map((e) => e.data))}`)
+    assert.equal(typeof subagentResult.data.meta.name, 'string', 'native subagent returns the tree name')
+    const waitResult = toolResults.find((event) => {
+      const blocks = event.data?.message?.content ?? event.data?.content ?? []
+      const text = blocks.map((block) => block?.text ?? '').join('')
+      return text.includes('"timedOut"')
+    })
+    assert.ok(waitResult, 'expected wait_agent tool/result')
+    const waitBlocks = waitResult.data?.message?.content ?? waitResult.data?.content ?? []
+    assert.equal(JSON.parse(waitBlocks[0].text).timedOut, false, 'the completion notice ends the wait')
     check('native-subagent-create-wait')
 
     // ── manual /compact through the better-compact engine ───────────────────

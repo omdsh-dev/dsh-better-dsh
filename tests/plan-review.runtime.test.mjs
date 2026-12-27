@@ -32,10 +32,8 @@ for (const assembly of ['standalone', 'apollo']) {
       patch: [
         { id: 'headless-startup', disabled: true },
         { id: 'headless-runner', disabled: true },
-        { id: 'workflow-ptc', disabled: true },
-        { id: 'tool-workflow', disabled: true },
         { id: 'credentials', config: { watch: false } },
-        { id: 'ptc-runtime', config: { executionMode: 'per-call' } },
+        { id: 'ptc-runtime', config: { executionMode: 'persistent-in-memory' } },
         ...(assembly === 'apollo' ? [
           { id: 'apollo-skills', config: { exitGuard: false } },
           { id: 'dsh-better-subagent', config: { childExitGuard: false } },

@@ -69,13 +69,11 @@ const info = await prepareProfile({
   patch: [
     { id: 'headless-startup', disabled: true },
     { id: 'headless-runner', disabled: true },
-    { id: 'workflow-ptc', disabled: true },
-    { id: 'tool-workflow', disabled: true },
     { id: 'credentials', config: { watch: false } },
     { id: 'apollo-skills', config: { exitGuard: false } },
     { id: 'dsh-better-subagent', config: { childExitGuard: false } },
     { id: 'dsh-better-ask-user', config: { questionTimeoutSeconds: 10, timeoutBehavior: 'native' } },
-    { id: 'ptc-runtime', config: { executionMode: 'per-call' } },
+    { id: 'ptc-runtime', config: { executionMode: 'persistent-in-memory' } },
     { insert: [
       { id: 'workspace', name: '@deepseek-ai/dsh-workspace' },
       { id: 'agent-preset-registry', name: '@deepseek-ai/dsh-agent-preset-registry', config: { default: 'eng-ptc' } },
@@ -145,7 +143,7 @@ try {
   agent = (await ctx.agents.create({ sessionId: randomUUID(), meta: { cwd: join(info.home, 'workspace') }, agentOptions: { provider: PROVIDER, model: MODEL }, setup: async actor => { await ctx.agentPresets.mount(actor, 'eng-ptc') } })).agent
   offEvents = ctx.on('session/event', (session, event) => { if (session.id === agent.id) events.push(event) })
   assert.equal(ctx.ptcRuntime.constructor.name, 'NodePtcRuntime')
-  assert.equal(ctx.ptcRuntime.programFormat, 'function-body')
+  assert.equal(ctx.ptcRuntime.programFormat, 'scoped-repl')
   assert.ok(ctx.betterPtc, 'singleton exemption service is mounted')
   assert.equal(rowCounts(ctx).get('dsh-better-ptc'), 1)
   // run_code is executor-owned transport, not a registered capability in next.
@@ -193,11 +191,11 @@ try {
   assert.ok(question.finishedAt - question.startedAt >= WAIT - 100)
   pass('model-run_code-real-question-delayed-answer', { elapsedMs: answer.elapsedMs, carrierMs: question.finishedAt - question.startedAt })
 
-  const cpu = await modelRun('ordinary computation deadline', 'const until = Date.now() + 4000; while (Date.now() < until) {} return "unreachable";', true)
+  const cpu = await modelRun('ordinary computation deadline', 'const until = Date.now() + 4000; while (Date.now() < until) {} inspect("unreachable");', true)
   assert.match(cpu.text, /code run failed \(timeout\).*execution deadline reached \(1000ms\)/s)
   pass('ordinary-computation-still-times-out', { elapsedMs: cpu.elapsedMs })
 
-  const nested = await modelRun('ordinary nested bash deadline', 'return await tools.bash({ description: "PTC ordinary nested wait", command: "sleep 4", timeoutMs: 5000 });', true)
+  const nested = await modelRun('ordinary nested bash deadline', 'await tools.bash({ description: "PTC ordinary nested wait", command: "sleep 4", timeoutMs: 5000 });', true)
   assert.match(nested.text, /code run failed \((timeout|abort)\)/)
   pass('ordinary-nested-tool-still-times-out', { elapsedMs: nested.elapsedMs })
 

@@ -89,6 +89,7 @@ interface MigrationOptions {
   agentPresets?: any
   onResult?: (result: any) => void
   env?: NodeJS.ProcessEnv
+  signal?: AbortSignal
 }
 
 /** Target namespace/row ids owned by the independent plugins. */
@@ -431,34 +432,49 @@ function serviceOf(ctx: MigrationContext, name: string): any {
   }
 }
 
-/** Bound a promise by a timeout; resolves undefined on timeout. */
-async function bounded<T>(promise: Promise<T>, timeoutMs: number): Promise<T | undefined> {
+/** Bound a promise by a timeout and optional abort signal; resolves undefined on timeout or abort. */
+async function bounded<T>(promise: Promise<T>, timeoutMs: number, signal?: AbortSignal): Promise<T | undefined> {
+  if (signal?.aborted) return undefined
   let timer: ReturnType<typeof setTimeout> | undefined
+  let onAbort: (() => void) | undefined
   try {
     return await Promise.race([
       promise,
-      new Promise<T | undefined>((resolve) => { timer = setTimeout(() => resolve(undefined), timeoutMs) }),
+      new Promise<T | undefined>((resolve) => {
+        timer = setTimeout(() => resolve(undefined), timeoutMs)
+        if (signal) {
+          onAbort = () => resolve(undefined)
+          signal.addEventListener('abort', onAbort, { once: true })
+        }
+      }),
     ])
   } finally {
     clearTimeout(timer)
+    if (signal && onAbort) signal.removeEventListener('abort', onAbort)
   }
 }
 
 /**
  * Wait (bounded) until every target namespace is present in `describe()`.
  *
- * @returns descriptors array, or undefined on timeout.
+ * @returns descriptors array, or undefined on timeout or abort.
  */
-export async function waitForDescriptors(settings: MigrationSettings, namespaces: string[], options: { timeoutMs?: number; intervalMs?: number } = {}): Promise<MigrationDescriptor[] | undefined> {
+export async function waitForDescriptors(settings: MigrationSettings, namespaces: string[], options: { timeoutMs?: number; intervalMs?: number; signal?: AbortSignal } = {}): Promise<MigrationDescriptor[] | undefined> {
   const timeoutMs = options.timeoutMs ?? WAIT_TIMEOUT_MS
   const intervalMs = options.intervalMs ?? WAIT_INTERVAL_MS
+  const signal = options.signal
   const deadline = Date.now() + timeoutMs
   for (;;) {
+    if (signal?.aborted) return undefined
     const descriptors = await settings.describe()
     const rows = Array.isArray(descriptors) ? descriptors : []
     if (namespaces.every((ns) => rows.some((row) => row?.ns === ns))) return rows
-    if (Date.now() >= deadline) return undefined
-    await delay(intervalMs)
+    if (Date.now() >= deadline || signal?.aborted) return undefined
+    try {
+      await delay(intervalMs, undefined, signal ? { signal } : undefined)
+    } catch {
+      return undefined
+    }
   }
 }
 
@@ -719,12 +735,14 @@ export async function runMigration(ctx: MigrationContext, options: MigrationOpti
   const settings = ctx.get?.('settings') ?? ctx.settings
   const log = options.log ?? ctx.logger
   const timeoutMs = options.timeoutMs ?? WAIT_TIMEOUT_MS
+  const signal = options.signal
   if (typeof settings?.describe !== 'function') {
     return { status: 'pending', error: 'settings service is unavailable' }
   }
   const loader = loaderOf(ctx)
-  if (loader !== undefined) await bounded(Promise.resolve(loader.await()).catch(() => undefined), timeoutMs)
-  if (options.legacyImport !== undefined) await bounded(options.legacyImport, timeoutMs)
+  if (loader !== undefined) await bounded(Promise.resolve(loader.await()).catch(() => undefined), timeoutMs, signal)
+  if (options.legacyImport !== undefined) await bounded(options.legacyImport, timeoutMs, signal)
+  if (signal?.aborted) return { status: 'pending', error: 'migration aborted on fiber unload' }
   const configEditor = options.configEditor ?? serviceOf(ctx, 'configEditor')
   const written = await writtenOverridesOf(ctx)
   // A deliberately disabled row is not an unloaded/failed active plugin. Keep
@@ -734,6 +752,7 @@ export async function runMigration(ctx: MigrationContext, options: MigrationOpti
   const descriptors = await waitForDescriptors(settings, targets, {
     timeoutMs,
     intervalMs: options.intervalMs,
+    signal,
   })
   if (descriptors === undefined) {
     const message = `apollo-migration: pending — ${SUBAGENT_NS} / ${COMPACT_NS} are not readable/writable yet. ` +
@@ -803,12 +822,14 @@ export function mountMigration(ctx: MigrationContext, config: unknown, options: 
   const start = (settingsCtx: any): void => {
     if (started) return
     started = true
+    const signal: AbortSignal | undefined = settingsCtx?.fiber?.signal ?? (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
     void runMigration(settingsCtx, {
       config,
       legacyImport: options.legacyImport,
       timeoutMs: options.timeoutMs,
       intervalMs: options.intervalMs,
       log: settingsCtx.logger ?? ctx.logger,
+      signal,
     }).catch((error) => {
       settingsCtx.logger?.warn?.(`apollo-migration: skipped: ${errorMessage(error)}`)
       return { status: 'error', error: errorMessage(error) }

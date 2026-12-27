@@ -11,7 +11,7 @@ import { rm, readFile } from 'node:fs/promises'
 import { prepareProfile, bootProfile, waitUntil } from '../scripts/lib/profile.mjs'
 import { createRuntime, enabled, VERSION, importHost, json, hostRequire } from './fixtures/client-runtime.mjs'
 
-const options = { skip: enabled ? false : 'Set DSH_PACKAGE_ROOT to the installed 0.3.0-rc.1 host', timeout: 60000 }
+const options = { skip: enabled ? false : 'Set DSH_PACKAGE_ROOT to the installed 0.4.0-rc.1 host', timeout: 60000 }
 const APOLLO = 'dsh-better-dsh'
 const ROW = APOLLO + '#apollo-skills'
 
@@ -151,7 +151,6 @@ test('real next client: ConfigForms writes actual Host SettingsController/Config
   const sources = Object.fromEntries(r.manifests.map((source, index) => [keys[index], { ...source, name: source.manifest.name }]))
   info = await prepareProfile({ sources, prefix: 'apollo-client-runtime-', patch: [
     { id: 'headless-startup', disabled: true }, { id: 'headless-runner', disabled: true },
-    { id: 'workflow-ptc', disabled: true }, { id: 'tool-workflow', disabled: true },
     { id: 'credentials', config: { watch: false } },
     { id: 'apollo-skills', config: { exitGuard: false } },
     { insert: [

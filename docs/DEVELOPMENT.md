@@ -381,7 +381,7 @@ dsh --profile <profile> --dump-config
 - 升级包后重启 profile；0.4.x → 0.5.x 的迁移见 [旧配置迁移](#旧配置迁移)；
 - 迁移写入的 compact 设置需要再重载一次才会被运行中引擎采用；
 - 升级 DSH 后先跑 `pnpm test`，漂移测试会按目标 DSH 安装比较预设；
-- 版本契约：Node `^24.22.3 || >=26.13.1`，DSH `>=0.3.0-rc.1 <0.4.0`（验收基线 `0.3.0-rc.1`）；上一版 `0.12.2-alpha.2` 声明 `>=0.2.3-alpha.3 <0.3.0`；`0.12.3-alpha.1` 起改为新范围。不实现更早 RC 的兼容层。
+- 版本契约：Node `^24.22.3 || >=26.13.1`，DSH `>=0.4.0-rc.1 <0.5.0`（验收基线 `0.4.0-rc.1`，配套 `@deepseek-ai/cordis@4.3.0`、`@deepseek-ai/schemastery@~3.21.0`）；更早 `0.3.0-rc.x` 版本不再提供兼容层。
 
 ### 卸载
 
@@ -431,6 +431,19 @@ dsh plugin --profile <profile> remove @menghuan1918/dsh-apollo   # 旧包；新�
 - `dsh-session-projection` 的 `checkpoint` / `restore` / `cachedSnapshot` 等已移除；测试改用 `readonlyView().getStates()` 编码行，再用内存 provider 重放。
 - 版本闸门按 `includePrerelease` 语义会把 `0.3.0-rc.1` 算进旧的 `<0.3.0` 声明，所以旧 `engines.dsh` 会放行后在运行期踩缺失 API；本轮根包与五个子包统一改为 `>=0.3.0-rc.1 <0.4.0`，lazy-session-list 同步为 `>=0.3.0-rc.1 <0.4.0`。
 - 真实宿主验证：`DSH_PACKAGE_ROOT=/path/to/0.3.0-rc.1/node_modules/@deepseek-ai/dsh APOLLO_PLUGIN_SOURCE_ROOT=$PWD/packages pnpm test`；`pnpm test:packages` 用工作区 0.3.0 devDeps 跑全部子包。
+
+### 0.4.0-rc.1 验证契约
+
+- 宿主 `@deepseek-ai/dsh@0.4.0-rc.1`，Node `^24.22.3 || >=26.13.1`，配套 `@deepseek-ai/cordis@4.3.0`、`@deepseek-ai/schemastery@~3.21.0`、`cosmokit@1.11.0`。根包与全部 6 个子包统一声明 `engines.dsh: ">=0.4.0-rc.1 <0.5.0"` 与 `peerDependencies["@deepseek-ai/cordis"]: "~4.3.0"`；安装需走官方源 `--registry=https://registry.npmjs.org/`。
+- **Cordis 4.3.0 适配**：
+  - 关联子服务改用 P19 冒号命名：`remote:userQuestions`、`remote:goals`、`connection:authentication`（`dsh-better-ask-user`、`dsh-better-goal`、`dsh-better-compact` 均已迁移）；
+  - `ctx.on()` / `ctx.once()` 移除 `boolean` 简写，统一使用 `EventOptions`；
+  - 接入 `fiber.signal` 协同卸载取消（`dsh-better-ptc` 运行时豁免、`dsh-better-ask-user` 客户端 claim/timeout、`dsh-better-dsh` 后台配置迁移均响应 fiber 卸载中断，避免自锁或悬挂轮询）。
+- **预设与包体对齐**：上游移除 `dsh-workflow*`、`dsh-tool-workflow`、`dsh-agent-tool-presentation`、`dsh-tool-exec-host` 等包并在 `standard`/`ptc` 预设新增 `progress-updates`、扁平化原 `delegation` 分组；`presets/eng.patch.yml`、`presets/eng-ptc.patch.yml` 与 `dsh-better-compact/presets/better-compact.patch.yml` 全部同步对齐并通过逐字节漂移检查。
+- **PTC 运行时与工具 SDK**：`dsh-ptc-runtime-node` 移除 `per-call` 与 `vm-script`，仅保留 `persistent-in-memory`（`programFormat: 'scoped-repl'`）；PTC 工具声明格式更新为 `tools.<name>:`。
+- **用户提问与超时倒计时**：`AskUserQuestionRequest` 改为联合类型；`dsh-better-ask-user` 客户端补齐阻塞式 `request.timeout` 的 `watchTimeout` 倒计时与 `holdTimeout` 交互挂起。
+- **压缩引擎对齐**：`dsh-compaction-basic` 新增 `retainTail`（默认 `false`）、`quote*` 与已回答回合边界的 `selectCompactableRange`，并将自动压力/切模型压缩改走内部 `compactRange()` 与 `agent/request-finish` 事件；`dsh-better-compact` 通过 `retainTail: true` 保持既有尾保留语义，同步 `selectCompactableRange` 与 `agent/request-finish` 门控，并在增强模式下将 `compactRange`（`owner: 'current-turn'`）桥接回 `compactRegion()`，同时将 `agents.createFromData` 迁移到 `AgentStartOptions`。
+- **认证与测试宿主**：`connection.authenticatedUrl` 迁至 `@deepseek-ai/dsh-host-authentication-token`（经 `webserver/entry-url` 获取入口 URL）；`AgentRegistry.register` 移除，测试改用 `enter` + `announce`；`dsh-lazy-session-list` 支持通过 `DSH_PACKAGE_ROOT` 在 0.4.0-rc.1 宿主闭包下零跳过全量运行。
 
 ### 单元、组件与契约测试
 

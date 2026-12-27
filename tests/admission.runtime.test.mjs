@@ -12,7 +12,6 @@ for (const disabled of ['dsh-better-subagent', 'dsh-better-compact']) {
   }, async () => {
     const info = await prepareProfile({ bundles: ['dsh-better-dsh'], prefix: 'apollo-disabled-', patch: [
       { id: 'headless-startup', disabled: true }, { id: 'headless-runner', disabled: true },
-      { id: 'workflow-ptc', disabled: true }, { id: 'tool-workflow', disabled: true },
       { id: 'credentials', disabled: false, config: { watch: false } },
       { id: disabled, disabled: true },
       ...(disabled === 'dsh-better-compact' ? [{ id: 'compaction-basic', disabled: false }] : []),
@@ -40,7 +39,6 @@ test('real profile: migration that changes the engine blocks requests until a pr
 }, async () => {
   const patch = [
     { id: 'headless-startup', disabled: true }, { id: 'headless-runner', disabled: true },
-    { id: 'workflow-ptc', disabled: true }, { id: 'tool-workflow', disabled: true },
     { id: 'credentials', disabled: false, config: { watch: false } },
     { id: 'preset-eng', config: { id: 'eng', name: 'legacy', plugins: [{
       id: 'compaction-basic', name: '@deepseek-ai/dsh-compaction-basic', config: { auto: false, thresholdRatio: 0.7, maxTokens: 256 },

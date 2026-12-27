@@ -2,7 +2,7 @@
 
 # `eng-ptc` system prompt
 
-Assembled by a headless DSH 0.3.0-rc.1 host for model `example-model`. Per-request runtime context (time, working directory) and tool schemas are omitted; web-only sections of the Web GUI host are not included. Sections in order: `harness:identity`, `deployment:persona-prefix`, `eng:mode-instructions`, `better-subagent:delegation`, `tools:ptc-only`, `context:file-reference`, `tool:bash`, `tool:read`, `tool:write`, `tool:edit`, `tool:apply_patch`, `tool:glob`, `tool:grep`, `tool:jobs`, `tool:web_fetch`, `tool:goal`, `tool:subagent`, `tools:sdk`.
+Assembled by a headless DSH 0.4.0-rc.1 host for model `example-model`. Per-request runtime context (time, working directory) and tool schemas are omitted; web-only sections of the Web GUI host are not included. Sections in order: `harness:identity`, `deployment:persona-prefix`, `eng:mode-instructions`, `better-subagent:delegation`, `behavior:progress-updates`, `tools:ptc-only`, `context:file-reference`, `tool:bash`, `tool:read`, `tool:write`, `tool:edit`, `tool:apply_patch`, `tool:glob`, `tool:grep`, `tool:jobs`, `tool:web_fetch`, `tool:goal`, `tool:subagent`, `tools:sdk`.
 
 Apollo / dsh-better-subagent / dsh-better-ask-user settings used:
 
@@ -100,6 +100,8 @@ For coding and infrastructure work. These are defaults; explicit user instructio
 - Start exploration on the fast tier; when coverage falls short or key questions remain, re-dispatch the unresolved part on the quality tier. Escalating means re-dispatching, not modifying an existing subagent.
 - subagent_fork takes no model choice: it keeps the parent route to reuse the prefix cache.
 
+Send the user a 1–2 sentence update before starting and at natural checkpoints so they can follow along. Say what you just found or finished, and what you're doing next.
+
 `run_code` is the only tool you can call directly — a tool call naming any other tool fails. Reach every tool the SDK declares below from inside the program.
 
 Tokens prefixed with @ are paths the user explicitly referenced. Relative paths resolve from the workspace root; absolute paths identify files or directories on the host. A trailing slash marks a directory: list it when its contents matter. Anything else is a file: use the read tool when its contents are needed, and do not claim to have inspected it before reading. @"..." quotes a path containing spaces.
@@ -151,341 +153,252 @@ declare class Image { private constructor(); readonly attachmentId: string; read
 
 declare function inspect(...values: unknown[]): void;
 
-interface ToolArgsMap {
-  /** Create, update, delete, or move UTF-8 text files with one patch; prefer it over multiple edit calls when a change spans several files or separated regions. */
-  apply_patch: {
-    /** Patch text: start with *** Begin Patch and end with *** End Patch. Use *** Add File: path with + lines; *** Update File: path, optionally followed by *** Move to: path, with @@ or @@ context and space-prefixed context, + added, or - removed lines; *** End of File anchors the last hunk to the file end. Use *** Delete File: path to delete. Paths are relative to the Session working directory. */
-    input: string;
-    /** The narrowest wider sandbox mode for a one-shot retry of the exact operation the sandbox just denied; the retry asks the user for approval. */
-    sandbox_permissions?: "workspace-write" | "danger-full-access";
-    /** Required with sandbox_permissions: one sentence for the user explaining why this exact file operation needs the wider access. Use the language of the user’s current request. */
-    justification?: string;
-  } & Record<string, JsonValue>;
-  /** Ask the user a concise question when you need confirmation, a choice, or missing information before proceeding. An answer item with empty selected and no custom means the user skipped that question: continue without it, do not ask it again, and do not treat the skip as permission. */
-  ask_user_question: {
-    /** Questions to ask the user before continuing. */
-    questions: ({
-      /** Stable id for this question; echoed in the answer. */
-      id: string;
-      /** The specific question to ask the user. */
-      question: string;
-      /** Optional short heading for the question, such as "Confirm" or "Choose Mode". */
-      header?: string;
-      /** Optional choices to show the user. If you recommend one, put it first and append "(Recommended)" to that label. */
-      options?: ({
-        /** Short user-facing option label. */
-        label: string;
-        /** One sentence explaining the tradeoff or impact. */
-        description?: string;
-      } & Record<string, JsonValue>)[];
-      /** Whether the user may select more than one option. Defaults to false. */
-      multi_select?: boolean;
-      /** Optional longer detail or context rendered as sanitized markdown below the question. */
-      detail?: string;
-    } & Record<string, JsonValue>)[];
-    /** Host continuation marker; omit. The plugin setting, not this argument, controls foreground wait duration. */
-    timeout?: number;
-  } & Record<string, JsonValue>;
-  /** Execute a bash command (`bash -c`) and return its stdout/stderr. Each call runs in a fresh shell; pass `workdir` instead of using `cd`. Managed `$DSH_*` variables expose current harness environment facts. Long output is truncated to its tail; the full output is saved to a file whose path is reported when available. Provide `description` before `command` in the arguments. Before any delete or move, verify that the resolved absolute target path is the intended one; never run it against a computed path you have not checked. An unset variable expands to an empty string, so guard variables in such paths with `${VAR:?}`. Commands may run under a file sandbox; a blocked file operation is reported as `[sandbox: file access denied under <mode> mode]`, a policy denial: do not retry another way. */
-  bash: {
-    /** Clear, concise description of what this command does in active voice, 5-10 words (shown in the UI). Examples: "ls" → "List files in current directory"; "git status" → "Show working tree status"; "npm install" → "Install package dependencies". */
-    description: string;
-    /** The bash command to execute. */
-    command: string;
-    /** Timeout in milliseconds. The executor applies its configured default and cap; on expiry the command moves to the background as a job instead of being killed. */
-    timeoutMs?: number;
-    /** Working directory for this command. Defaults to the session workspace; a relative path is resolved against it. */
-    workdir?: string;
-    /** Run in the background and return a job id immediately (collect with job_output, stop with job_kill). No timeout applies. */
-    run_in_background?: boolean;
-    /** The narrowest wider sandbox mode for a one-shot retry of the exact command the sandbox just denied; the retry asks the user for approval. */
-    sandbox_permissions?: "workspace-write" | "danger-full-access";
-    /** Required with sandbox_permissions: one sentence for the user explaining why this exact command needs the wider access. Use the language of the user’s current request. */
-    justification?: string;
-  } & Record<string, JsonValue>;
-  /** Inspect runtime APIs before writing or configuring plugins. Omit query to discover providers, methods, and input schemas; then query an exact entry from that directory. Read-only: cannot invoke business Service methods or modify the runtime. Client queries require a connected page. */
-  cordis_inspect: {
-    query?: {
-      /** Provider platform. */
-      platform: "host" | "client";
-      /** Provider ID from the directory. */
-      provider: string;
-      /** Method name from the directory. */
-      method: string;
-      /** Arguments matching the method's input schema. */
-      input?: JsonValue;
-    };
-  } & Record<string, JsonValue>;
-  /** Edit an existing UTF-8 text file by replacing literal text. */
-  edit: {
-    /** Path to edit, resolved by the filesystem backend. Provide `file_path` before `old_string` and `new_string` in the arguments. */
-    file_path: string;
-    /** Literal text to replace. */
-    old_string: string;
-    /** Literal replacement text. Use an empty string to delete the match. */
-    new_string: string;
-    /** Replace all matches. Defaults to false; when false, old_string must appear exactly once. */
-    replace_all?: boolean;
-    /** The narrowest wider sandbox mode for a one-shot retry of the exact operation the sandbox just denied; the retry asks the user for approval. */
-    sandbox_permissions?: "workspace-write" | "danger-full-access";
-    /** Required with sandbox_permissions: one sentence for the user explaining why this exact file operation needs the wider access. Use the language of the user’s current request. */
-    justification?: string;
-  } & Record<string, JsonValue>;
-  /** Find files, not directories, whose paths match a glob pattern, including hidden and ignored files. Returns up to 100 paths in modification-time order; a larger result keeps the first paths and reports where the complete list was saved. */
-  glob: {
-    /** Glob pattern to match file paths against (e.g. "**\/*.ts", "src/**\/*.test.js"). A pattern with no "/" matches the basename at any depth, so "*" and "*.ts" both search the whole tree; include a separator to anchor the depth. */
-    pattern: string;
-    /** Directory to search in. Defaults to the session workspace; a relative path resolves against it. */
-    path?: string;
-  } & Record<string, JsonValue>;
-  /** Manage this session's persistent goal (the overall objective; use todo_write for steps). get reads it; set fully replaces it with a fresh armed goal; pause stops automatic continuation and keeps the goal resumable; resume continues it without a new human message; complete records verified success. Complete only when current evidence proves the entire objective. If progress needs the user (missing secret, credential, permission or decision), pause and say exactly what is needed; never fake, stub, skip or narrow work to finish. */
-  goal: {
-    /** Get the current goal, set a replacement goal, pause continuation when the user is needed, complete with proof, or resume continuation. */
-    action: "get" | "set" | "pause" | "complete" | "resume";
-    /** Required for set: the full replacement completion objective. Preserve the entire user-requested scope; set creates a fresh goal and resets its rounds. */
-    objective?: string;
-    /** Optional positive safe-integer round cap for set/resume. On set, omission selects no policy cap; on resume, omission preserves the existing cap. */
-    max_goal_rounds?: number;
-  } & Record<string, JsonValue>;
-  /** Search file contents with a ripgrep regular expression. Returns matching lines with line numbers, grouped by file. Returns up to 250 matches; a larger result reports where the complete match list was saved. */
-  grep: {
-    /** Regular expression to search for (ripgrep syntax). */
-    pattern: string;
-    /** File or directory to search. Defaults to the session workspace; a relative path resolves against it. */
-    path?: string;
-    /** One glob filter for which files to search (e.g. "*.ts", "*.{js,jsx}"). Not a list; negation is not supported. */
-    include?: string;
-  } & Record<string, JsonValue>;
-  /** Request cancellation of a running background job. */
-  job_kill: {
-    /** Job id returned by the tool that started the background work. */
-    job_id: string;
-    /** Optional short reason, recorded in the log and forwarded to the job. */
-    reason?: string;
-  } & Record<string, JsonValue>;
-  /** List your background jobs (running and finished) with their ids, kinds, and statuses. */
-  job_list: Record<string, JsonValue>;
-  /** Read a background job: output since the previous read for stream jobs, or the result of a finished final-output job. */
-  job_output: {
-    /** Job id returned by the tool that started the background work. */
-    job_id: string;
-    /** Block until the job finishes or the timeout expires; a timed-out wait leaves the job running. Defaults to false. */
-    wait?: boolean;
-    /** Max wait in milliseconds with wait: true. Defaults to and is capped by configuration. */
-    timeout_ms?: number;
-  } & Record<string, JsonValue>;
-  /** List your entire subagent tree: the root agent and all reachable continuable descendants, including yourself. Shared capacity reports running/limit; do not spawn more agents when capacity is limited. Rows carry names, descriptions, and status. A descendant's name is its path from the root, such as reviewer/checker. You can message any other agent in the subagent tree. running means it is working; inactive means no turn is executing; it does not indicate task completion, success, or failure. corrupt, unsupported, or unavailable means this row's own descendants could not be read; the row itself is still a member you can message. While you remain active, you will be notified when a direct child finishes; there is no need to keep checking its status. Use send_message to continue the conversation. */
-  list_agents: Record<string, JsonValue>;
-  /** Inspect the routes available for explicit subagent model selection. No arguments: authorized providers. `provider`: that provider's authorized models. `provider` + `model`: that model and its reasoning efforts. */
-  list_subagent_models: {
-    /** Provider id from the no-argument listing. */
-    provider?: string;
-    /** Exact model id; requires provider. */
-    model?: string;
-  } & Record<string, JsonValue>;
-  /** Declare existing files as final deliverables for the user. Hosts may show presented files only after your turn ends, so call it once the files are final. If the user needs to review files earlier, such as before a tool call that waits for their answer, link them in your message instead. Use it when the user needs a separate file, especially Office documents, spreadsheets, and slide decks; prefer your final response when that suffices. The user opens the current files; their contents are not copied. */
-  present: {
-    /** Usually the 1-2 most important deliverables; at most 4 per call. */
-    files: {
-      /** Path of an existing regular file. Relative paths use the Session working directory. */
-      path: string;
-      /** Brief description for the user. */
-      description?: string;
-    }[];
-  } & Record<string, JsonValue>;
-  /** Read a UTF-8 text file and return line-numbered content. */
-  read: {
-    /** Path to read, resolved by the filesystem backend. */
-    file_path: string;
-    /** 1-based first line to return. Defaults to 1. */
-    offset?: number;
-    /** Maximum number of lines to return. Defaults to 2000. */
-    limit?: number;
-  } & Record<string, JsonValue>;
-  /** Read a PNG/JPEG/WebP/GIF file and return the image itself. Large images are downscaled automatically; do not install image libraries or create thumbnails to inspect an image. */
-  read_image: {
-    /** Path to the image file, resolved by the filesystem backend. */
-    file_path: string;
-  } & Record<string, JsonValue>;
-  /** Send a message to an agent. A working agent receives it at its next step; an idle agent starts a new turn with it. Returns delivery confirmation. */
-  send_message: {
-    /** The name of another agent in your subagent tree, as shown by list_agents. */
-    agent: string;
-    /** The message to deliver to the agent. */
-    message: string;
-  } & Record<string, JsonValue>;
-  /** Load the full instructions for a skill. Call it before acting on a task that names or clearly matches a skill in the session skill catalog. */
-  skill: {
-    /** The exact skill name from the available skills list. */
-    name: string;
-  } & Record<string, JsonValue>;
-  /** Delegate a self-contained task to a subagent (a separate agent that works in its own context) to offload focused, independent work — research, a scoped implementation, an analysis — so it does not consume this conversation's context. The subagent returns its result, not its intermediate steps. This tool starts an independently managed subagent and immediately returns its name. If you are still online when it finishes, the runtime automatically delivers its completion notice. The notice includes the final answer unless the child sent you a message just before finishing. Use `send_message` to steer it while running or continue its conversation after it finishes. */
-  subagent: {
-    /** A short (3-5 word) description of the delegated task, for display. Use the language of the user's current request. */
-    description: string;
-    /** Optional short name for the subagent, unique among the subagents you create: lower-case letters, digits, and hyphens, starting with a letter, at most 32 characters; lead is reserved for the root agent. Omitted names default to agent-1, agent-2, and so on. */
-    name?: string;
-    /** The complete, self-contained task for the subagent. It does not share this conversation's context, so include everything it needs. */
-    prompt: string;
-    /** LLM provider id for the subagent. Set it with `model` only when the task requires a specific model. Use a provider id listed by `list_subagent_models`. */
-    provider?: string;
-    /** Model id within that provider; requires `provider`. */
-    model?: string;
-    /** Reasoning effort id; requires `provider` and `model`. Omit to use that model's default effort. */
-    reasoning_effort?: string;
-  } & Record<string, JsonValue>;
-  /** Delegate a task to a subagent that inherits this conversation: a child agent seeded with all completed turns so far (it does not see the current in-flight turn). Use this when the subtask builds on this conversation's context — a follow-up analysis, a review, a continuation — without consuming this conversation's context for the work itself. You receive its result, not its intermediate steps. This tool starts an independently managed subagent and immediately returns its name. If you are still online when it finishes, the runtime automatically delivers its completion notice. The notice includes the final answer unless the child sent you a message just before finishing. Use `send_message` to steer it while running or continue its conversation after it finishes. */
-  subagent_fork: {
-    /** A short (3-5 word) description of the delegated task, for display. Use the language of the user's current request. */
-    description: string;
-    /** Optional short name for the subagent, unique among the subagents you create: lower-case letters, digits, and hyphens, starting with a letter, at most 32 characters; lead is reserved for the root agent. Omitted names default to agent-1, agent-2, and so on. */
-    name?: string;
-    /** The task for the subagent. It already sees this conversation's completed turns, so build on them freely and state only what is new. */
-    prompt: string;
-  } & Record<string, JsonValue>;
-  /** Record and update a task list to plan multi-step work and show progress; skip it for trivial single-step tasks. Add one todo per concrete step before you start. While work remains, keep the todos being worked on `in_progress`, several only when work runs in parallel. Mark each todo `completed` as soon as it is done. */
-  todo_write: {
-    /** The COMPLETE task list, replacing any previous list. */
-    todos: ({
-      /** What the task is — a short imperative line. */
-      content: string;
-      /** pending (not started) | in_progress (now) | completed (done). */
-      status: "pending" | "in_progress" | "completed";
-    })[];
-  } & Record<string, JsonValue>;
-  /** Wait for input at your next step, including agent messages, completion notifications, and user steering. Returns immediately if new input is pending. `timedOut: false` means new input is pending. Pending input is delivered to the model after code execution finishes. */
-  wait_agent: {
-    /** Wait duration in milliseconds, from 10000 through 3600000. Defaults to 30000. */
-    timeout_ms?: number;
-  } & Record<string, JsonValue>;
-  /** Fetch the content of a specific HTTP(S) URL and return it decoded to text. */
-  web_fetch: {
-    /** The HTTP(S) URL to fetch. */
-    url: string;
-  } & Record<string, JsonValue>;
-  /** Create or fully replace a UTF-8 text file. */
-  write: {
-    /** Path to write, resolved by the filesystem backend. Provide `file_path` before `content` in the arguments. */
-    file_path: string;
-    /** Full UTF-8 text content to write. */
-    content: string;
-    /** The narrowest wider sandbox mode for a one-shot retry of the exact operation the sandbox just denied; the retry asks the user for approval. */
-    sandbox_permissions?: "workspace-write" | "danger-full-access";
-    /** Required with sandbox_permissions: one sentence for the user explaining why this exact file operation needs the wider access. Use the language of the user’s current request. */
-    justification?: string;
-  } & Record<string, JsonValue>;
+declare class ToolCallError extends Error {
+  readonly name: "ToolCallError";
+  readonly toolName: string;
 }
+```
 
-interface ToolOutputMap {
-  apply_patch: {
-    phase: "commit";
-    cancelled: boolean;
-    operations: ({
-      index: number;
-      kind: "add" | "update" | "delete" | "move";
-      path: string;
-      destination?: string;
-      patchLine: number;
-      status: "completed" | "failed" | "unknown" | "skipped";
-      code?: string;
-      message?: string;
-      hunkLine?: number;
-      changes?: ({
-        path: string;
-        before: string | null;
-        after: string | null;
-      })[];
-    })[];
-    affectedPaths: string[];
-  };
-  ask_user_question: {
-    answers: {
-      id: string;
-      selected: string[];
-      custom?: string;
-    }[];
-    /** True when the host auto-selected the default batch after the timeout; not a user answer. */
-    autoSelected?: boolean;
-    /** Model-visible warning for an auto-selected batch. */
-    warning?: string;
-  } | {
-    pending: boolean;
-    callId: string;
-    message: string;
-  };
-  bash: {
-    kind: "background";
-    jobId: string;
-    cwd: string;
-  } | {
-    kind: "promoted";
-    cwd: string;
-    jobId: string;
-    timeoutMs: number;
-    output: string;
-  } | {
-    kind: "foreground";
-    cwd: string;
-    exitCode: number | null;
-    signal: string | null;
-    timedOut: boolean;
-    aborted: boolean;
-    stopped?: string;
-    timeoutMs: number;
-    stdout: {
-      text: string;
-      truncated: boolean;
-      spillPath?: string;
-    };
-    stderr: {
-      text: string;
-      truncated: boolean;
-      spillPath?: string;
-    };
-    sandbox?: {
-      mode: string;
-      denied: boolean;
-      enforcement?: string;
-      runnerFailed?: boolean;
-      remote?: boolean;
-    };
-  };
-  cordis_inspect: JsonValue;
-  edit: {
-    /** Canonical absolute path in the filesystem execution world. */
+Available `run_code` tool `apply_patch`:
+
+Create, update, delete, or move UTF-8 text files with one patch; prefer it over multiple edit calls when a change spans several files or separated regions.
+```ts
+tools.apply_patch: (args: {
+  /** Patch text: start with *** Begin Patch and end with *** End Patch. Use *** Add File: path with + lines; *** Update File: path, optionally followed by *** Move to: path, with @@ or @@ context and space-prefixed context, + added, or - removed lines; *** End of File anchors the last hunk to the file end. Use *** Delete File: path to delete. Paths are relative to the Session working directory. */
+  input: string;
+}) => Promise<{
+  phase: "commit";
+  cancelled: boolean;
+  operations: ({
+    index: number;
+    kind: "add" | "update" | "delete" | "move";
     path: string;
-    before: string;
-    after: string;
-  };
-  glob: {
-    root: string;
-    paths: string[];
-    /** Ripgrep's diagnostics for what it could not search, present only when part of the search failed; the paths are everything ripgrep found in the paths it could search. Empty when ripgrep printed no diagnostics. */
-    incomplete?: string;
-  };
-  goal: Record<string, JsonValue>;
-  grep: {
-    matches: {
+    destination?: string;
+    patchLine: number;
+    status: "completed" | "failed" | "unknown" | "skipped";
+    code?: string;
+    message?: string;
+    hunkLine?: number;
+    changes?: ({
       path: string;
-      lineNumber: number;
-      line: string;
-    }[];
-    /** Ripgrep's diagnostics for what it could not search, present only when part of the search failed; the matches are everything ripgrep found in the paths it could search. Empty when ripgrep printed no diagnostics. */
-    incomplete?: string;
-  };
-  job_kill: {
-    outcome: "cancellation-requested" | "already-finished";
-    job: {
-      id: string;
-      kind: string;
+      before: string | null;
+      after: string | null;
+    })[];
+  })[];
+  affectedPaths: string[];
+}>
+```
+
+Available `run_code` tool `ask_user_question`:
+
+Ask the user a concise question when you need confirmation, a choice, or missing information before proceeding. An answer item with empty selected and no custom means the user skipped that question: continue without it, do not ask it again, and do not treat the skip as permission.
+```ts
+tools.ask_user_question: (args: {
+  /** Questions to ask the user before continuing. */
+  questions: ({
+    /** Stable id for this question; echoed in the answer. */
+    id: string;
+    /** The specific question to ask the user. */
+    question: string;
+    /** Optional short heading for the question, such as "Confirm" or "Choose Mode". */
+    header?: string;
+    /** Optional choices to show the user. If you recommend one, put it first and append "(Recommended)" to that label. */
+    options?: {
+      /** Short user-facing option label. */
       label: string;
-      status: "running" | "stopping" | "completed" | "killed" | "failed";
-      detail?: string;
-      startedAt: number;
-      finishedAt?: number;
-    };
+      /** One sentence explaining the tradeoff or impact. */
+      description?: string;
+      /** Optional path to a local .html/.htm prototype file bound 1-to-1 to this option (rendered under this option tab; do NOT put competing option switchers inside the HTML). */
+      visualPath?: string;
+    }[];
+    /** Whether the user may select more than one option. Defaults to false. */
+    multi_select?: boolean;
+    /** Optional longer detail or context rendered as sanitized markdown below the question. */
+    detail?: string;
+    /** Optional path to a single local .html/.htm prototype file bound to the whole question (use only when one unified prototype needs internal switching; for comparing multiple designs, put visualPath on each option instead). */
+    visualPath?: string;
+    /** Optional layout for visual HTML prototypes: "tabs" (default for option-bound prototypes; options act directly as first-level tabs), "split" (default for a single question-level prototype + options), or "grid". */
+    visualLayout?: "grid" | "split" | "tabs";
+    /** Only relevant when visual Q&A mode is enforced on the session: set true to explicitly allow a text-only question without visualPath. */
+    allowTextOnly?: boolean;
+  })[];
+  /** Host continuation marker; omit. The plugin setting, not this argument, controls foreground wait duration. */
+  timeout?: number;
+}) => Promise<{
+  answers: {
+    id: string;
+    selected: string[];
+    custom?: string;
+  }[];
+  /** True when the host auto-selected the default batch after the timeout; not a user answer. */
+  autoSelected?: boolean;
+  /** Model-visible warning for an auto-selected batch. */
+  warning?: string;
+} | {
+  pending: boolean;
+  callId: string;
+  message: string;
+}>
+```
+
+Available `run_code` tool `bash`:
+
+Execute a bash command (`bash -c`) and return its stdout/stderr. Each call runs in a fresh shell; pass `workdir` instead of using `cd`. Managed `$DSH_*` variables expose current harness environment facts. Long output is truncated to its tail; the full output is saved to a file whose path is reported when available. Provide `description` before `command` in the arguments. Before any delete or move, verify that the resolved absolute target path is the intended one; never run it against a computed path you have not checked. An unset variable expands to an empty string, so guard variables in such paths with `${VAR:?}`. Commands may run under a file sandbox; a blocked file operation is reported as `[sandbox: file access denied under <mode> mode]`, a policy denial: do not retry another way.
+```ts
+tools.bash: (args: {
+  /** Clear, concise description of what this command does in active voice, 5-10 words (shown in the UI). Examples: "ls" → "List files in current directory"; "git status" → "Show working tree status"; "npm install" → "Install package dependencies". */
+  description: string;
+  /** The bash command to execute. */
+  command: string;
+  /** Timeout in milliseconds. The executor applies its configured default and cap; on expiry the command moves to the background as a job instead of being killed. */
+  timeoutMs?: number;
+  /** Working directory for this command. Defaults to the session workspace; a relative path is resolved against it. */
+  workdir?: string;
+  /** Run in the background and return a job id immediately (collect with job_output, stop with job_kill). No timeout applies. */
+  run_in_background?: boolean;
+}) => Promise<{
+  kind: "background";
+  jobId: string;
+  cwd: string;
+} | {
+  kind: "promoted";
+  cwd: string;
+  jobId: string;
+  timeoutMs: number;
+  output: string;
+} | {
+  kind: "foreground";
+  cwd: string;
+  exitCode: number | null;
+  signal: string | null;
+  timedOut: boolean;
+  aborted: boolean;
+  stopped?: string;
+  timeoutMs: number;
+  stdout: {
+    text: string;
+    truncated: boolean;
+    spillPath?: string;
   };
-  job_list: ({
+  stderr: {
+    text: string;
+    truncated: boolean;
+    spillPath?: string;
+  };
+  sandbox?: {
+    mode: string;
+    denied: boolean;
+    enforcement?: string;
+    runnerFailed?: boolean;
+    remote?: boolean;
+  };
+}>
+```
+
+Available `run_code` tool `cordis_inspect`:
+
+Inspect runtime APIs before writing or configuring plugins. Omit query to discover providers, methods, and input schemas; then query an exact entry from that directory. Read-only: cannot invoke business Service methods or modify the runtime. Client queries require a connected page.
+```ts
+tools.cordis_inspect: (args: {
+  query?: {
+    /** Provider platform. */
+    platform: "host" | "client";
+    /** Provider ID from the directory. */
+    provider: string;
+    /** Method name from the directory. */
+    method: string;
+    /** Arguments matching the method's input schema. */
+    input?: JsonValue;
+  };
+}) => Promise<JsonValue>
+```
+
+Available `run_code` tool `edit`:
+
+Edit an existing UTF-8 text file by replacing literal text.
+```ts
+tools.edit: (args: {
+  /** Path to edit, resolved by the filesystem backend. Provide `file_path` before `old_string` and `new_string` in the arguments. */
+  file_path: string;
+  /** Literal text to replace. */
+  old_string: string;
+  /** Literal replacement text. Use an empty string to delete the match. */
+  new_string: string;
+  /** Replace all matches. Defaults to false; when false, old_string must appear exactly once. */
+  replace_all?: boolean;
+}) => Promise<{
+  /** Canonical absolute path in the filesystem execution world. */
+  path: string;
+  before: string;
+  after: string;
+}>
+```
+
+Available `run_code` tool `glob`:
+
+Find files, not directories, whose paths match a glob pattern, including hidden and ignored files. Returns up to 100 paths in modification-time order; a larger result keeps the first paths and reports where the complete list was saved.
+```ts
+tools.glob: (args: {
+  /** Glob pattern to match file paths against (e.g. "**\/*.ts", "src/**\/*.test.js"). A pattern with no "/" matches the basename at any depth, so "*" and "*.ts" both search the whole tree; include a separator to anchor the depth. */
+  pattern: string;
+  /** Directory to search in. Defaults to the session workspace; a relative path resolves against it. */
+  path?: string;
+}) => Promise<{
+  root: string;
+  paths: string[];
+  /** Ripgrep's diagnostics for what it could not search, present only when part of the search failed; the paths are everything ripgrep found in the paths it could search. Empty when ripgrep printed no diagnostics. */
+  incomplete?: string;
+}>
+```
+
+Available `run_code` tool `goal`:
+
+Manage this session's persistent goal (the overall objective; use todo_write for steps). get reads it; set fully replaces it with a fresh armed goal; pause stops automatic continuation and keeps the goal resumable; resume continues it without a new human message; complete records verified success. Complete only when current evidence proves the entire objective. If progress needs the user (missing secret, credential, permission or decision), pause and say exactly what is needed; never fake, stub, skip or narrow work to finish.
+```ts
+tools.goal: (args: {
+  /** Get the current goal, set a replacement goal, pause continuation when the user is needed, complete with proof, or resume continuation. */
+  action: "get" | "set" | "pause" | "complete" | "resume";
+  /** Required for set: the full replacement completion objective. Preserve the entire user-requested scope; set creates a fresh goal and resets its rounds. */
+  objective?: string;
+  /** Optional positive safe-integer round cap for set/resume. On set, omission selects no policy cap; on resume, omission preserves the existing cap. */
+  max_goal_rounds?: number;
+}) => Promise<Record<string, JsonValue>>
+```
+
+Available `run_code` tool `grep`:
+
+Search file contents with a ripgrep regular expression. Returns matching lines with line numbers, grouped by file. Returns up to 250 matches; a larger result reports where the complete match list was saved.
+```ts
+tools.grep: (args: {
+  /** Regular expression to search for (ripgrep syntax). */
+  pattern: string;
+  /** File or directory to search. Defaults to the session workspace; a relative path resolves against it. */
+  path?: string;
+  /** One glob filter for which files to search (e.g. "*.ts", "*.{js,jsx}"). Not a list; negation is not supported. */
+  include?: string;
+}) => Promise<{
+  matches: {
+    path: string;
+    lineNumber: number;
+    line: string;
+  }[];
+  /** Ripgrep's diagnostics for what it could not search, present only when part of the search failed; the matches are everything ripgrep found in the paths it could search. Empty when ripgrep printed no diagnostics. */
+  incomplete?: string;
+}>
+```
+
+Available `run_code` tool `job_kill`:
+
+Request cancellation of a running background job.
+```ts
+tools.job_kill: (args: {
+  /** Job id returned by the tool that started the background work. */
+  job_id: string;
+  /** Optional short reason, recorded in the log and forwarded to the job. */
+  reason?: string;
+}) => Promise<{
+  outcome: "cancellation-requested" | "already-finished";
+  job: {
     id: string;
     kind: string;
     label: string;
@@ -493,118 +406,283 @@ interface ToolOutputMap {
     detail?: string;
     startedAt: number;
     finishedAt?: number;
-  })[];
-  job_output: {
-    text: string;
-    job: {
-      id: string;
-      kind: string;
-      label: string;
-      status: "running" | "stopping" | "completed" | "killed" | "failed";
-      detail?: string;
-      startedAt: number;
-      finishedAt?: number;
-    };
   };
-  list_agents: {
-    running: number;
-    limit: number;
-    agents: ({
-      name: string;
-      status: "running" | "inactive" | "corrupt" | "unsupported" | "unavailable";
-      description?: string;
-    })[];
+}>
+```
+
+Available `run_code` tool `job_list`:
+
+List your background jobs (running and finished) with their ids, kinds, and statuses.
+```ts
+tools.job_list: (args: Record<string, JsonValue>) => Promise<({
+  id: string;
+  kind: string;
+  label: string;
+  status: "running" | "stopping" | "completed" | "killed" | "failed";
+  detail?: string;
+  startedAt: number;
+  finishedAt?: number;
+})[]>
+```
+
+Available `run_code` tool `job_output`:
+
+Read a background job: output since the previous read for stream jobs, or the result of a finished final-output job.
+```ts
+tools.job_output: (args: {
+  /** Job id returned by the tool that started the background work. */
+  job_id: string;
+  /** Block until the job finishes or the timeout expires; a timed-out wait leaves the job running. Defaults to false. */
+  wait?: boolean;
+  /** Max wait in milliseconds with wait: true. Defaults to and is capped by configuration. */
+  timeout_ms?: number;
+}) => Promise<{
+  text: string;
+  job: {
+    id: string;
+    kind: string;
+    label: string;
+    status: "running" | "stopping" | "completed" | "killed" | "failed";
+    detail?: string;
+    startedAt: number;
+    finishedAt?: number;
   };
-  list_subagent_models: string;
-  present: {
-    turn: number;
-    files: {
-      path: string;
-      description?: string;
-    }[];
-  };
-  read: {
-    /** Canonical absolute path in the filesystem execution world. */
-    path: string;
-    offset: number;
-    lines: {
-      number: number;
-      text: string;
-    }[];
-    totalLines: number;
-  };
-  read_image: Image;
-  send_message: {
-    messageId: string;
-  };
-  skill: {
+}>
+```
+
+Available `run_code` tool `list_agents`:
+
+List your entire subagent tree: the root agent and all reachable continuable descendants, including yourself. Shared capacity reports running/limit; do not spawn more agents when capacity is limited. Rows carry names, descriptions, and status. A descendant's name is its path from the root, such as reviewer/checker. You can message any other agent in the subagent tree. running means it is working; inactive means no turn is executing; it does not indicate task completion, success, or failure. corrupt, unsupported, or unavailable means this row's own descendants could not be read; the row itself is still a member you can message. While you remain active, you will be notified when a direct child finishes; there is no need to keep checking its status. Use send_message to continue the conversation.
+```ts
+tools.list_agents: (args: Record<string, JsonValue>) => Promise<{
+  running: number;
+  limit: number;
+  agents: ({
     name: string;
-    provider: string;
-    resourceBase?: {
-      kind: "directory";
-      path: string;
-      host?: string;
-    } | {
-      kind: "url";
-      url: string;
-    } | {
-      kind: "opaque";
-      description: string;
-    };
+    status: "running" | "inactive" | "corrupt" | "unsupported" | "unavailable";
+    description?: string;
+  })[];
+}>
+```
+
+Available `run_code` tool `list_subagent_models`:
+
+Inspect the routes available for explicit subagent model selection. No arguments: authorized providers. `provider`: that provider's authorized models. `provider` + `model`: that model and its reasoning efforts.
+```ts
+tools.list_subagent_models: (args: {
+  /** Provider id from the no-argument listing. */
+  provider?: string;
+  /** Exact model id; requires provider. */
+  model?: string;
+}) => Promise<string>
+```
+
+Available `run_code` tool `present`:
+
+Declare existing files as final deliverables for the user. Hosts may show presented files only after your turn ends, so call it once the files are final. If the user needs to review files earlier, such as before a tool call that waits for their answer, link them in your message instead. Use it when the user needs a separate file, especially Office documents, spreadsheets, and slide decks; prefer your final response when that suffices. The user opens the current files; their contents are not copied.
+```ts
+tools.present: (args: {
+  /** Usually the 1-2 most important deliverables; at most 4 per call. */
+  files: {
+    /** Path of an existing regular file. Relative paths use the Session working directory. */
+    path: string;
+    /** Brief description for the user. */
+    description?: string;
+  }[];
+}) => Promise<{
+  turn: number;
+  files: {
+    path: string;
+    description?: string;
+  }[];
+}>
+```
+
+Available `run_code` tool `read`:
+
+Read a UTF-8 text file and return line-numbered content.
+```ts
+tools.read: (args: {
+  /** Path to read, resolved by the filesystem backend. */
+  file_path: string;
+  /** 1-based first line to return. Defaults to 1. */
+  offset?: number;
+  /** Maximum number of lines to return. Defaults to 2000. */
+  limit?: number;
+}) => Promise<{
+  /** Canonical absolute path in the filesystem execution world. */
+  path: string;
+  offset: number;
+  lines: {
+    number: number;
+    text: string;
+  }[];
+  totalLines: number;
+}>
+```
+
+Available `run_code` tool `read_image`:
+
+Read a PNG/JPEG/WebP/GIF file and return the image itself. Large images are downscaled automatically; do not install image libraries or create thumbnails to inspect an image.
+```ts
+tools.read_image: (args: {
+  /** Path to the image file, resolved by the filesystem backend. */
+  file_path: string;
+}) => Promise<Image>
+```
+
+Available `run_code` tool `send_message`:
+
+Send a message to an agent. A working agent receives it at its next step; an idle agent starts a new turn with it. Returns delivery confirmation.
+```ts
+tools.send_message: (args: {
+  /** The name of another agent in your subagent tree, as shown by list_agents. */
+  agent: string;
+  /** The message to deliver to the agent. */
+  message: string;
+}) => Promise<{
+  messageId: string;
+}>
+```
+
+Available `run_code` tool `skill`:
+
+Load the full instructions for a skill. Call it before acting on a task that names or clearly matches a skill in the session skill catalog.
+```ts
+tools.skill: (args: {
+  /** The exact skill name from the available skills list. */
+  name: string;
+}) => Promise<{
+  name: string;
+  provider: string;
+  resourceBase?: {
+    kind: "directory";
+    path: string;
+    host?: string;
+  } | {
+    kind: "url";
+    url: string;
+  } | {
+    kind: "opaque";
+    description: string;
+  };
+  content: string;
+}>
+```
+
+Available `run_code` tool `subagent`:
+
+Delegate a self-contained task to a subagent (a separate agent that works in its own context) to offload focused, independent work — research, a scoped implementation, an analysis — so it does not consume this conversation's context. The subagent returns its result, not its intermediate steps. This tool starts an independently managed subagent and immediately returns its name. If you are still online when it finishes, the runtime automatically delivers its completion notice. The notice includes the final answer unless the child sent you a message just before finishing. Use `send_message` to steer it while running or continue its conversation after it finishes.
+```ts
+tools.subagent: (args: {
+  /** A short (3-5 word) description of the delegated task, for display. Use the language of the user's current request. */
+  description: string;
+  /** Optional short name for the subagent, unique among the subagents you create: lower-case letters, digits, and hyphens, starting with a letter, at most 32 characters; lead is reserved for the root agent. Omitted names default to agent-1, agent-2, and so on. */
+  name?: string;
+  /** The complete, self-contained task for the subagent. It does not share this conversation's context, so include everything it needs. */
+  prompt: string;
+  /** LLM provider id for the subagent. Set it with `model` only when the task requires a specific model. Use a provider id listed by `list_subagent_models`. */
+  provider?: string;
+  /** Model id within that provider; requires `provider`. */
+  model?: string;
+  /** Reasoning effort id; requires `provider` and `model`. Omit to use that model's default effort. */
+  reasoning_effort?: string;
+}) => Promise<{
+  kind: "activation";
+  name: string;
+}>
+```
+
+Available `run_code` tool `subagent_fork`:
+
+Delegate a task to a subagent that inherits this conversation through the last completed step, including earlier tool results in this turn. Use it for follow-up analysis, review, or other work that needs this context. This tool starts an independently managed subagent and immediately returns its name. If you are still online when it finishes, the runtime automatically delivers its completion notice. The notice includes the final answer unless the child sent you a message just before finishing. Use `send_message` to steer it while running or continue its conversation after it finishes.
+```ts
+tools.subagent_fork: (args: {
+  /** A short (3-5 word) description of the delegated task, for display. Use the language of the user's current request. */
+  description: string;
+  /** Optional short name for the subagent, unique among the subagents you create: lower-case letters, digits, and hyphens, starting with a letter, at most 32 characters; lead is reserved for the root agent. Omitted names default to agent-1, agent-2, and so on. */
+  name?: string;
+  /** The task for the subagent. Include any new instructions or context from the current step that it needs. */
+  prompt: string;
+}) => Promise<{
+  kind: "activation";
+  name: string;
+}>
+```
+
+Available `run_code` tool `todo_write`:
+
+Record and update a task list to plan multi-step work and show progress; skip it for trivial single-step tasks. Add one todo per concrete step before you start. While work remains, keep the todos being worked on `in_progress`, several only when work runs in parallel. Mark each todo `completed` as soon as it is done.
+```ts
+tools.todo_write: (args: {
+  /** The COMPLETE task list, replacing any previous list. */
+  todos: ({
+    /** What the task is — a short imperative line. */
+    content: string;
+    /** pending (not started) | in_progress (now) | completed (done). */
+    status: "pending" | "in_progress" | "completed";
+  })[];
+}) => Promise<{
+  todos: ({
+    content: string;
+    status: "pending" | "in_progress" | "completed";
+  })[];
+  counts: {
+    pending: number;
+    inProgress: number;
+    completed: number;
+  };
+}>
+```
+
+Available `run_code` tool `wait_agent`:
+
+Wait for input at your next step, including agent messages, completion notifications, and user steering. Returns immediately if new input is pending. `timedOut: false` means new input is pending. Pending input is delivered to the model after code execution finishes.
+```ts
+tools.wait_agent: (args: {
+  /** Wait duration in milliseconds, from 10000 through 3600000. Defaults to 30000. */
+  timeout_ms?: number;
+}) => Promise<{
+  timedOut: boolean;
+}>
+```
+
+Available `run_code` tool `web_fetch`:
+
+Fetch the content of a specific HTTP(S) URL and return it decoded to text.
+```ts
+tools.web_fetch: (args: {
+  /** The HTTP(S) URL to fetch. */
+  url: string;
+}) => Promise<{
+  url: string;
+  statusCode: number;
+  body: {
+    kind: "html";
+    content: string;
+  } | {
+    kind: "text";
     content: string;
   };
-  subagent: {
-    kind: "activation";
-    name: string;
-  };
-  subagent_fork: {
-    kind: "activation";
-    name: string;
-  };
-  todo_write: {
-    todos: ({
-      content: string;
-      status: "pending" | "in_progress" | "completed";
-    })[];
-    counts: {
-      pending: number;
-      inProgress: number;
-      completed: number;
-    };
-  };
-  wait_agent: {
-    timedOut: boolean;
-  };
-  web_fetch: {
-    url: string;
-    statusCode: number;
-    body: {
-      kind: "html";
-      content: string;
-    } | {
-      kind: "text";
-      content: string;
-    };
-    truncated: boolean;
-  };
-  write: {
-    /** Canonical absolute path in the filesystem execution world. */
-    path: string;
-    operation: "create" | "update";
-    before: string | null;
-    after: string;
-  };
-}
+  truncated: boolean;
+}>
+```
 
-type ToolName = keyof ToolOutputMap
+Available `run_code` tool `write`:
 
-declare class ToolCallError extends Error {
-  readonly name: "ToolCallError";
-  readonly toolName: ToolName;
-}
-
-declare const tools: {
-  [K in ToolName]: (args: ToolArgsMap[K]) => Promise<ToolOutputMap[K]>;
-}
+Create or fully replace a UTF-8 text file.
+```ts
+tools.write: (args: {
+  /** Path to write, resolved by the filesystem backend. Provide `file_path` before `content` in the arguments. */
+  file_path: string;
+  /** Full UTF-8 text content to write. */
+  content: string;
+}) => Promise<{
+  /** Canonical absolute path in the filesystem execution world. */
+  path: string;
+  operation: "create" | "update";
+  before: string | null;
+  after: string;
+}>
 ```
 `````

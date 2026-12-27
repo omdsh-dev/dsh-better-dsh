@@ -124,7 +124,6 @@ await writeFile(join(dir, 'cordis.patch.yml'), JSON.stringify([
   { id: 'headless-startup', disabled: true }, { id: 'headless-runner', disabled: true },
   { id: 'sandbox-policy', inject: [], config: { mode: 'workspace-write', workspaceRoot: home, additionalWritableRoots: [] } },
   // Mirror the web host: base's global workflow rows are disabled so each preset decides.
-  { id: 'workflow-ptc', disabled: true }, { id: 'tool-workflow', disabled: true },
   { id: 'apollo-skills', config: APOLLO_SETTINGS },
   { id: 'dsh-better-subagent', config: SUBAGENT_SETTINGS },
   { id: 'dsh-better-ask-user', config: ASK_SETTINGS },

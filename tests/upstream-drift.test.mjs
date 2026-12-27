@@ -200,11 +200,8 @@ test('原生 goal 行仍存在于基准安装的 host 组成中', (t) => {
   assert.ok(web.some(([rowId, rowName]) => rowId === 'ui-goal' && rowName === '@deepseek-ai/dsh-client-ui-goal'), '基准安装的 dsh-web-app 必须仍有原生行：ui-goal')
 })
 
-test('eng-ptc 恰为 eng + PTC 呈现 + 禁用 workflow', () => {
+test('eng-ptc 恰为 eng + PTC 工具注册表', () => {
   const expected = structuredClone(rowsOf(ENG))
-  for (const row of flatten(expected)) {
-    if (row.id === 'workflow-ptc' || row.id === 'tool-workflow') row.disabled = true
-  }
   expected.splice(expected.findIndex((row) => row.id === 'present'), 0, {
     id: 'tool-registry-ptc', name: '@deepseek-ai/dsh-tool-registry-ptc',
   })
@@ -233,12 +230,12 @@ test('两份 patch 的完整模块导出子路径在目标 DSH 安装中均可�
   }
 })
 
-test('engines.dsh 覆盖已验证的 0.3.x 候选范围', (t) => {
+test('engines.dsh 覆盖已验证的 0.4.x 候选范围', (t) => {
   const layout = dshLayout(t)
   if (!layout) return
   const range = manifest().engines.dsh
-  assert.equal(range, '>=0.3.0-rc.1 <0.4.0')
+  assert.equal(range, '>=0.4.0-rc.1 <0.5.0')
   assert.equal(layout.semver.satisfies(layout.version, range, { includePrerelease: true }), true)
-  for (const version of ['0.3.0-rc.1', '0.3.0-rc.2', '0.3.0', '0.3.1']) assert.equal(layout.semver.satisfies(version, range, { includePrerelease: true }), true, version)
-  for (const version of ['0.2.2-rc.5', '0.2.2', '0.2.3-alpha.4', '0.2.3', '0.3.0-alpha.1', '0.4.0']) assert.equal(layout.semver.satisfies(version, range, { includePrerelease: true }), false, version)
+  for (const version of ['0.4.0-rc.1', '0.4.0-rc.2', '0.4.0', '0.4.1']) assert.equal(layout.semver.satisfies(version, range, { includePrerelease: true }), true, version)
+  for (const version of ['0.3.0-rc.5', '0.3.0', '0.4.0-alpha.3', '0.5.0']) assert.equal(layout.semver.satisfies(version, range, { includePrerelease: true }), false, version)
 })

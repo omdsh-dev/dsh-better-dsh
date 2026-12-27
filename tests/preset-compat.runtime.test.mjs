@@ -20,8 +20,6 @@ const presets = [
 const PATCH = [
   { id: 'headless-startup', disabled: true },
   { id: 'headless-runner', disabled: true },
-  { id: 'workflow-ptc', disabled: true },
-  { id: 'tool-workflow', disabled: true },
   { id: 'credentials', disabled: false, config: { watch: false } },
   { insert: [
     { id: 'agent-preset-registry', name: '@deepseek-ai/dsh-agent-preset-registry', config: { default: 'eng-ptc' } },
@@ -136,7 +134,7 @@ test('real profile: eng and eng-ptc retain their identity, composition and promp
         assert.match(assembly.sections.find((section) => section.name === 'better-subagent:delegation').text, /wait_agent/)
         if (id === 'eng-ptc') {
           // The PTC root declares only run_code; its bindings render into the SDK section.
-          assert.match(prompt, /wait_agent: \{/, id + ': wait tool is declared to programs')
+          assert.match(prompt, /tools\.wait_agent:/, id + ': wait tool is declared to programs')
         } else {
           assert.ok(toolStep.declarations.some((definition) => definition.name === 'wait_agent'), id + ': wait tool is available')
         }

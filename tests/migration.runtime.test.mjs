@@ -81,8 +81,6 @@ const OLD_PRESET_PTC = {
 const PATCH = [
   { id: 'headless-startup', disabled: true },
   { id: 'headless-runner', disabled: true },
-  { id: 'workflow-ptc', disabled: true },
-  { id: 'tool-workflow', disabled: true },
   { id: 'credentials', disabled: false, config: { watch: false } },
   { id: 'apollo-skills', config: OLD_APOLLO },
   { id: 'dsh-better-subagent', config: TARGET_SUBAGENT },
@@ -177,8 +175,6 @@ test('真实 temp profile：旧 Apollo 子代理/压缩配置迁移到独立行'
 const SKIPPED_GUARD_PATCH = [
   { id: 'headless-startup', disabled: true },
   { id: 'headless-runner', disabled: true },
-  { id: 'workflow-ptc', disabled: true },
-  { id: 'tool-workflow', disabled: true },
   { id: 'credentials', disabled: false, config: { watch: false } },
   // Historical unscoped row name: the Loader treats `name` as a guard and
   // skips this override, but configEditor.configuration().override keeps it.

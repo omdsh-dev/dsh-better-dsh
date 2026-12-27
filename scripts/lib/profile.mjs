@@ -58,12 +58,11 @@ export async function packageSources() {
     if (manifest.name !== name) throw new Error(`${dir} is not ${name}`)
   }
   const apolloManifest = apollo
-  if (apolloManifest.dependencies[SUBAGENT_NAME] !== '0.5.9'
-    || apolloManifest.dependencies[COMPACT_NAME] !== '0.5.4'
-    || apolloManifest.dependencies[GOAL_NAME] !== '0.4.9'
-    || apolloManifest.dependencies[ASK_NAME] !== '0.3.10'
-    || apolloManifest.dependencies[PTC_NAME] !== '0.2.6') {
-    throw new Error('Better DSH dependencies must pin the verification versions')
+  for (const name of [SUBAGENT_NAME, COMPACT_NAME, GOAL_NAME, ASK_NAME, PTC_NAME]) {
+    const pinned = apolloManifest.dependencies?.[name]
+    if (typeof pinned !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pinned)) {
+      throw new Error(`Better DSH dependency ${name} must pin an exact npm version (got ${String(pinned)})`)
+    }
   }
   return {
     apollo: { name: apolloManifest.name, dir: APOLLO_ROOT, manifest: apolloManifest },
@@ -223,9 +222,11 @@ export async function bootProfile(profileInfo) {
 
 /** Exchange the process launch token for an authenticated Connection cookie. */
 export async function authenticate(ctx) {
-  const connection = ctx.get('connection')
-  if (!connection) throw new Error('the profile must mount @deepseek-ai/dsh-client-connection')
-  const url = new URL(connection.authenticatedUrl(ctx.get('webServer').getOrigin()))
+  const entries = []
+  ctx.emit('webserver/entry-url', ctx.get('webServer').getOrigin(), entries)
+  const entry = entries.find((candidate) => candidate.open) ?? entries[0]
+  if (!entry) throw new Error('the profile must mount @deepseek-ai/dsh-host-authentication-token')
+  const url = new URL(entry.url)
   url.pathname = '/connect'
   url.searchParams.set('interactions', 'none')
   const response = await fetch(url, { redirect: 'manual' })

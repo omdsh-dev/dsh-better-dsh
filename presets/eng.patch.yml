@@ -57,6 +57,9 @@
               prefix: >-
                 You are a coding agent powered by the {{model}} model.
 
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
+
           # Workspace instructions (repository AGENTS.md files) are injected from the
           # first request, capped at 64 KiB.
           - id: agent-instructions
@@ -236,42 +239,26 @@
           # messaging now rides the globally named `send_message` registered by
           # `tool-subagent-control` below (children inherit it too), so this preset
           # mounts no messaging row of its own.
-          - id: delegation
-            name: cordis:group
-            group: true
-            isolate:
-              workflowEngine: true
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
             config:
-              - id: tool-subagent-control
-                name: '@deepseek-ai/dsh-tool-subagent-control'
-                config:
-                  interrupt: false
+              interrupt: false
 
-              - id: tool-subagent
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  modelSelection: true
-                  modelDiscovery: true
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
 
-              # Fork omits model selection so provider/model stay equal to the parent and
-              # the inherited history remains eligible for KV Cache reuse.
-              - id: tool-subagent-fork
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: fork
-                  toolName: subagent_fork
-
-              # 0.1.6-alpha.2 renamed `dsh-workflow-worker-thread` to `dsh-workflow-ptc`
-              # (workflow orchestration in the shared sandboxed Node PTC runtime).
-              - id: workflow-ptc
-                name: '@deepseek-ai/dsh-workflow-ptc'
-                config:
-                  provider: spawn
-
-              - id: tool-workflow
-                name: '@deepseek-ai/dsh-tool-workflow'
+          # Fork omits model selection so provider/model stay equal to the parent and
+          # the inherited history remains eligible for KV Cache reuse.
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
 
           # ── remaining model-facing rows ─────────────────────────────────────────────
 
